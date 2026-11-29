@@ -14,12 +14,15 @@ if s.startswith(PRE):  # unwrap the full English document back to head + body pa
     s = s[:s.rindex('\n</body>\n</html>')]
 
 R = [
+('data-more="Read more" data-less="Show less" tabindex="0" role="region" aria-label="Customer reviews"', 'data-more="קראו עוד" data-less="הצג פחות" tabindex="0" role="region" aria-label="ביקורות לקוחות"'),
+('<button type="button" class="rv-more" hidden>Read more</button>', '<button type="button" class="rv-more" hidden>קראו עוד</button>'),
+('aria-label="Previous reviews"', 'aria-label="הביקורות הקודמות"'),
+('aria-label="Next reviews"', 'aria-label="הביקורות הבאות"'),
 ('<span class="rv-tag">Bit plate customer</span>', '<span class="rv-tag">רכשו לוחית Bit</span>'),
 ('<strong>Majd Barbershop</strong>', '<strong>מספרת מגד</strong>'),
 ('>Far fewer customers forget to pay.</p>', '>הרבה פחות לקוחות שוכחים לשלם.</p>'),
 ('>Customers are always impressed.</p>', '>הלקוחות תמיד מתלהבים.</p>'),
 ('>Our customers love using them.</p>', '>הלקוחות ממש אוהבים להשתמש בהן.</p>'),
-('<p class="rv-hint">Swipe to read more</p>', '<p class="rv-hint">החליקו לקריאת עוד</p>'),
 ('<span class="rv-mark" aria-hidden="true">“</span>', '<span class="rv-mark" aria-hidden="true">״</span>'),
 ('id="proof-title">What our customers say</h2>', 'id="proof-title">מה הלקוחות שלנו אומרים</h2>'),
 ('<h3 class="proof-sub">What you can count on</h3>', '<h3 class="proof-sub">על מה אפשר לסמוך</h3>'),
