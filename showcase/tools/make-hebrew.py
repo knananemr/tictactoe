@@ -124,7 +124,7 @@ R = [
 ('id="pk-who">Café pack: enough for your tables and the counter.</p>', 'id="pk-who">חבילת בית קפה: מספיק לשולחנות ולדלפק.</p>'),
 ('<span><b>Any mix</b> of Bit, Instagram, Google review and Wi-Fi plates</span>', '<span><b>כל שילוב</b> של לוחיות ביט, אינסטגרם, ביקורות בגוגל ו־Wi‑Fi</span>'),
 ('<span><b>We set them up</b> for you</span>', '<span><b>אנחנו מגדירים</b> אותם בשבילכם</span>'),
-('<span><b>Full 3-month warranty</b>, fixed or replaced for free</span>', '<span><b>אחריות מלאה ל־3 חודשים</b>, תיקון או החלפה בחינם</span>'),
+('<span><b>Full 3-month warranty</b>: replaced, repaired or rebuilt free</span>', '<span><b>אחריות מלאה ל־3 חודשים</b>: החלפה, תיקון או בנייה מחדש בחינם</span>'),
 ('data-pack="Café pack (5 plates, ₪500)" data-plates="" id="pack-btn">Ask about 5 plates</a>', 'data-pack="חבילת בית קפה (5 לוחיות, ₪500)" data-plates="" id="pack-btn">שאלו על 5 לוחיות</a>'),
 ('Savings are compared with buying each plate on its own at ₪200.', 'החיסכון מחושב לעומת קנייה של כל לוחית בנפרד ב־₪200.'),
 ('alt="Black Menu plate"', 'alt="לוחית תפריט שחורה"'),
@@ -165,9 +165,9 @@ R = [
 ('<span class="spot-where">By the door</span><span class="spot-plate">Google review</span>', '<span class="spot-where">ליד הדלת</span><span class="spot-plate">ביקורות בגוגל</span>'),
 ('<a class="text-link where-link" href="#packs">Pick your plates</a>', '<a class="text-link where-link" href="#packs">בחרו לוחיות</a>'),
 # proof
-('<strong>Ready in days</strong><span>From order to plates on your tables</span>', '<strong>מוכן תוך ימים</strong><span>מההזמנה ועד הלוחיות על השולחנות</span>'),
+('<strong>Set up for you</strong><span>We connect your links and build your menu</span>', '<strong>מוגדר בשבילכם</strong><span>מחברים את הקישורים ובונים את התפריט</span>'),
 ('<strong>Made for your place</strong><span>Your own links and details on every plate</span>', '<strong>מותאם לעסק שלכם</strong><span>הקישורים והפרטים שלכם על כל לוחית</span>'),
-('<strong>Works on most phones</strong><span>Any phone with tap-to-pay can tap</span>', '<strong>עובד ברוב הטלפונים</strong><span>כל טלפון שמשלם בהצמדה יכול לסרוק</span>'),
+('<strong>Works on most phones</strong><span>Most phones from the last few years</span>', '<strong>עובד ברוב הטלפונים</strong><span>רוב הטלפונים מהשנים האחרונות</span>'),
 # about
 ('id="about-title" style="margin-block-end: 0">About us</h2>', 'id="about-title" style="margin-block-end: 0">עלינו</h2>'),
 ("<p>We're a small team of two based in Julis. We make NFC plates that let customers open menus, Instagram, Google reviews, Wi-Fi and Bit payments with a simple tap. We handle everything, from designing and printing to connecting your links, building digital menus and helping with installation. Our main goal is to help you get more customers and grow your business. When you work with us, you speak directly to the people doing the work. Feel free to message us.</p>",
@@ -280,6 +280,25 @@ for a, b in R:
     if n == 0:
         missing.append(a[:70])
         continue
+    s = s.replace(a, b)
+# grammar: לוחית is feminine
+FIX = [
+('פותח את ביט עם הפרטים שלכם מוכנים', 'פותחת את ביט עם הפרטים שלכם מוכנים'),
+('פותח את ביט עם פרטי התשלום שלכם', 'פותחת את ביט עם פרטי התשלום שלכם'),
+('מתאים לדלפק או לשולחן', 'מתאימה לדלפק או לשולחן'),
+('פותח את הפרופיל שלכם מיד', 'פותחת את הפרופיל שלכם מיד'),
+('מתאים במיוחד לשולחנות', 'מתאימה במיוחד לשולחנות'),
+('פותח ישר את דף הביקורות', 'פותחת ישר את דף הביקורות'),
+('מושלם ליד הדלת או עם החשבון', 'מושלמת ליד הדלת או עם החשבון'),
+('מתחבר בנגיעה אחת', 'מתחברת בנגיעה אחת'),
+('מתאים לכל שולחן', 'מתאימה לכל שולחן'),
+('אותם בשבילכם', 'אותן בשבילכם'),
+('הם נדבקים שטוח על משטח', 'הן נדבקות שטוח על משטח'),
+('הלוחיות שמתאימים לעסק', 'הלוחיות שמתאימות לעסק'),
+]
+for a, b in FIX:
+    if a not in s:
+        missing.append('FIX ' + a)
     s = s.replace(a, b)
 if missing:
     print('MISSING:'); [print(' ', m) for m in missing]
