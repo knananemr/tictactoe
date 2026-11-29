@@ -14,6 +14,12 @@ if s.startswith(PRE):  # unwrap the full English document back to head + body pa
     s = s[:s.rindex('\n</body>\n</html>')]
 
 R = [
+('<span class="faq-q">How long does setup take?</span>', '<span class="faq-q">כמה זמן לוקח להגדיר הכול?</span>'),
+('<p>A couple of hours. We connect your plates to your links for you, so there’s nothing for you to set up.</p>', '<p>כמה שעות. אנחנו מחברים את הלוחיות לקישורים שלכם, כך שאין לכם מה להגדיר.</p>'),
+('<span class="faq-q">Is there a monthly fee?</span>', '<span class="faq-q">יש תשלום חודשי?</span>'),
+('<p>No. You pay once for your plates, with no monthly fee.</p>', '<p>לא. משלמים פעם אחת על הלוחיות, בלי תשלום חודשי.</p>'),
+('<span class="faq-q">Can I change the prices on my menu?</span>', '<span class="faq-q">אפשר לשנות מחירים בתפריט?</span>'),
+('<p>Yes. Just message us with the changes and we update your menu for you.</p>', '<p>כן. שולחים לנו הודעה עם השינויים ואנחנו מעדכנים לכם את התפריט.</p>'),
 ('data-more="Read more" data-less="Show less" tabindex="0" role="region" aria-label="Customer reviews"', 'data-more="קראו עוד" data-less="הצג פחות" tabindex="0" role="region" aria-label="ביקורות לקוחות"'),
 ('<button type="button" class="rv-more" hidden>Read more</button>', '<button type="button" class="rv-more" hidden>קראו עוד</button>'),
 ('aria-label="Previous reviews"', 'aria-label="הביקורות הקודמות"'),
@@ -96,7 +102,7 @@ R = [
 ('<span>We build your page and menu for you</span>', '<span>אנחנו בונים לכם את הדף והתפריט</span>'),
 ('<span>Instagram, reviews, Wi‑Fi, Bit and WhatsApp in one place</span>', '<span>אינסטגרם, ביקורות, Wi‑Fi, ביט ווואטסאפ במקום אחד</span>'),
 ('<span>Your colours, logo and details</span>', '<span>הצבעים, הלוגו והפרטים שלכם</span>'),
-('<p class="pv-price pv-price--text">Price on request</p><p class="pv-price-sub">Includes your own page and digital menu</p>', '<p class="pv-price pv-price--text">מחיר לפי הצעה</p><p class="pv-price-sub">כולל דף משלכם ותפריט דיגיטלי</p>'),
+('<p class="pv-price pv-price--text">Message us for the price</p><p class="pv-price-sub">Includes your own page and digital menu</p>', '<p class="pv-price pv-price--text">שלחו לנו הודעה למחיר</p><p class="pv-price-sub">כולל דף משלכם ותפריט דיגיטלי</p>'),
 ('or from ₪80 a plate in a pack', 'או החל מ־₪80 ללוחית בחבילה'),
 ('>Ask about this plate</a>', '>שאלו על הלוחית הזאת</a>'),
 ('data-plates="menu">Ask for a quote</a>', 'data-plates="menu">לקבלת הצעת מחיר</a>'),
@@ -138,7 +144,7 @@ R = [
 ('</svg>Google reviews</li>', '</svg>ביקורות בגוגל</li>'),
 ('</svg>Bit</li>', '</svg>ביט</li>'),
 ('</svg>WhatsApp</li>', '</svg>וואטסאפ</li>'),
-('<span class="mcard-price">Price on request</span>', '<span class="mcard-price">מחיר לפי הצעה</span>'),
+('<span class="mcard-price">Message us for the price</span>', '<span class="mcard-price">שלחו לנו הודעה למחיר</span>'),
 ('id="pack-btn-menu">Ask for a quote</a>', 'id="pack-btn-menu">לקבלת הצעת מחיר</a>'),
 ('id="ccard-title">Need a different mix?</h3>', 'id="ccard-title">צריכים שילוב אחר?</h3>'),
 ("<p>More plates, or plates for more than one branch? Tell us what you need and we'll send you a quote.</p>", '<p>יותר לוחיות, או לוחיות ליותר מסניף אחד? ספרו לנו מה אתם צריכים ונשלח לכם הצעת מחיר.</p>'),
@@ -176,7 +182,7 @@ R = [
 ('aria-label="Julis, 2498000, Western Galilee, Israel. Open in Google Maps"', 'aria-label="ג׳וליס, 2498000, הגליל המערבי. פתיחה בגוגל מפות"'),
 ('<strong>Julis, 2498000</strong><span>Western Galilee, Israel</span><span class="map-open">Open in Google Maps</span>', '<strong>ג׳וליס, 2498000</strong><span>הגליל המערבי</span><span class="map-open">פתיחה בגוגל מפות</span>'),
 ('<span class="map-credit">Map data © Google</span>', '<span class="map-credit" dir="ltr">Map data © Google</span>'),
-('<figcaption>Based in Julis. We help with installation in person.</figcaption>', '<figcaption>נמצאים בג׳וליס. עוזרים בהתקנה במקום.</figcaption>'),
+('<figcaption>Based in Julis. We install anywhere in the north.</figcaption>', '<figcaption>נמצאים בג׳וליס. מתקינים בכל הצפון.</figcaption>'),
 # faq
 ('id="faq-title">Questions owners ask</h2>', 'id="faq-title">שאלות שבעלי עסקים שואלים</h2>'),
 ('<span class="faq-q">Do my customers need an app?</span>', '<span class="faq-q">הלקוחות צריכים אפליקציה?</span>'),
@@ -189,7 +195,7 @@ R = [
 ('<span class="faq-q">What does the Menu plate do?</span>', '<span class="faq-q">מה עושה לוחית התפריט?</span>'),
 ('<p>It opens your own page that we build for you: your main page and your full menu, with your Instagram, Google reviews, Wi‑Fi, Bit and WhatsApp underneath. Every plate in one tap, plus your menu.</p>', '<p>היא פותחת דף משלכם שאנחנו בונים בשבילכם: דף הבית והתפריט המלא, ומתחת האינסטגרם, הביקורות בגוגל, ה־Wi‑Fi, הביט והוואטסאפ. כל הלוחיות בנגיעה אחת, ועוד התפריט.</p>'),
 ('<span class="faq-q">Where do the plates go?</span>', '<span class="faq-q">איפה שמים את הלוחיות?</span>'),
-('<p>They stick flat onto a surface. Wi‑Fi and Instagram work well on the tables, Bit at the till and Google review by the door. We help you choose the spots and come to you to help install them.</p>', '<p>הם נדבקים שטוח על משטח. Wi‑Fi ואינסטגרם עובדים מצוין על השולחנות, ביט ליד הקופה וביקורות בגוגל ליד הדלת. אנחנו עוזרים לבחור את המקומות ומגיעים אליכם לעזור בהתקנה.</p>'),
+('<p>They stick flat onto a surface. Wi‑Fi and Instagram work well on the tables, Bit at the till and Google review by the door. We help you choose the spots and come to you to install them, anywhere in the north.</p>', '<p>הם נדבקים שטוח על משטח. Wi‑Fi ואינסטגרם עובדים מצוין על השולחנות, ביט ליד הקופה וביקורות בגוגל ליד הדלת. אנחנו עוזרים לבחור את המקומות ומגיעים אליכם להתקין, בכל הצפון.</p>'),
 ('<span class="faq-q">What if a plate breaks or stops working?</span>', '<span class="faq-q">מה אם לוחית נשברת או מפסיקה לעבוד?</span>'),
 ('<p>It’s on us. Every plate comes with a full 3-month warranty from the day you buy. If anything doesn’t work or goes wrong in that time, we replace, repair or rebuild it for free.</p>', '<p>זה עלינו. לכל לוחית יש אחריות מלאה ל־3 חודשים מיום הקנייה. אם משהו לא עובד או מתקלקל בתקופה הזאת, אנחנו מחליפים, מתקנים או בונים מחדש בחינם.</p>'),
 ('<span class="faq-q">How do I order?</span>', '<span class="faq-q">איך מזמינים?</span>'),
