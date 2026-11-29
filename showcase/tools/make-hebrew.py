@@ -14,13 +14,18 @@ if s.startswith(PRE):  # unwrap the full English document back to head + body pa
     s = s[:s.rindex('\n</body>\n</html>')]
 
 R = [
-('<use href="#i-card"/></svg>Bit plate customer</span>', '<use href="#i-card"/></svg>רכשו לוחית Bit</span>'),
+('<span class="rv-tag">Bit plate customer</span>', '<span class="rv-tag">רכשו לוחית Bit</span>'),
+('<strong>Majd Barbershop</strong>', '<strong>מספרת מגד</strong>'),
+('>Far fewer customers forget to pay.</p>', '>הרבה פחות לקוחות שוכחים לשלם.</p>'),
+('>Customers are always impressed.</p>', '>הלקוחות תמיד מתלהבים.</p>'),
+('>Our customers love using them.</p>', '>הלקוחות ממש אוהבים להשתמש בהן.</p>'),
+('<p class="rv-hint">Swipe to read more</p>', '<p class="rv-hint">החליקו לקריאת עוד</p>'),
+('<span class="rv-mark" aria-hidden="true">“</span>', '<span class="rv-mark" aria-hidden="true">״</span>'),
 ('id="proof-title">What our customers say</h2>', 'id="proof-title">מה הלקוחות שלנו אומרים</h2>'),
 ('<h3 class="proof-sub">What you can count on</h3>', '<h3 class="proof-sub">על מה אפשר לסמוך</h3>'),
 ('“I bought the Bit card about a month ago because some of my customers would forget to pay or accidentally send money to the wrong number. Since I started using it, I’ve noticed a big improvement. Payments are much easier, and far fewer customers forget to pay. Such a simple solution that makes a real difference!”', '״לפני כחודש רכשתי את לוחית ה-Bit, כי היו לקוחות שלפעמים שכחו לשלם או העבירו כסף בטעות למספר הלא נכון. מאז שהתחלתי להשתמש בה, אני רואה שיפור משמעותי. התשלום הרבה יותר פשוט, והרבה פחות לקוחות שוכחים לשלם. פתרון כל כך פשוט שעושה הבדל גדול!״'),
 ('“We often have customers who come in without cash or a credit card, so we decided to get the Bit card to give them another convenient payment option. It’s been a great addition to our business, and customers are always impressed when they see how easy it is to use. 😉”', '״לא מעט לקוחות מגיעים אלינו בלי מזומן או כרטיס אשראי, אז החלטנו לרכוש את לוחית ה-Bit כדי לתת להם אפשרות נוספת ונוחה לתשלום. זו תוספת מעולה לעסק שלנו, והלקוחות תמיד מתלהבים כשהם רואים כמה קל להשתמש בה. 😉״'),
 ('“We wanted to give our customers a faster way to pay through Bit without worrying about entering the wrong phone number. We purchased two Bit cards, and so far, our customers love using them. It’s simple, convenient, and we’re already interested in ordering more!”', '״רצינו לאפשר ללקוחות שלנו לשלם בביט בצורה מהירה ונוחה, בלי לחשוש מטעויות בהקלדת מספר הטלפון. רכשנו שתי לוחיות Bit, ועד עכשיו הלקוחות ממש אוהבים להשתמש בהן. זה פשוט, נוח, ואנחנו כבר שוקלים להזמין לוחיות נוספות!״'),
-('<span class="rv-av" aria-hidden="true">M</span><span class="rv-who"><strong>Majd Barbershop</strong>', '<span class="rv-av" aria-hidden="true">מ</span><span class="rv-who"><strong>מספרת מגד</strong>'),
 # header
 ('<a class="skip-link" href="#main">Skip to content</a>', '<a class="skip-link" href="#main">דלגו לתוכן</a>'),
 ('<span class="sr-only">Menu</span>', '<span class="sr-only">תפריט</span>'),

@@ -935,25 +935,42 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 }
 
 /* customer reviews */
+.rv-hint { display: none; margin-block-start: var(--space-2); font-size: var(--fs-xs); color: var(--text-muted); }
 .reviews { display: grid; gap: var(--space-4); }
 .review {
   --c: var(--c-pay);
-  min-width: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-4);
-  background: linear-gradient(color-mix(in srgb, var(--c) 5%, var(--surface)), var(--surface) 55%);
-  border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-5);
+  position: relative; min-width: 0; margin: 0; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: var(--space-5); overflow: hidden;
 }
-.review blockquote { margin: 0; }
-.review blockquote p { font-size: var(--fs-base); line-height: 1.6; color: var(--text); }
-.review figcaption { margin-block-start: auto; display: flex; align-items: center; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--border); }
-.rv-av {
-  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px;
-  background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c);
-  font-family: var(--font-heading); font-weight: 800; font-size: 1.125rem;
-}
-.rv-who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.review::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--hl-b1), var(--hl-b2)); }
+.rv-mark { font-family: var(--font-heading); font-weight: 800; font-size: 44px; line-height: .8; height: 22px; color: var(--c); }
+.rv-hl { margin-block-start: var(--space-3); font-family: var(--font-heading); font-weight: 800; font-size: var(--fs-xl); line-height: 1.25; letter-spacing: -0.01em; color: var(--text); }
+.review blockquote { margin: var(--space-3) 0 0; }
+.review blockquote p { font-size: var(--fs-sm); line-height: 1.65; color: var(--text-muted); }
+.review figcaption { margin-block-start: auto; padding-block-start: var(--space-5); display: flex; align-items: center; gap: var(--space-3); }
+.review figcaption::before { content: none; }
+.rv-plate { flex: none; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 1px var(--border); }
+.rv-who { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rv-who strong { font-family: var(--font-heading); font-weight: 700; font-size: var(--fs-base); line-height: 1.3; }
-.rv-tag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
-.rv-tag svg.icon { width: 14px; height: 14px; color: var(--c); }
+.rv-tag { font-size: var(--fs-xs); font-weight: 600; color: var(--c); }
+.review blockquote + figcaption { border-block-start: 0; }
+@media (min-width: 768px) {
+  .reviews { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+}
+@media (max-width: 767.98px) {
+  .reviews {
+    grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--space-3);
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--gutter, 16px)); padding-inline: var(--gutter, 16px); scroll-padding-inline: var(--gutter, 16px);
+    padding-block-end: var(--space-2); scrollbar-width: none;
+  }
+  .reviews::-webkit-scrollbar { display: none; }
+  .review { scroll-snap-align: start; padding: var(--space-4); }
+  .rv-hl { font-size: var(--fs-lg); }
+  .review figcaption { padding-block-start: var(--space-4); }
+  .rv-hint { display: block; }
+}
 .proof-sub { font-size: var(--fs-lg); font-weight: 700; margin-block-start: var(--space-7); }
 .proof-sub + .promises { margin-block-start: var(--space-4); }
 @media (min-width: 768px) {
@@ -1250,18 +1267,25 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
       <h2 class="section-title" id="proof-title">What our customers say</h2>
       <div class="reviews">
         <figure class="review">
+          <span class="rv-mark" aria-hidden="true">“</span>
+          <p class="rv-hl" aria-hidden="true">Far fewer customers forget to pay.</p>
           <blockquote><p>“I bought the Bit card about a month ago because some of my customers would forget to pay or accidentally send money to the wrong number. Since I started using it, I’ve noticed a big improvement. Payments are much easier, and far fewer customers forget to pay. Such a simple solution that makes a real difference!”</p></blockquote>
-          <figcaption><span class="rv-av" aria-hidden="true">M</span><span class="rv-who"><strong>Majd Barbershop</strong><span class="rv-tag"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Bit plate customer</span></span></figcaption>
+          <figcaption><img class="rv-plate" src="img/bit.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="rv-who"><strong>Majd Barbershop</strong><span class="rv-tag">Bit plate customer</span></span></figcaption>
         </figure>
         <figure class="review">
+          <span class="rv-mark" aria-hidden="true">“</span>
+          <p class="rv-hl" aria-hidden="true">Customers are always impressed.</p>
           <blockquote><p>“We often have customers who come in without cash or a credit card, so we decided to get the Bit card to give them another convenient payment option. It’s been a great addition to our business, and customers are always impressed when they see how easy it is to use. 😉”</p></blockquote>
-          <figcaption><span class="rv-av" aria-hidden="true">O</span><span class="rv-who"><strong>One2z Burger</strong><span class="rv-tag"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Bit plate customer</span></span></figcaption>
+          <figcaption><img class="rv-plate" src="img/bit.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="rv-who"><strong>One2z Burger</strong><span class="rv-tag">Bit plate customer</span></span></figcaption>
         </figure>
         <figure class="review">
+          <span class="rv-mark" aria-hidden="true">“</span>
+          <p class="rv-hl" aria-hidden="true">Our customers love using them.</p>
           <blockquote><p>“We wanted to give our customers a faster way to pay through Bit without worrying about entering the wrong phone number. We purchased two Bit cards, and so far, our customers love using them. It’s simple, convenient, and we’re already interested in ordering more!”</p></blockquote>
-          <figcaption><span class="rv-av" aria-hidden="true" lang="he">ל</span><span class="rv-who"><strong><bdi lang="he">לפת אבו סנד</bdi></strong><span class="rv-tag"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Bit plate customer</span></span></figcaption>
+          <figcaption><img class="rv-plate" src="img/bit.webp" alt="" width="44" height="44" loading="lazy" decoding="async"><span class="rv-who"><strong><bdi lang="he">לפת אבו סנד</bdi></strong><span class="rv-tag">Bit plate customer</span></span></figcaption>
         </figure>
       </div>
+      <p class="rv-hint">Swipe to read more</p>
       <h3 class="proof-sub">What you can count on</h3>
       <!-- /REVIEWS -->
       <ul class="stats promises" id="stats">
