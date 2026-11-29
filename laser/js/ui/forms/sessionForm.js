@@ -59,7 +59,7 @@
       return html`<div class="field"><span class="field__label">Client</span><p class="field__static" dir="auto">${person.name}</p></div>`;
     }
     const options = selectors.clients(state).map(function (p) {
-      return html`<option value="${p.id}">${p.name}</option>`;
+      return html`<option value="${p.id}" dir="auto">${p.name}</option>`;
     });
     return c.field({
       id: 's-person', label: 'Client', required: true,

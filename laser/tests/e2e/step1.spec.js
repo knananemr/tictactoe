@@ -222,7 +222,7 @@ test.describe('A02 nothing leaves the device', () => {
     expect(files.filter((url) => !url.startsWith(root)), 'files outside laser/').toEqual([]);
     const names = files.map((url) => url.slice(root.length));
     expect(names.filter((name) => !/^(index\.html|css\/[\w-]+\.css|js\/[\w./-]+\.js|img\/[\w.-]+)$/.test(name))).toEqual([]);
-    expect(names.filter((name) => name.endsWith('.js')).length).toBe(34);
+    expect(names.filter((name) => name.endsWith('.js')).length).toBe(35);
     expect(names.filter((name) => name.endsWith('.css')).length).toBe(5);
   });
 });

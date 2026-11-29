@@ -150,8 +150,12 @@
     }
     items.push({ label: 'Delete', action: 'session.delete', danger: true });
     return html`<li class="row" data-row="${a.id}"${late ? html` data-tone="urgent"` : ''}>
-      <a class="row__title" href="${clientHref(person.id)}" dir="auto">${title}</a>
-      ${sub ? html`<div class="row__sub"><span class="row__fact" dir="auto">${sub}</span></div>` : ''}
+      ${o.showName === false
+        ? html`<a class="row__title" href="${clientHref(person.id)}">${title}</a>`
+        : html`<a class="row__title" href="${clientHref(person.id)}" dir="auto">${title}</a>`}
+      ${!sub ? '' : o.showName === false
+        ? html`<div class="row__sub"><span class="row__fact" dir="auto">${sub}</span></div>`
+        : html`<div class="row__sub"><span class="row__fact">${sub}</span></div>`}
       ${c.badge(status.tone, status.word, { solid: late })}
       ${paid !== null ? html`<span class="row__amount">${cash(paid, state)}</span>` : ''}
       <div class="row__actions">

@@ -302,3 +302,6 @@
   .table { font-size: var(--fs-sm); }
   .table th, .table td { padding-inline: var(--s-1); }
 }
+
+/* Hebrew: the page reads right to left; the back arrow points the other way. */
+[dir="rtl"] .back__icon { transform: rotate(-90deg); }

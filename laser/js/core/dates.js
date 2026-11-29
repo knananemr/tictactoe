@@ -176,7 +176,7 @@
     if (!STYLES[style]) throw new Error('Unknown date style: ' + style);
     const full = isMonthKey(date) ? date + '-01' : date;
     const p = parts(full);
-    const loc = (!locale) ? 'en-GB' : (locale === 'device' ? undefined : locale);
+    const loc = (!locale) ? (L.uiLocale || 'en-GB') : (locale === 'device' ? undefined : locale);
     const currentYear = +(todayDate || today()).slice(0, 4);
     const withYear = style !== 'month' && p.y !== currentYear;
     let fmt;

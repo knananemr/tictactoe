@@ -407,6 +407,7 @@
 
   function render(state) {
     return html`<div class="page page--narrow" data-view="settings">
+      ${L.views.practiceSettings.languageCard()}
       ${moneyCard(state)}
       ${L.views.practiceSettings.pricesCard(state)}
       ${messagesCard(state)}

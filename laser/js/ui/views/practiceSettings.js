@@ -33,6 +33,42 @@
     });
   }
 
+  // The app's language. English and Hebrew; the choice is kept in this browser.
+  function languageCard() {
+    const he = L.i18n.lang() === 'he';
+    function option(code, word, on) {
+      return on
+        ? html`<button class="btn btn--primary" type="button" data-action="lang.set" data-lang="${code}" aria-pressed="true" lang="${code}" dir="auto">${word}</button>`
+        : html`<button class="btn btn--secondary" type="button" data-action="lang.set" data-lang="${code}" aria-pressed="false" lang="${code}" dir="auto">${word}</button>`;
+    }
+    return c.card({
+      id: 'settings-language', title: 'Language',
+      body: html`<div class="actions">${option('en', 'English', !he)}${option('he', 'עברית', he)}</div>`
+    });
+  }
+
+  function defaultTexts() {
+    return L.i18n.lang() === 'he' ? L.i18n.hebrewTemplates : schema.defaultTemplates;
+  }
+
+  // Changing the language also changes the prepared messages that were never rewritten,
+  // and the language of the dates inside them.
+  actions.on('lang.set', function (button) {
+    const next = button.getAttribute('data-lang') === 'he' ? 'he' : 'en';
+    if (next === L.i18n.lang()) return;
+    const from = next === 'he' ? schema.defaultTemplates : L.i18n.hebrewTemplates;
+    const to = next === 'he' ? L.i18n.hebrewTemplates : schema.defaultTemplates;
+    const result = store.commit('Language changed', function (draft) {
+      Object.keys(to).forEach(function (key) {
+        if (draft.settings.templates[key] === from[key]) draft.settings.templates[key] = to[key];
+      });
+      if (next === 'he' && draft.settings.messageLocale === 'en-GB') draft.settings.messageLocale = 'he';
+      if (next === 'en' && draft.settings.messageLocale === 'he') draft.settings.messageLocale = 'en-GB';
+    }, { undoable: false, countsAsChange: false });
+    if (!L.ui.shell.explain(result)) return;
+    if (L.i18n.choose(next)) window.location.reload();
+  });
+
   function pricesCard(state) {
     const s = state.settings;
     const price = s.usualPriceMinor === null ? '' : money.formatNumber(s.usualPriceMinor, s.currencyDecimals, { short: true });
@@ -116,10 +152,10 @@
 
   actions.on('settings.textReset', function (button) {
     const key = button.getAttribute('data-key');
-    const result = save('Message text reset', function (draft) { draft.settings.templates[key] = schema.defaultTemplates[key]; });
+    const result = save('Message text reset', function (draft) { draft.settings.templates[key] = defaultTexts()[key]; });
     const area = document.getElementById('t-' + key);
-    if (result.ok && area) { area.value = schema.defaultTemplates[key]; c.setError(area, null); }
+    if (result.ok && area) { area.value = defaultTexts()[key]; c.setError(area, null); }
   });
 
-  L.views.practiceSettings = { pricesCard: pricesCard, textsCard: textsCard };
+  L.views.practiceSettings = { languageCard: languageCard, pricesCard: pricesCard, textsCard: textsCard };
 })(window.Laser);

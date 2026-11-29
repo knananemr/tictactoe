@@ -53,7 +53,7 @@ function code(file) {
 
 // The order in which index.html loads the scripts: each file after the ones it uses.
 const ORDER = [
-  'js/core/ns.js', 'js/core/util.js', 'js/core/dates.js',
+  'js/core/ns.js', 'js/ui/i18n.js', 'js/core/util.js', 'js/core/dates.js',
   'js/core/money.js', 'js/core/phone.js', 'js/core/links.js',
   'js/core/schema.js', 'js/core/migrations.js', 'js/core/storage.js',
   'js/core/store.js', 'js/core/selectors.js', 'js/core/backup.js',

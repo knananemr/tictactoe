@@ -169,3 +169,21 @@ test('the client form saves hair colour, thickness and special notes, shown on t
   await expect(page.locator('.facts')).toContainText('Dark brown');
   await expect(page.locator('.facts')).toContainText('Coarse');
 });
+
+test('Hebrew: the switch in Settings turns the app to Hebrew, right to left, and back', async ({ page }) => {
+  await openStarted(page);
+  await goTo(page, 'settings');
+  await page.locator('[data-action="lang.set"][data-lang="he"]').click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.nav__item[data-nav="home"] .nav__label')).toHaveText('בית');
+  await expect(page.locator('.topbar__title')).toHaveText('הגדרות');
+  await expect(page.locator('#t-sameDay')).toHaveValue(/^היי \{name\}/);          // the prepared messages follow
+  await page.locator('.nav__item[data-nav="home"]').click();
+  await expect(page.locator('[data-card="todo"] .card__title')).toHaveText('לטיפול');
+  await expect(page.locator('#app')).not.toContainText('To do');
+  await page.locator('.nav__item[data-nav="settings"], .topbar__gear').locator('visible=true').first().click();
+  await page.locator('[data-action="lang.set"][data-lang="en"]').click();
+  await expect(page.locator('html')).not.toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.topbar__title')).toHaveText('Settings');
+  await expect(page.locator('#t-sameDay')).toHaveValue(/^Hi \{name\}/);
+});

@@ -5,6 +5,7 @@
 (function (L) {
   'use strict';
 
+  L.i18n.start();
   L.core.store.init({ holdsInput: L.ui.overlay.holdsInput });
   L.ui.actions.start();
   L.ui.overlay.start();

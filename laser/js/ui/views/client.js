@@ -23,8 +23,12 @@
       : html`<a class="btn btn--secondary" href="${href}">${icons.icon(icon)}${label}</a>`;
   }
 
-  function fact(label, value) {
-    return html`<div class="facts__item"><dt>${label}</dt><dd dir="auto">${value || html`<span class="muted">Not set</span>`}</dd></div>`;
+  // theirs: the value is something the owner typed (a number, an address), not wording
+  function fact(label, value, theirs) {
+    const shown = value || html`<span class="muted">Not set</span>`;
+    return theirs && value
+      ? html`<div class="facts__item"><dt>${label}</dt><dd><span dir="ltr">${shown}</span></dd></div>`
+      : html`<div class="facts__item"><dt>${label}</dt><dd>${shown}</dd></div>`;
   }
 
   function render(state, id) {
@@ -82,8 +86,8 @@
       ${c.card({
         title: 'Profile',
         body: html`<dl class="facts">
-          ${fact('Phone', intl ? phone.display(intl, s.countryCode) : p.phone)}
-          ${fact('Email', p.email)}
+          ${fact('Phone', intl ? phone.display(intl, s.countryCode) : p.phone, true)}
+          ${fact('Email', p.email, true)}
           ${fact('Hair colour', schema.label('hairColor', p.hairColor))}
           ${fact('Hair thickness', schema.label('hairThickness', p.hairThickness))}
           ${fact('Weeks between sessions', practice.weeksFor(p, s) + (p.intervalWeeks ? '' : ' (the usual)'))}

@@ -144,7 +144,21 @@
     return { ok: ok };
   }
 
+  // The app's language on this device ('he' or 'en'): a preference, not client data.
+  function language() {
+    try {
+      const stored = window.localStorage.getItem(key('lang'));
+      return stored === 'he' ? 'he' : 'en';
+    } catch (e) { return 'en'; }
+  }
+
+  function setLanguage(lang) {
+    try { window.localStorage.setItem(key('lang'), lang === 'he' ? 'he' : 'en'); return true; } catch (e) { return false; }
+  }
+
   L.core.storage = {
+    language: language,
+    setLanguage: setLanguage,
     load: load,
     readRev: readRev,
     write: write,
