@@ -1,17 +1,19 @@
 import re, sys
-# Builds he.html (Hebrew, right to left) from index.html (English).
+# Builds index.html (Hebrew, the default page, right to left) from en.html (English).
 # Run from anywhere: python3 showcase/tools/make-hebrew.py
-# After any change to index.html, run this again so the Hebrew page matches.
+# After any change to en.html, run this again so the Hebrew page matches.
 import os
 here = os.path.dirname(os.path.abspath(__file__))
-src = os.path.join(here, '..', 'index.html')
-out = os.path.join(here, '..', 'he.html')
+src = os.path.join(here, '..', 'en.html')
+out = os.path.join(here, '..', 'index.html')
 s = open(src, encoding='utf-8').read()
 PRE = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
 if s.startswith(PRE):  # unwrap the full English document back to head + body parts
     s = s[len(PRE):]
     s = s.replace('\n</head>\n<body>', '', 1)
     s = s[:s.rindex('\n</body>\n</html>')]
+# the English page links to the Hebrew one as index.html; translations below expect he.html
+s = s.replace('href="index.html" lang="he"', 'href="he.html" lang="he"')
 
 R = [
 ('<span class="faq-q">How long does setup take?</span>', '<span class="faq-q">כמה זמן לוקח להגדיר הכול?</span>'),
@@ -328,6 +330,7 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 .site-header .logo { direction: ltr; flex-direction: row-reverse; justify-content: flex-end; }
 </style>'''
 doc = '<!doctype html>\n<html lang="he" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' + head + '\n' + rtl_css + '\n</head>\n<body>\n' + body + '\n</body>\n</html>\n'
+doc = doc.replace('href="index.html" lang="en"', 'href="en.html" lang="en"')  # Hebrew links to the English page
 open(out, 'w', encoding='utf-8').write(doc)
 # report remaining english-looking visible text
 txt = re.sub(r'<script.*?</script>|<style.*?</style>|<svg.*?</svg>', '', body, flags=re.S)
