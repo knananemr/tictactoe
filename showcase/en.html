@@ -550,6 +550,10 @@ svg.icon {
 .pack-list svg.icon { flex: none; margin-block-start: 0.2em; }
 .pack-list b { font-weight: 700; }
 .pack-btn { margin-block-start: var(--space-4); width: 100%; }
+.wa-alt { display: flex; align-items: center; width: max-content; max-width: 100%; margin-inline: auto; white-space: nowrap; margin-block-start: var(--space-1); font-size: var(--fs-sm); color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.pv-info .wa-alt, .mcard-body .wa-alt { margin-inline: 0; }
+@media (min-width: 768px) { .picker-detail .wa-alt { margin-inline: 0; width: 320px; justify-content: center; } }
+.btn--wa svg.icon, .ccard-btn svg.icon { width: 20px; height: 20px; flex: none; }
 .packs-note { margin-block-start: var(--space-3); font-size: var(--fs-xs); color: var(--text-muted); }
 .warranty-badge { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); font-weight: 700; color: var(--save); background: color-mix(in srgb, var(--save) 12%, transparent); border: 1px solid color-mix(in srgb, var(--save) 35%, transparent); border-radius: var(--radius-pill); padding: 4px 12px; margin-block-end: var(--space-3); }
 .warranty-badge svg.icon { width: 18px; height: 18px; }
@@ -1104,7 +1108,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <p class="pv-line">Customers tap and pay you with Bit. No typing a number, no waiting.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Opens Bit with your payment details</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Your Bit number printed on the plate</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sits on the counter or the table</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">or from ₪80 a plate in a pack</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="Bit payment plate" data-plates="bit">Ask about this plate</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Bit payment plate for ₪200. Can you tell me more?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Order on WhatsApp</a>
+<a class="text-link wa-alt" href="#contact" data-pack="Bit payment plate" data-plates="bit">Or fill in a short form</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-instagram" aria-labelledby="pv-tab-instagram" style="--c: var(--c-insta)">
@@ -1114,7 +1119,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <p class="pv-line">One tap opens your Instagram, so happy customers follow you before they leave.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Opens your profile straight away</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Bright design that gets noticed</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Made for the tables</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">or from ₪80 a plate in a pack</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="Instagram follow plate" data-plates="instagram">Ask about this plate</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Instagram follow plate for ₪200. Can you tell me more?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Order on WhatsApp</a>
+<a class="text-link wa-alt" href="#contact" data-pack="Instagram follow plate" data-plates="instagram">Or fill in a short form</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-google" aria-labelledby="pv-tab-google" style="--c: var(--c-menu)">
@@ -1124,7 +1130,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <p class="pv-line">One tap opens your Google review page, so happy customers leave stars.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Opens your review page directly</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Great by the door or with the bill</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">or from ₪80 a plate in a pack</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="Google review plate" data-plates="google">Ask about this plate</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Google review plate for ₪200. Can you tell me more?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Order on WhatsApp</a>
+<a class="text-link wa-alt" href="#contact" data-pack="Google review plate" data-plates="google">Or fill in a short form</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-wifi" aria-labelledby="pv-tab-wifi" style="--c: var(--c-social)">
@@ -1134,7 +1141,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <p class="pv-line">Guests tap to join your Wi-Fi. No more spelling out the password.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Connects in one tap</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Made for every table</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">or from ₪80 a plate in a pack</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="Wi-Fi plate" data-plates="wifi">Ask about this plate</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Wi-Fi plate for ₪200. Can you tell me more?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Order on WhatsApp</a>
+<a class="text-link wa-alt" href="#contact" data-pack="Wi-Fi plate" data-plates="wifi">Or fill in a short form</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-menu" aria-labelledby="pv-tab-menu" style="--c: var(--text)">
@@ -1144,7 +1152,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <p class="pv-line">One tap opens your own page: your main page, your full menu and all your links. Every plate in one, plus your menu.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>We build your page and menu for you</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Instagram, reviews, Wi‑Fi, Bit and WhatsApp in one place</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Your colours, logo and details</span></li></ul>
 <div class="pv-buy"><p class="pv-price pv-price--text">Message us for the price</p><p class="pv-price-sub">Includes your own page and digital menu</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="Menu plate (quote)" data-plates="menu">Ask for a quote</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="Hi, I'm interested in the Menu plate with my own page and menu. Can you send me the details and the price?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Ask on WhatsApp</a>
+<a class="text-link wa-alt" href="#contact" data-pack="Menu plate (quote)" data-plates="menu">Or fill in a short form</a>
 </div>
 </article>
 </div>
@@ -1184,7 +1193,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><b>We set them up</b> for you</span></li>
 <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><b>Full 3-month warranty</b>: replaced, repaired or rebuilt free</span></li>
 </ul>
-<a class="btn pack-btn" href="#contact" data-pack="Café pack (5 plates, ₪500)" data-plates="" id="pack-btn">Ask about 5 plates</a>
+<a class="btn btn--wa pack-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="pack-btn" data-wa="Hi, I'm interested in the 5-plate pack for ₪500. Can I mix Instagram, Bit and Google reviews?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span id="pack-btn-label">Order 5 plates on WhatsApp</span></a>
+<a class="text-link wa-alt" href="#contact" data-pack="Café pack (5 plates, ₪500)" data-plates="" id="pack-alt">Or fill in a short form</a>
 </div>
 </div>
 <p class="packs-note">Savings are compared with buying each plate on its own at ₪200.</p>
@@ -1197,14 +1207,15 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 <h3 id="mcard-title">Menu plate: your own page</h3>
 <p class="mcard-text">We build your business its own page. One tap opens your main page and your full menu, with all your links underneath. It's every plate in one, plus your menu.</p>
 <ul class="mcard-chips" aria-label="What your page includes"><li><svg class="icon" aria-hidden="true"><use href="#i-phone2"/></svg>Your main page</li><li><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Full menu</li><li><svg class="icon" aria-hidden="true"><use href="#i-insta"/></svg>Instagram</li><li><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Google reviews</li><li><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>Wi‑Fi</li><li><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>Bit</li><li><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</li></ul>
-<div class="mcard-foot"><span class="mcard-price">Message us for the price</span><a class="btn mcard-btn" href="#contact" data-pack="Menu plate (quote)" data-plates="menu" id="pack-btn-menu">Ask for a quote</a></div>
+<div class="mcard-foot"><span class="mcard-price">Message us for the price</span><a class="btn btn--wa mcard-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="pack-btn-menu" data-wa="Hi, I'm interested in the Menu plate with my own page and menu. Can you send me the details and the price?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Ask on WhatsApp</a></div>
+<a class="text-link wa-alt" href="#contact" data-pack="Menu plate (quote)" data-plates="menu">Or fill in a short form</a>
 </div>
 </article>
 <aside class="ccard" aria-labelledby="ccard-title">
 <svg class="icon ccard-ic" aria-hidden="true"><use href="#i-grid"/></svg>
 <h3 id="ccard-title">Need a different mix?</h3>
 <p>More plates, or plates for more than one branch? Tell us what you need and we'll send you a quote.</p>
-<a class="btn btn--outline ccard-btn" href="#contact" data-pack="Custom pack" data-plates="" id="pack-btn-custom">Build your own pack</a>
+<a class="btn btn--outline ccard-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="pack-btn-custom" data-wa="Hi, I'd like a custom pack. This is what I need: "><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Build your pack on WhatsApp</a>
 </aside>
 </div>
     </div>
@@ -1498,7 +1509,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
 
 <!-- 11. MOBILE STICKY CTA -->
 <div class="sticky-cta" id="sticky-cta">
-  <a class="btn btn--lg" href="#contact" id="sticky-cta-btn">Get your plates</a>
+  <a class="btn btn--wa btn--lg" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="sticky-cta-btn" data-wa="Hi, I'd like to order plates. Can you help me choose?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Order on WhatsApp</a>
 </div>
 
 <script>
@@ -1617,14 +1628,18 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
   });
 })();
 
+  /* One-tap WhatsApp buttons: message is already written */
+  document.querySelectorAll('a[data-wa]').forEach(function (a) { a.href = 'https://wa.me/972552631814?text=' + encodeURIComponent(a.getAttribute('data-wa')); });
+
   (function () {
     var P = {
-      '1':  { price: '₪200', each: '₪200 a plate', save: '', who: 'Single plate: one spot, like the till or the counter.', pack: 'Single plate (₪200)' },
-      '2':  { price: '₪300', each: '₪150 a plate', save: 'You save ₪100', who: 'Starter pack: for a shop, bakery or kiosk.', pack: 'Starter pack (2 plates, ₪300)' },
-      '5':  { price: '₪500', each: '₪100 a plate', save: 'You save ₪500', who: 'Café pack: enough for your tables and the counter.', pack: 'Café pack (5 plates, ₪500)' },
-      '10': { price: '₪800', each: '₪80 a plate', save: 'You save ₪1,200', who: 'Restaurant & bar pack: every table, the till and the door.', pack: 'Restaurant & bar pack (10 plates, ₪800)' }
+      '1':  { price: '₪200', each: '₪200 a plate', save: '', who: 'Single plate: one spot, like the till or the counter.', pack: 'Single plate (₪200)', wa: "Hi, I'm interested in 1 plate for ₪200. Can you tell me more?" },
+      '2':  { price: '₪300', each: '₪150 a plate', save: 'You save ₪100', who: 'Starter pack: for a shop, bakery or kiosk.', pack: 'Starter pack (2 plates, ₪300)', wa: "Hi, I'm interested in the 2-plate pack for ₪300. Can I mix Instagram, Bit and Google reviews?" },
+      '5':  { price: '₪500', each: '₪100 a plate', save: 'You save ₪500', who: 'Café pack: enough for your tables and the counter.', pack: 'Café pack (5 plates, ₪500)', wa: "Hi, I'm interested in the 5-plate pack for ₪500. Can I mix Instagram, Bit and Google reviews?" },
+      '10': { price: '₪800', each: '₪80 a plate', save: 'You save ₪1,200', who: 'Restaurant & bar pack: every table, the till and the door.', pack: 'Restaurant & bar pack (10 plates, ₪800)', wa: "Hi, I'm interested in the 10-plate pack for ₪800. Can I mix Instagram, Bit and Google reviews?" }
     };
     var btn = document.getElementById('pack-btn');
+    var WA = 'https://wa.me/972552631814?text=';
     function show(v) {
       var d = P[v]; if (!d || !btn) return;
       document.getElementById('pk-price').textContent = d.price;
@@ -1632,8 +1647,10 @@ fieldset.field { border: 0; margin: 0; padding: 0; }
       var sv = document.getElementById('pk-save');
       sv.textContent = d.save || 'Regular price'; sv.classList.toggle('is-none', !d.save);
       document.getElementById('pk-who').textContent = d.who;
-      btn.setAttribute('data-pack', d.pack);
-      btn.textContent = 'Ask about ' + (v === '1' ? '1 plate' : v + ' plates');
+      document.getElementById('pack-alt').setAttribute('data-pack', d.pack);
+      btn.setAttribute('data-wa', d.wa);
+      btn.href = WA + encodeURIComponent(d.wa);
+      document.getElementById('pack-btn-label').textContent = 'Order ' + (v === '1' ? '1 plate' : v + ' plates') + ' on WhatsApp';
     }
     document.querySelectorAll('input[name="pack-size"]').forEach(function (r) {
       r.addEventListener('change', function () { if (r.checked) show(r.value); });
