@@ -550,6 +550,10 @@ svg.icon {
 .pack-list svg.icon { flex: none; margin-block-start: 0.2em; }
 .pack-list b { font-weight: 700; }
 .pack-btn { margin-block-start: var(--space-4); width: 100%; }
+.wa-alt { display: flex; align-items: center; width: max-content; max-width: 100%; margin-inline: auto; white-space: nowrap; margin-block-start: var(--space-1); font-size: var(--fs-sm); color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.pv-info .wa-alt, .mcard-body .wa-alt { margin-inline: 0; }
+@media (min-width: 768px) { .picker-detail .wa-alt { margin-inline: 0; width: 320px; justify-content: center; } }
+.btn--wa svg.icon, .ccard-btn svg.icon { width: 20px; height: 20px; flex: none; }
 .packs-note { margin-block-start: var(--space-3); font-size: var(--fs-xs); color: var(--text-muted); }
 .warranty-badge { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); font-weight: 700; color: var(--save); background: color-mix(in srgb, var(--save) 12%, transparent); border: 1px solid color-mix(in srgb, var(--save) 35%, transparent); border-radius: var(--radius-pill); padding: 4px 12px; margin-block-end: var(--space-3); }
 .warranty-badge svg.icon { width: 18px; height: 18px; }
@@ -1117,7 +1121,8 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <p class="pv-line">הלקוחות מצמידים את הטלפון ומשלמים לכם בביט. בלי להקליד מספר ובלי לחכות.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>פותחת את ביט עם פרטי התשלום שלכם</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>מספר הביט שלכם מודפס על הלוחית</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>מתאימה לדלפק או לשולחן</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">או החל מ־₪80 ללוחית בחבילה</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="לוחית תשלום בביט" data-plates="bit">שאלו על הלוחית הזאת</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="היי, אני מעוניין בלוחית תשלום בביט ב־200 ₪. אפשר לשמוע פרטים?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>הזמנה בוואטסאפ</a>
+<a class="text-link wa-alt" href="#contact" data-pack="לוחית תשלום בביט" data-plates="bit">או מלאו טופס קצר</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-instagram" aria-labelledby="pv-tab-instagram" style="--c: var(--c-insta)">
@@ -1127,7 +1132,8 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <p class="pv-line">נגיעה אחת פותחת את האינסטגרם שלכם, כך שלקוחות מרוצים עוקבים אחריכם עוד לפני שהם יוצאים.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>פותחת את הפרופיל שלכם מיד</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>עיצוב בולט שרואים מרחוק</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>מתאימה במיוחד לשולחנות</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">או החל מ־₪80 ללוחית בחבילה</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="לוחית מעקב באינסטגרם" data-plates="instagram">שאלו על הלוחית הזאת</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="היי, אני מעוניין בלוחית מעקב באינסטגרם ב־200 ₪. אפשר לשמוע פרטים?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>הזמנה בוואטסאפ</a>
+<a class="text-link wa-alt" href="#contact" data-pack="לוחית מעקב באינסטגרם" data-plates="instagram">או מלאו טופס קצר</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-google" aria-labelledby="pv-tab-google" style="--c: var(--c-menu)">
@@ -1137,7 +1143,8 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <p class="pv-line">נגיעה אחת פותחת את דף הביקורות שלכם בגוגל, כך שלקוחות מרוצים משאירים כוכבים.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>פותחת ישר את דף הביקורות</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>מושלמת ליד הדלת או עם החשבון</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">או החל מ־₪80 ללוחית בחבילה</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="לוחית ביקורות בגוגל" data-plates="google">שאלו על הלוחית הזאת</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="היי, אני מעוניין בלוחית ביקורות בגוגל ב־200 ₪. אפשר לשמוע פרטים?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>הזמנה בוואטסאפ</a>
+<a class="text-link wa-alt" href="#contact" data-pack="לוחית ביקורות בגוגל" data-plates="google">או מלאו טופס קצר</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-wifi" aria-labelledby="pv-tab-wifi" style="--c: var(--c-social)">
@@ -1147,7 +1154,8 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <p class="pv-line">האורחים מצמידים את הטלפון ומתחברים ל־Wi‑Fi. בלי להכתיב סיסמה שוב ושוב.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>מתחברת בנגיעה אחת</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>מתאימה לכל שולחן</span></li></ul>
 <div class="pv-buy"><p class="pv-price">₪200</p><p class="pv-price-sub">או החל מ־₪80 ללוחית בחבילה</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="לוחית Wi-Fi" data-plates="wifi">שאלו על הלוחית הזאת</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="היי, אני מעוניין בלוחית Wi-Fi ב־200 ₪. אפשר לשמוע פרטים?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>הזמנה בוואטסאפ</a>
+<a class="text-link wa-alt" href="#contact" data-pack="לוחית Wi-Fi" data-plates="wifi">או מלאו טופס קצר</a>
 </div>
 </article>
 <article class="pv-panel" role="tabpanel" id="pv-menu" aria-labelledby="pv-tab-menu" style="--c: var(--text)">
@@ -1157,7 +1165,8 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <p class="pv-line">נגיעה אחת פותחת דף משלכם: דף הבית, התפריט המלא וכל הקישורים שלכם. כל הלוחיות בלוחית אחת, ועוד התפריט.</p>
 <ul class="checks"><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>אנחנו בונים לכם את הדף והתפריט</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>אינסטגרם, ביקורות, Wi‑Fi, ביט ווואטסאפ במקום אחד</span></li><li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>הצבעים, הלוגו והפרטים שלכם</span></li></ul>
 <div class="pv-buy"><p class="pv-price pv-price--text">שלחו לנו הודעה למחיר</p><p class="pv-price-sub">כולל דף משלכם ותפריט דיגיטלי</p></div>
-<a class="btn pv-btn" href="#contact" data-pack="Menu plate (quote)" data-plates="menu">לקבלת הצעת מחיר</a>
+<a class="btn btn--wa pv-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" data-wa="היי, אני מעוניין בלוחית תפריט עם דף משלי ותפריט. אפשר לקבל פרטים ומחיר?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>לפרטים בוואטסאפ</a>
+<a class="text-link wa-alt" href="#contact" data-pack="Menu plate (quote)" data-plates="menu">או מלאו טופס קצר</a>
 </div>
 </article>
 </div>
@@ -1197,7 +1206,8 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><b>אנחנו מגדירים</b> אותן בשבילכם</span></li>
 <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><b>אחריות מלאה ל־3 חודשים</b>: החלפה, תיקון או בנייה מחדש בחינם</span></li>
 </ul>
-<a class="btn pack-btn" href="#contact" data-pack="חבילת בית קפה (5 לוחיות, ₪500)" data-plates="" id="pack-btn">שאלו על 5 לוחיות</a>
+<a class="btn btn--wa pack-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="pack-btn" data-wa="היי, אני מעוניין בחבילת 5 לוחיות ב־500 ₪. אפשר לשלב אינסטגרם, ביט וביקורות בגוגל?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span id="pack-btn-label">הזמנת 5 לוחיות בוואטסאפ</span></a>
+<a class="text-link wa-alt" href="#contact" data-pack="חבילת בית קפה (5 לוחיות, ₪500)" data-plates="" id="pack-alt">או מלאו טופס קצר</a>
 </div>
 </div>
 <p class="packs-note">החיסכון מחושב לעומת קנייה של כל לוחית בנפרד ב־₪200.</p>
@@ -1210,14 +1220,15 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <h3 id="mcard-title">לוחית תפריט: דף משלכם</h3>
 <p class="mcard-text">אנחנו בונים לעסק שלכם דף משלו. נגיעה אחת פותחת את דף הבית והתפריט המלא, וכל הקישורים שלכם מתחת. כל הלוחיות בלוחית אחת, ועוד התפריט.</p>
 <ul class="mcard-chips" aria-label="מה כולל הדף שלכם"><li><svg class="icon" aria-hidden="true"><use href="#i-phone2"/></svg>דף הבית שלכם</li><li><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>תפריט מלא</li><li><svg class="icon" aria-hidden="true"><use href="#i-insta"/></svg>אינסטגרם</li><li><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>ביקורות בגוגל</li><li><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>Wi‑Fi</li><li><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg>ביט</li><li><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>וואטסאפ</li></ul>
-<div class="mcard-foot"><span class="mcard-price">שלחו לנו הודעה למחיר</span><a class="btn mcard-btn" href="#contact" data-pack="Menu plate (quote)" data-plates="menu" id="pack-btn-menu">לקבלת הצעת מחיר</a></div>
+<div class="mcard-foot"><span class="mcard-price">שלחו לנו הודעה למחיר</span><a class="btn btn--wa mcard-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="pack-btn-menu" data-wa="היי, אני מעוניין בלוחית תפריט עם דף משלי ותפריט. אפשר לקבל פרטים ומחיר?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>לפרטים בוואטסאפ</a></div>
+<a class="text-link wa-alt" href="#contact" data-pack="Menu plate (quote)" data-plates="menu">או מלאו טופס קצר</a>
 </div>
 </article>
 <aside class="ccard" aria-labelledby="ccard-title">
 <svg class="icon ccard-ic" aria-hidden="true"><use href="#i-grid"/></svg>
 <h3 id="ccard-title">צריכים שילוב אחר?</h3>
 <p>יותר לוחיות, או לוחיות ליותר מסניף אחד? ספרו לנו מה אתם צריכים ונשלח לכם הצעת מחיר.</p>
-<a class="btn btn--outline ccard-btn" href="#contact" data-pack="Custom pack" data-plates="" id="pack-btn-custom">בנו חבילה משלכם</a>
+<a class="btn btn--outline ccard-btn" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="pack-btn-custom" data-wa="היי, אני רוצה חבילה בהתאמה אישית. זה מה שאני צריך: "><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>בנו חבילה בוואטסאפ</a>
 </aside>
 </div>
     </div>
@@ -1397,7 +1408,7 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
       </div>
       <div class="faq-more">
         <p><b>יש לכם עוד שאלה?</b> <span>שאלו אותנו, בדרך כלל עונים תוך כמה שעות.</span></p>
-        <a class="btn btn--wa" href="https://wa.me/972552631814" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>שאלו בוואטסאפ</a>
+        <a class="btn btn--wa" href="https://wa.me/972552631814" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>לפרטים בוואטסאפ</a>
       </div>
     </div>
   </section>
@@ -1511,7 +1522,7 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 
 <!-- 11. MOBILE STICKY CTA -->
 <div class="sticky-cta" id="sticky-cta">
-  <a class="btn btn--lg" href="#contact" id="sticky-cta-btn">להזמנת לוחיות</a>
+  <a class="btn btn--wa btn--lg" href="https://wa.me/972552631814" target="_blank" rel="noopener" id="sticky-cta-btn" data-wa="היי, אני רוצה להזמין לוחיות. תוכלו לעזור לי לבחור?"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>הזמנה בוואטסאפ</a>
 </div>
 
 <script>
@@ -1630,14 +1641,18 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
   });
 })();
 
+  /* One-tap WhatsApp buttons: message is already written */
+  document.querySelectorAll('a[data-wa]').forEach(function (a) { a.href = 'https://wa.me/972552631814?text=' + encodeURIComponent(a.getAttribute('data-wa')); });
+
   (function () {
     var P = {
-      '1':  { price: '₪200', each: '₪200 ללוחית', save: '', who: 'לוחית בודדת: למקום אחד, כמו הקופה או הדלפק.', pack: 'לוחית בודדת (₪200)' },
-      '2':  { price: '₪300', each: '₪150 ללוחית', save: 'חוסכים ₪100', who: 'חבילת פתיחה: לחנות, מאפייה או קיוסק.', pack: 'חבילת פתיחה (2 לוחיות, ₪300)' },
-      '5':  { price: '₪500', each: '₪100 ללוחית', save: 'חוסכים ₪500', who: 'חבילת בית קפה: מספיק לשולחנות ולדלפק.', pack: 'חבילת בית קפה (5 לוחיות, ₪500)' },
-      '10': { price: '₪800', each: '₪80 ללוחית', save: 'חוסכים ₪1,200', who: 'חבילת מסעדה ובר: כל השולחנות, הקופה והדלת.', pack: 'חבילת מסעדה ובר (10 לוחיות, ₪800)' }
+      '1':  { price: '₪200', each: '₪200 ללוחית', save: '', who: 'לוחית בודדת: למקום אחד, כמו הקופה או הדלפק.', pack: 'לוחית בודדת (₪200)', wa: "היי, אני מעוניין בלוחית אחת ב־200 ₪. אפשר לשמוע פרטים?" },
+      '2':  { price: '₪300', each: '₪150 ללוחית', save: 'חוסכים ₪100', who: 'חבילת פתיחה: לחנות, מאפייה או קיוסק.', pack: 'חבילת פתיחה (2 לוחיות, ₪300)', wa: "היי, אני מעוניין בחבילת 2 לוחיות ב־300 ₪. אפשר לשלב אינסטגרם, ביט וביקורות בגוגל?" },
+      '5':  { price: '₪500', each: '₪100 ללוחית', save: 'חוסכים ₪500', who: 'חבילת בית קפה: מספיק לשולחנות ולדלפק.', pack: 'חבילת בית קפה (5 לוחיות, ₪500)', wa: "היי, אני מעוניין בחבילת 5 לוחיות ב־500 ₪. אפשר לשלב אינסטגרם, ביט וביקורות בגוגל?" },
+      '10': { price: '₪800', each: '₪80 ללוחית', save: 'חוסכים ₪1,200', who: 'חבילת מסעדה ובר: כל השולחנות, הקופה והדלת.', pack: 'חבילת מסעדה ובר (10 לוחיות, ₪800)', wa: "היי, אני מעוניין בחבילת 10 לוחיות ב־800 ₪. אפשר לשלב אינסטגרם, ביט וביקורות בגוגל?" }
     };
     var btn = document.getElementById('pack-btn');
+    var WA = 'https://wa.me/972552631814?text=';
     function show(v) {
       var d = P[v]; if (!d || !btn) return;
       document.getElementById('pk-price').textContent = d.price;
@@ -1645,8 +1660,10 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
       var sv = document.getElementById('pk-save');
       sv.textContent = d.save || 'מחיר רגיל'; sv.classList.toggle('is-none', !d.save);
       document.getElementById('pk-who').textContent = d.who;
-      btn.setAttribute('data-pack', d.pack);
-      btn.textContent = v === '1' ? 'שאלו על לוחית אחת' : 'שאלו על ' + v + ' לוחיות';
+      document.getElementById('pack-alt').setAttribute('data-pack', d.pack);
+      btn.setAttribute('data-wa', d.wa);
+      btn.href = WA + encodeURIComponent(d.wa);
+      document.getElementById('pack-btn-label').textContent = v === '1' ? 'הזמנת לוחית אחת בוואטסאפ' : 'הזמנת ' + v + ' לוחיות בוואטסאפ';
     }
     document.querySelectorAll('input[name="pack-size"]').forEach(function (r) {
       r.addEventListener('change', function () { if (r.checked) show(r.value); });
