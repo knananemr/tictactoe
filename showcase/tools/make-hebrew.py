@@ -16,6 +16,15 @@ if s.startswith(PRE):  # unwrap the full English document back to head + body pa
 s = s.replace('href="index.html" lang="he"', 'href="he.html" lang="he"')
 
 R = [
+('<p class="pk-ex-h">For example</p>', '<p class="pk-ex-h">לדוגמה</p>'),
+('<p class="pk-ex-note">Mix them any way you like.</p>', '<p class="pk-ex-note">אפשר לשלב איך שרוצים.</p>'),
+('<span><b>3 Instagram</b> for the tables</span>', '<span><b>3 אינסטגרם</b> לשולחנות</span>'),
+('<span><b>4 Instagram</b> for the tables</span>', '<span><b>4 אינסטגרם</b> לשולחנות</span>'),
+('<span><b>4 Wi-Fi</b> for the tables</span>', '<span><b>4 לוחיות Wi‑Fi</b> לשולחנות</span>'),
+('<span><b>1 Bit</b> at the counter</span>', '<span><b>1 ביט</b> לדלפק</span>'),
+('<span><b>1 Google review</b> by the exit</span>', '<span><b>1 ביקורת בגוגל</b> ליד היציאה</span>'),
+('<p>“Far fewer customers forget to pay.”</p>', '<p>״הרבה פחות לקוחות שוכחים לשלם.״</p>'),
+('<figcaption><strong>Majd Barbershop</strong> · <span class="pk-quote-tag">Bit plate customer</span></figcaption>', '<figcaption><strong>מספרת מגד</strong> · <span class="pk-quote-tag">רכשו לוחית Bit</span></figcaption>'),
 ("Hi, I'm interested in the Bit payment plate for ₪200. Can you tell me more?", 'היי, אני מעוניין בלוחית תשלום בביט ב־200 ₪. אפשר לשמוע פרטים?'),
 ("Hi, I'm interested in the Instagram follow plate for ₪200. Can you tell me more?", 'היי, אני מעוניין בלוחית מעקב באינסטגרם ב־200 ₪. אפשר לשמוע פרטים?'),
 ("Hi, I'm interested in the Google review plate for ₪200. Can you tell me more?", 'היי, אני מעוניין בלוחית ביקורות בגוגל ב־200 ₪. אפשר לשמוע פרטים?'),

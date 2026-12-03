@@ -545,6 +545,19 @@ svg.icon {
 .picker-save { font-weight: 700; color: var(--save); align-self: center; }
 .picker-save.is-none { color: var(--text-muted); font-weight: 500; }
 .picker-who { margin-block-start: var(--space-2); color: var(--text-muted); font-size: var(--fs-sm); }
+.pk-ex { margin-block-start: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--bg); border: 1px solid var(--border); }
+.pk-ex-h { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--text-muted); }
+.pk-ex-list { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: var(--space-2); }
+.pk-ex-list[hidden] { display: none; }
+.pk-ex-list li { display: flex; align-items: center; gap: var(--space-3); font-size: var(--fs-sm); }
+.pk-ex-list img { flex: none; width: 36px; height: 36px; border-radius: 8px; object-fit: cover; box-shadow: 0 0 0 1px var(--border); }
+.pk-ex-list b { font-weight: 700; }
+.pk-ex-note { margin-block-start: var(--space-2); font-size: var(--fs-xs); color: var(--text-muted); }
+.pk-quote { margin: var(--space-3) 0 0; display: flex; gap: var(--space-3); align-items: center; padding-inline: 2px; }
+.pk-quote img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; box-shadow: 0 0 0 1px var(--border); }
+.pk-quote blockquote { margin: 0; font-weight: 600; font-size: var(--fs-sm); }
+.pk-quote figcaption { margin-block-start: 2px; font-size: var(--fs-xs); color: var(--text-muted); }
+.pk-quote strong { color: var(--text); font-weight: 600; }
 .pack-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); font-size: var(--fs-sm); }
 .pack-list li { display: flex; gap: var(--space-2); align-items: flex-start; }
 .pack-list svg.icon { flex: none; margin-block-start: 0.2em; }
@@ -1199,6 +1212,16 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
 <p class="picker-price" id="pk-price">₪500</p>
 <p class="picker-meta"><span class="picker-each" id="pk-each">₪100 ללוחית</span><span class="picker-save" id="pk-save">חוסכים ₪500</span></p>
 <p class="picker-who" id="pk-who">חבילת בית קפה: מספיק לשולחנות ולדלפק.</p>
+<div class="pk-ex" id="pk-ex">
+<p class="pk-ex-h">לדוגמה</p>
+<ul class="pk-ex-list" data-for="1" hidden><li><img src="img/bit.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביט</b> לדלפק</span></li></ul><ul class="pk-ex-list" data-for="2" hidden><li><img src="img/bit.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביט</b> לדלפק</span></li><li><img src="img/google.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביקורת בגוגל</b> ליד היציאה</span></li></ul><ul class="pk-ex-list" data-for="5"><li><img src="img/instagram.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>3 אינסטגרם</b> לשולחנות</span></li><li><img src="img/bit.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביט</b> לדלפק</span></li><li><img src="img/google.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביקורת בגוגל</b> ליד היציאה</span></li></ul><ul class="pk-ex-list" data-for="10" hidden><li><img src="img/instagram.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>4 אינסטגרם</b> לשולחנות</span></li><li><img src="img/wifi.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>4 לוחיות Wi‑Fi</b> לשולחנות</span></li><li><img src="img/bit.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביט</b> לדלפק</span></li><li><img src="img/google.webp" alt="" width="36" height="36" loading="lazy" decoding="async"><span><b>1 ביקורת בגוגל</b> ליד היציאה</span></li></ul>
+<p class="pk-ex-note">אפשר לשלב איך שרוצים.</p>
+</div>
+<figure class="pk-quote">
+<img src="img/bit.webp" alt="" width="40" height="40" loading="lazy" decoding="async">
+<div><blockquote><p>״הרבה פחות לקוחות שוכחים לשלם.״</p></blockquote>
+<figcaption><strong>מספרת מגד</strong> · <span class="pk-quote-tag">רכשו לוחית Bit</span></figcaption></div>
+</figure>
 </div>
 <div>
 <ul class="pack-list">
@@ -1660,6 +1683,7 @@ h1, h2, h3, .hero h1, .h-lead { letter-spacing: -0.01em; }
       var sv = document.getElementById('pk-save');
       sv.textContent = d.save || 'מחיר רגיל'; sv.classList.toggle('is-none', !d.save);
       document.getElementById('pk-who').textContent = d.who;
+      document.querySelectorAll('.pk-ex-list').forEach(function (u) { u.hidden = u.getAttribute('data-for') !== v; });
       document.getElementById('pack-alt').setAttribute('data-pack', d.pack);
       btn.setAttribute('data-wa', d.wa);
       btn.href = WA + encodeURIComponent(d.wa);
