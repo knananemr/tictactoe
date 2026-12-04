@@ -548,6 +548,10 @@
   function openDetail(key, fromPop) {
     var it = byKey[key]; if (!it || !hasMore(it)) return;
     closeDetail(true);
+    // Opened while a category tap is still gliding: remember where the page was heading, not a point
+    // halfway there, so closing lands on the finished spot with no jump.
+    var heading = jumpTo && Date.now() < jumpTo.until ? jumpTo.y : null;
+    jumpTo = null;
     var back = doc.activeElement;
     if (!back || back === doc.body || !app.contains(back)) back = els.list.querySelector('[data-key="' + key + '"]');
     var scrim = doc.createElement("div");
@@ -559,7 +563,7 @@
     flyPhoto(src, scrim.querySelector(".sheet .ph img"));
     requestAnimationFrame(function () { scrim.classList.add("in"); });
     scrim.addEventListener("click", function (e) { if (e.target === scrim || e.target.closest("[data-act=close]")) closeDetail(); });
-    openSheet = { el: scrim, back: back, key: key, y: scrollY, active: state.active };
+    openSheet = { el: scrim, back: back, key: key, y: heading != null ? heading : scrollY, active: state.active };
     var sheet = scrim.querySelector(".sheet");
     // Fits its content up to about 80% of the screen and always opens at the top. When the details
     // need more room it scrolls inside, with a fade and an arrow at the bottom edge until the end is reached.
@@ -583,7 +587,10 @@
     sheet.addEventListener("scroll", moreHint, { passive: true });
     var pic = sheet.querySelector(".ph img"); if (pic && !pic.complete) pic.addEventListener("load", fit, { once: true });
     sheet.focus({ preventScroll: true });
-    if (!fromPop) { try { history.pushState({ item: key }, "", "#" + encodeURIComponent(key)); } catch (e) {} }
+    // The browser must not put back its own saved scroll spot when the sheet closes (it is stale if the
+    // page was still gliding); closeDetail restores the exact spot itself. Set on the menu's entry before
+    // the sheet's entry is added; switched back to "auto" once the sheet is closed.
+    if (!fromPop) { try { history.scrollRestoration = "manual"; history.pushState({ item: key }, "", "#" + encodeURIComponent(key)); } catch (e) {} }
   }
   // The one authored moment: the photo the guest tapped travels into the sheet's photo frame.
   // A copy flies above everything (so nothing clips it) from the tapped photo's spot and crop to the
@@ -635,7 +642,7 @@
   }
 
   // ---------- Categories follow the scroll ----------
-  var observer = null, holdSpy = 0;
+  var observer = null, holdSpy = 0, jumpTo = null; // jumpTo: where a category tap is still gliding to
   function barH() { return els.bar && getComputedStyle(els.bar).position === "sticky" ? els.bar.offsetHeight : 0; }
   function spy() {
     if (observer) observer.disconnect();
@@ -657,6 +664,7 @@
     holdSpy = Date.now() + 700;
     markActive(id, true);
     var y = sec.getBoundingClientRect().top + scrollY - barH() - 8;
+    jumpTo = { y: Math.max(0, Math.min(y, doc.documentElement.scrollHeight - innerHeight)), until: Date.now() + 900 };
     scrollTo({ top: y, behavior: motionOk() ? "smooth" : "auto" });
   }
 
@@ -718,6 +726,7 @@
     addEventListener("popstate", function (e) {
       var key = e.state && e.state.item;
       if (key && byKey[key]) openDetail(key, true); else closeDetail(false, true);
+      if (!key) setTimeout(function () { try { history.scrollRestoration = "auto"; } catch (x) {} }, 300);
     });
     var stuck = false;
     addEventListener("scroll", function () {

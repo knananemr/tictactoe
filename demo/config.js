@@ -13,7 +13,7 @@ window.MENU_CONFIG = {
       "en": "La Layl Café",
       "he": "לה לייל קפה"
     },
-    "logo": ""
+    "logo": "images/logo.jpg"
   },
   "theme": {
     "menu": {
@@ -52,8 +52,8 @@ window.MENU_CONFIG = {
   },
   "info": {
     "notice": {
-      "en": "Demo menu · sample prices",
-      "he": "תפריט לדוגמה · המחירים לדוגמה בלבד"
+      "en": "An nfc.mk demo · sample prices",
+      "he": "הדגמה של nfc.mk · המחירים לדוגמה"
     },
     "about": {
       "en": "A made-up café that shows how the menu looks.",
@@ -101,8 +101,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "c02",
-          "time": 4,
-          "calories": 120,
           "emoji": "☕",
           "price": 15,
           "name": {
@@ -150,8 +148,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "c03",
-          "time": 4,
-          "calories": 150,
           "emoji": "☕",
           "price": 16,
           "name": {
@@ -313,8 +309,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "n03",
-          "time": 5,
-          "calories": 340,
           "emoji": "🍋",
           "price": 14,
           "name": {
@@ -382,8 +376,6 @@ window.MENU_CONFIG = {
       "items": [
         {
           "id": "f01",
-          "time": 15,
-          "calories": 520,
           "emoji": "🍳",
           "price": 46,
           "name": {
@@ -415,8 +407,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "f02",
-          "time": 10,
-          "calories": 410,
           "emoji": "🥑",
           "price": 38,
           "name": {
@@ -451,8 +441,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "f03",
-          "time": 12,
-          "calories": 480,
           "emoji": "🥐",
           "price": 32,
           "name": {
@@ -491,8 +479,6 @@ window.MENU_CONFIG = {
       "items": [
         {
           "id": "s01",
-          "time": 5,
-          "calories": 260,
           "emoji": "🥐",
           "price": 12,
           "name": {
@@ -507,8 +493,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "s02",
-          "time": 5,
-          "calories": 310,
           "emoji": "🍰",
           "price": 16,
           "name": {
@@ -533,8 +517,6 @@ window.MENU_CONFIG = {
       "items": [
         {
           "id": "d01",
-          "time": 5,
-          "calories": 380,
           "emoji": "🍰",
           "price": 26,
           "name": {
@@ -549,8 +531,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "d02",
-          "time": 10,
-          "calories": 540,
           "emoji": "🍫",
           "price": 22,
           "name": {
@@ -574,8 +554,6 @@ window.MENU_CONFIG = {
         },
         {
           "id": "d03",
-          "time": 5,
-          "calories": 420,
           "emoji": "🧇",
           "price": 34,
           "name": {
