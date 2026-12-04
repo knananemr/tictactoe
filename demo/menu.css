@@ -318,7 +318,13 @@ h1, h2, h3, p { margin: 0; }
   width: calc(100% - 28px); height: min(calc((min(100vw, 560px) - 28px) * .75), 42dvh);
   margin: 20px auto 0; border-radius: 20px; overflow: hidden; background: var(--bg);
 }
-.sheet .ph img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sheet .ph { display: flex; justify-content: center; align-items: center; }
+.sheet .ph img { position: relative; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; display: block; } /* the img box is exactly the photo, so its soft edges sit on the photo's own edges */
+/* when the frame is wider than the photo, a soft blurred copy of the same photo fills the sides,
+   so the photo never looks cut off by plain bars (the photo itself is still shown whole) */
+.sheet .ph { isolation: isolate; }
+.sheet .ph::before { content: ""; position: absolute; inset: -30px; background: var(--ph-bg) center / cover no-repeat; filter: blur(24px); }
+.sheet .ph img { -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); }
 /* "more below": a fade and a small arrow on the bottom edge while there is more to scroll */
 .sheet-more {
   position: sticky; bottom: calc(-1 * max(14px, var(--safe-b))); height: 56px; margin-top: -56px; pointer-events: none;
@@ -346,6 +352,24 @@ h1, h2, h3, p { margin: 0; }
 .tile b { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .sheet-b h3 { font-family: var(--font-name); font-size: 17px; color: var(--ink); margin: 18px 0 8px; font-weight: 700; }
+/* Extras: a clear button that opens the list (knan, 4 Dec) */
+.xtra {
+  margin-top: 18px; width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--soft)); border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card)); color: var(--ink); text-align: start; font: inherit; cursor: pointer;
+  transition: background-color .15s var(--ease), transform .12s var(--ease);
+}
+[dir="rtl"] .xtra { padding: 8px 10px 8px 14px; }
+.xtra:active { transform: scale(.98); background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
+.xtra .xi { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 68%, var(--primary)); color: #fff; }
+.xtra .xi .ic { width: 20px; height: 20px; stroke-width: 2.6; }
+.xtra .xt { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.xtra .xt b { font-size: 16px; font-weight: 700; }
+.xtra .xt small { font-size: 13px; color: var(--muted); }
+.xtra .xc { width: 20px; height: 20px; flex: none; color: var(--primary); transition: transform .2s var(--ease); }
+.xtra[aria-expanded="true"] { border-radius: 16px 16px 0 0; border-bottom-color: transparent; }
+.xtra[aria-expanded="true"] .xc { transform: rotate(180deg); }
+.xtra + .opts { margin-top: 0; border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--soft)); border-top: 0; border-radius: 0 0 16px 16px; background: var(--card); }
 .opts { list-style: none; margin: 0; padding: 0 14px; background: var(--bg); border-radius: 14px; }
 .opts li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 15px; }
 .opts li + li { border-top: 1px solid var(--line); }
