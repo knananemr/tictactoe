@@ -32,7 +32,7 @@
       results: function (n) { return n + (n === 1 ? " result" : " results"); },
       items: function (n) { return n + (n === 1 ? " item" : " items"); },
       noRes: "Nothing found", noResSub: "Try another word, or browse the categories.", showAll: "Show the whole menu",
-      view: "View details", more: "More about", sizes: "Sizes", extras: "Extras", inside: "Ingredients", good: "Good to know", prep: "Prep time", cal: "Calories", about: "~",
+      view: "View details", more: "More about", sizes: "Sizes", extras: "Extras", addExtras: "Add extras", options: function (n) { return n === 1 ? "1 option" : n + " options"; }, inside: "Ingredients", good: "Good to know", prep: "Prep time", cal: "Calories", about: "~",
       kcal: "kcal", min: "min", estimate: "Calories and preparation times are estimates.",
       soldOut: "Not available today", tags: { "new": "New", popular: "Best seller", vegan: "Vegan", spicy: "Spicy" }, featured: "Recommended",
       open: "Open now", closed: "Closed now", hours: "Opening hours", findUs: "Find us", directions: "Directions",
@@ -45,7 +45,7 @@
       results: function (n) { return n === 1 ? "תוצאה אחת" : n + " תוצאות"; },
       items: function (n) { return n === 1 ? "פריט אחד" : n + " פריטים"; },
       noRes: "לא נמצא דבר", noResSub: "נסו מילה אחרת, או עברו בין הקטגוריות.", showAll: "הצגת כל התפריט",
-      view: "לפרטים", more: "עוד על", sizes: "גדלים", extras: "תוספות", inside: "מרכיבים", good: "כדאי לדעת", prep: "זמן הכנה", cal: "קלוריות", about: "כ־",
+      view: "לפרטים", more: "עוד על", sizes: "גדלים", extras: "תוספות", addExtras: "אפשר להוסיף תוספות", options: function (n) { return n === 1 ? "אפשרות אחת" : n + " אפשרויות"; }, inside: "מרכיבים", good: "כדאי לדעת", prep: "זמן הכנה", cal: "קלוריות", about: "כ־",
       kcal: "קק״ל", min: "דק׳", estimate: "הקלוריות וזמני ההכנה משוערים.",
       soldOut: "לא זמין היום", tags: { "new": "חדש", popular: "הכי נמכר", vegan: "טבעוני", spicy: "חריף" }, featured: "מומלץ",
       open: "פתוח עכשיו", closed: "סגור עכשיו", hours: "שעות פתיחה", findUs: "איך מגיעים", directions: "ניווט",
@@ -58,7 +58,7 @@
       results: function (n) { return n + " نتيجة"; },
       items: function (n) { return n + " أصناف"; },
       noRes: "لم يتم العثور على شيء", noResSub: "جرّب كلمة أخرى أو تصفّح الأقسام.", showAll: "عرض القائمة كاملة",
-      view: "التفاصيل", more: "المزيد عن", sizes: "الأحجام", extras: "إضافات", inside: "المكوّنات", good: "معلومات مفيدة", prep: "وقت التحضير", cal: "السعرات", about: "~",
+      view: "التفاصيل", more: "المزيد عن", sizes: "الأحجام", extras: "إضافات", addExtras: "أضف إضافات", options: function (n) { return n + " خيارات"; }, inside: "المكوّنات", good: "معلومات مفيدة", prep: "وقت التحضير", cal: "السعرات", about: "~",
       kcal: "سعرة", min: "دقيقة", estimate: "السعرات وأوقات التحضير تقديرية.",
       soldOut: "غير متوفر اليوم", tags: { "new": "جديد", popular: "الأكثر مبيعاً", vegan: "نباتي", spicy: "حار" }, featured: "موصى به",
       open: "مفتوح الآن", closed: "مغلق الآن", hours: "ساعات العمل", findUs: "موقعنا", directions: "الاتجاهات",
@@ -129,6 +129,8 @@
     chev: '<path d="m9 18 6-6-6-6"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     pin: '<path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
     phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
@@ -529,7 +531,7 @@
     // description; info tiles; extras; ingredients as outlined pills. Each part only when there is data.
     return '<div class="sheet-top' + (it.image ? " over" : "") + '"><span class="grab" aria-hidden="true"></span>' +
         '<button type="button" class="x" data-act="close" aria-label="' + esc(U.close) + '">' + icon("x") + "</button></div>" +
-      (it.image ? '<div class="ph">' + photo(it, false) + "</div>" : "") +
+      (it.image ? '<div class="ph" style="--ph-bg:url(&quot;' + esc(it.image) + '&quot;)">' + photo(it, false) + "</div>" : "") +
       '<div class="sheet-b">' +
         '<div class="title-row"><h2 id="sheet-title">' + esc(t(it.name)) + "</h2>" +
           (one ? '<b class="price-big" dir="ltr">' + esc(one) + "</b>" : "") + "</div>" +
@@ -539,7 +541,10 @@
         (tiles.length ? '<div class="tiles">' + tiles.map(function (x) {
           return '<div class="tile"><span>' + esc(x[0]) + "</span><b>" + esc(x[1]) + "</b></div>"; }).join("") +
           '</div><p class="note">' + esc(U.estimate) + "</p>" : "") +
-        (it.extras.length ? "<h3>" + esc(U.extras) + '</h3><ul class="opts">' + it.extras.map(function (s) {
+        // Extras: one clear button ("Add extras · 2 options"); a tap opens the list with the prices.
+        (it.extras.length ? '<button type="button" class="xtra" data-act="extras" aria-expanded="false" aria-controls="xtra-list">' +
+          '<span class="xi">' + icon("plus") + '</span><span class="xt"><b>' + esc(U.addExtras) + "</b><small>" + esc(U.options(it.extras.length)) + "</small></span>" + icon("down", "xc") + "</button>" +
+          '<ul class="opts" id="xtra-list" hidden>' + it.extras.map(function (s) {
           var n = num(s.price); return "<li><span>" + esc(t(s.name)) + '</span><b dir="ltr">' + (n != null ? "+" + esc(money(n)) : esc(t(s.price))) + "</b></li>"; }).join("") + "</ul>" : "") +
         (ing.length ? "<h3>" + esc(U.inside) + '</h3><ul class="chips">' + ing.map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul>" : "") +
       "</div>" +
@@ -562,7 +567,23 @@
     var src = !fromPop && back && back.querySelector ? back.querySelector(".thumb, .ph img") : null;
     flyPhoto(src, scrim.querySelector(".sheet .ph img"));
     requestAnimationFrame(function () { scrim.classList.add("in"); });
-    scrim.addEventListener("click", function (e) { if (e.target === scrim || e.target.closest("[data-act=close]")) closeDetail(); });
+    scrim.addEventListener("click", function (e) {
+      if (e.target === scrim || e.target.closest("[data-act=close]")) { closeDetail(); return; }
+      var xb = e.target.closest("[data-act=extras]");
+      if (xb) {
+        var open = xb.getAttribute("aria-expanded") !== "true", list = xb.nextElementSibling;
+        xb.setAttribute("aria-expanded", open ? "true" : "false");
+        list.hidden = !open;
+        var sh = scrim.querySelector(".sheet");
+        if (open) {
+          // make sure the opened list can be seen: grow the sheet if there is room, else scroll to it
+          sh.style.maxHeight = "";
+          var lr = list.getBoundingClientRect(), sr = sh.getBoundingClientRect();
+          if (lr.bottom > sr.bottom - 12) sh.scrollBy({ top: lr.bottom - sr.bottom + 24, behavior: motionOk() ? "smooth" : "auto" });
+        }
+        sh.dispatchEvent(new Event("scroll"));
+      }
+    });
     openSheet = { el: scrim, back: back, key: key, y: heading != null ? heading : scrollY, active: state.active };
     var sheet = scrim.querySelector(".sheet");
     // Fits its content up to about 80% of the screen and always opens at the top. When the details
@@ -573,13 +594,29 @@
       sheet.classList.toggle("has-more", sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop > 8);
       sheet.classList.toggle("scrolled", sheet.scrollTop > 4);
     };
-    // Fit everything without scrolling: if the details are taller than the room left, the photo frame
-    // gets shorter (the whole photo still shows), down to a floor. Only very long items then scroll.
+    // Opening height. Default (cfg.detailHeight, a share of the screen, 0.6 if not set): on phones every
+    // item opens at most about 60% high; the photo frame gets shorter (the whole photo still shows) so the
+    // essentials (photo, name, price, description, X) fit, and extras and ingredients sit below, with the
+    // scroll cue. detailHeight: "full" instead lets the sheet grow to almost the whole screen so that
+    // everything fits without scrolling (the earlier behaviour).
+    var share = cfg.detailHeight === "full" ? 0 : (+cfg.detailHeight > 0.3 && +cfg.detailHeight <= 1 ? +cfg.detailHeight : 0.6);
     var fit = function () {
-      if (!ph || !sheet.isConnected) return;
-      ph.style.height = "";
-      var over = sheet.scrollHeight - sheet.clientHeight;
-      if (over > 0) ph.style.height = Math.max(130, ph.offsetHeight - over - 1) + "px";
+      if (!sheet.isConnected) return;
+      if (ph) ph.style.height = "";
+      sheet.style.maxHeight = "";
+      if (share && innerWidth < 600) {
+        var r = sheet.getBoundingClientRect(), b = sheet.querySelector(".sheet-b");
+        var ess = b ? [].slice.call(b.children).filter(function (e) { return /title-row|pline|pills|full|xtra/.test(e.className); }) : [];
+        var last = ess.length ? ess[ess.length - 1] : null;
+        var need = function () { return last ? last.getBoundingClientRect().bottom - r.top + sheet.scrollTop + 60 : 0; }; // 60: room for the "more" fade and arrow below the description
+        var cap = Math.round((window.visualViewport ? visualViewport.height : innerHeight) * share);
+        var over = need() - cap;
+        if (over > 0 && ph) { ph.style.height = Math.max(130, ph.offsetHeight - over) + "px"; }
+        sheet.style.maxHeight = Math.min(innerHeight - 40, Math.max(cap, Math.ceil(need()))) + "px"; // never hide the essentials
+      } else if (ph) {
+        var over2 = sheet.scrollHeight - sheet.clientHeight;
+        if (over2 > 0) ph.style.height = Math.max(130, ph.offsetHeight - over2 - 1) + "px";
+      }
       moreHint();
     };
     fit();
