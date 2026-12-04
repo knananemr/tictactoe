@@ -369,6 +369,10 @@ details.hours[open] > summary { border-bottom-color: transparent; }
   background: var(--band-light); background-image: none;
 }
 .top-banner .band::before { display: none; }
+/* the owner's own banner photo instead of the two-tone art */
+.top-banner .band.photo { background-size: cover; background-position: center; background-repeat: no-repeat; }
+.top-banner .band.photo::after { display: none; }
+.tile .tnote { display: block; margin-top: 1px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .top-banner .band::after {
   content: ""; position: absolute; inset: 0; opacity: 1; mix-blend-mode: normal;
   background: var(--band-dark);
@@ -435,8 +439,9 @@ details.hours > summary:focus:not(:focus-visible) { outline: none; }
 window.MENU_CONFIG = {
   brand: {
     name: { he: "לה לייל קפה", en: "La Layl Café" },
-    greeting: { he: "עמוד לדוגמה · nfc.mk", en: "Demo page · nfc.mk" },
-    logo: ""             // square photo, e.g. "images/logo.jpg" (shown in a circle on the top card). Empty = first letters of the name.
+    greeting: { he: "עמוד לדוגמה · nfc.mk", en: "Sample page · nfc.mk" },
+    banner: "images/banner.jpg", // wide photo on top; leave "" for the plain two-tone banner
+    logo: "images/logo.jpg", // square photo, e.g. "images/logo.jpg" (shown in a circle on the top card). Empty = first letters of the name.
   },
 
   // Colours. Leave any line out to keep the default.
@@ -465,14 +470,19 @@ window.MENU_CONFIG = {
     // 2 to 5 buttons, shown in this order.
     // type: instagram, google (review), tiktok, whatsapp, facebook, wifi, phone, website, email, waze
     // Wi-Fi: { type: "wifi", network: "Name", password: "1234" } shows the details with a Copy button.
-    tiles: [],         // public demo: no placeholder links (a real client gets 2 to 5 buttons here)
+    // Example buttons: no link, so a tap shows "this is a sample page" instead of opening a fake page.
+    // A real owner gets 2 to 5 buttons with their own links; buttons they don't choose are simply left out.
+    tiles: [
+      { type: "instagram", note: { he: "כפתור לדוגמה", en: "Example button" } },
+      { type: "google", note: { he: "כפתור לדוגמה", en: "Example button" } }
+    ],
 
     // Optional. Remove "map" and the address to hide the location line.
     contact: { map: "", lat: null, lon: null }
   },
 
   info: {
-    // no address on the public demo (it would open a map to a made-up street)
+    // no address on the demo (it would open a map to a made-up street)
     // "closed" for a day off. Leave week out to hide the hours.
     week: { sun: "07:30-22:00", mon: "07:30-22:00", tue: "07:30-22:00", wed: "07:30-22:00", thu: "07:30-23:00", fri: "07:30-15:00", sat: "closed" }
   }
@@ -484,10 +494,10 @@ window.MENU_CONFIG = {
 /*
  * Client main page: builds the whole page from the client's config.js (window.MENU_CONFIG).
  * Shared by every client, never copied. Reads:
- *   brand        { name, greeting, logo }
+ *   brand        { name, greeting, logo, banner }   (leave any of them out and it is simply not shown)
  *   theme.menu   { bg, soft, accent, primary, ink, card }   theme.main { button, tile, cover }
  *   languages, defaultLang
- *   tap          { demo, menuUrl, menuSub, tiles: [{ type, url | phone | email }], contact: { map, lat, lon } }
+ *   tap          { demo, menuUrl, menuSub, tiles: [{ type, url | phone | email, label, note }], contact: { map, lat, lon } }
  *   info         { address, week: { sun: "07:30-22:00", ..., sat: "closed" } }
  */
 (function () {
@@ -715,9 +725,11 @@ window.MENU_CONFIG = {
     // Two-tone banner (knan's picture) with a simple top-down coffee cup, then the round logo
     // overlapping its bottom edge, then the name and greeting on the page.
     // theme.main.bannerArt: "cup" (default) or "none" for businesses that are not cafés.
-    var art = ((cfg.theme || {}).main || {}).bannerArt === "none" ? "" : CUP;
+    // brand.banner: optional wide photo (about 8:3, e.g. "images/banner.jpg"); it replaces the two-tone art.
+    var banner = safeUrl(brand.banner);
+    var art = banner || ((cfg.theme || {}).main || {}).bannerArt === "none" ? "" : CUP;
     h += '<div class="top top-banner">';
-    h += '<header class="cover band">' + langBtn + art + "</header>";
+    h += '<header class="cover band' + (banner ? ' photo" style="background-image:url(\'' + esc(banner) + '\')' : "") + '">' + langBtn + art + "</header>";
     h += '<div class="id">' + logoHtml + '<div class="id-txt">' + nameHtml + "</div></div>";
     h += "</div>";
 
@@ -738,7 +750,7 @@ window.MENU_CONFIG = {
         var href = tileHref(tl), label = t(tl.label) || U[tl.type];
         var ext = /^https?:/i.test(href), bc = BRAND[tl.type] ? ' style="--brand:' + BRAND[tl.type] + '"' : "", wh = !!BRAND[tl.type];
         if (tl.type === "wifi") { wifi = tl; h += '<button class="tile" type="button" data-wifi aria-expanded="false" aria-controls="wifi"' + bc + '><i class="tic">' + pic("wifi", "", wh) + "</i><span>" + esc(label) + "</span>" + icon("down", "tchev") + "</button>"; return; }
-        h += '<a class="tile" href="' + esc(href || "#") + '" data-kind="' + tl.type + '"' + bc + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + "<i class=\"tic\">" + pic(tl.type, "", wh) + "</i><span>" + esc(label) + "</span>" + icon("chev", "flip tchev") + "</a>";
+        h += '<a class="tile" href="' + esc(href || "#") + '" data-kind="' + tl.type + '"' + bc + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + "<i class=\"tic\">" + pic(tl.type, "", wh) + "</i><span>" + esc(label) + (t(tl.note) ? '<small class="tnote">' + esc(t(tl.note)) + "</small>" : "") + "</span>" + icon("chev", "flip tchev") + "</a>";
       });
       h += "</div>";
       if (wifi) {
