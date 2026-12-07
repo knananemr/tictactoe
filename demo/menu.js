@@ -564,9 +564,11 @@
     scrim.innerHTML = '<div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="sheet-title" dir="' + u().dir + '">' + detailHtml(it) + "</div>";
     doc.body.appendChild(scrim);
     doc.body.style.overflow = "hidden";
-    var src = !fromPop && back && back.querySelector ? back.querySelector(".thumb, .ph img") : null;
-    flyPhoto(src, scrim.querySelector(".sheet .ph img"));
-    requestAnimationFrame(function () { scrim.classList.add("in"); });
+    // The photo is in place the moment the sheet appears: no flying-in, and if the picture is not
+    // decoded yet (first visit, slow line) the sheet waits for it, up to a quarter of a second.
+    var pic = scrim.querySelector(".sheet .ph img"), shown = false;
+    var show = function () { if (!shown) { shown = true; requestAnimationFrame(function () { scrim.classList.add("in"); }); } };
+    if (pic && pic.decode && !(pic.complete && pic.naturalWidth)) { pic.decode().then(show, show); setTimeout(show, 250); } else show();
     scrim.addEventListener("click", function (e) {
       if (e.target === scrim || e.target.closest("[data-act=close]")) { closeDetail(); return; }
       var xb = e.target.closest("[data-act=extras]");
@@ -632,36 +634,10 @@
   // The one authored moment: the photo the guest tapped travels into the sheet's photo frame.
   // A copy flies above everything (so nothing clips it) from the tapped photo's spot and crop to the
   // full photo; the real photo shows again when it lands. Skipped for reduced motion.
-  var flyDone = null;
-  function flyPhoto(from, to) {
-    // Phones: the sheet itself slides up from the bottom, so no photo flight competes with it.
-    if (!from || !to || !motionOk() || !to.animate || !from.complete || innerWidth < 600) return;
-    var a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-    if (!a.width || !b.width || a.bottom < 0 || a.top > innerHeight) return;
-    var shift = 32; // the sheet starts 32px low and rises; land where the photo will end up
-    var s = Math.max(a.width / b.width, a.height / b.height);
-    var ix = Math.max(0, (b.width - a.width / s) / 2), iy = Math.max(0, (b.height - a.height / s) / 2);
-    var r0 = parseFloat(getComputedStyle(from).borderRadius) || 12;
-    var fly = doc.createElement("img");
-    fly.className = "fly"; fly.src = to.currentSrc || to.src; fly.alt = "";
-    fly.style.cssText = "left:" + b.left + "px;top:" + (b.top - shift) + "px;width:" + b.width + "px;height:" + b.height + "px;border-radius:16px";
-    doc.body.appendChild(fly);
-    to.parentNode.classList.add("landing");
-    from.classList.add("flying-from"); // the photo moves, it is not copied
-    var dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top - shift + b.height / 2);
-    var anim = fly.animate([
-      { transform: "translate(" + dx + "px," + dy + "px) scale(" + s + ")", clipPath: "inset(" + iy + "px " + ix + "px round " + (r0 / s) + "px)" },
-      { transform: "none", clipPath: "inset(0px 0px round 16px)" }
-    ], { duration: 420, easing: "cubic-bezier(.16, 1, .3, 1)" });
-    var done = flyDone = function () { to.parentNode.classList.remove("landing"); from.classList.remove("flying-from"); fly.remove(); flyDone = null; };
-    anim.onfinish = done; anim.oncancel = done;
-    setTimeout(done, 1500); // safety net: never leave a photo hidden
-  }
   function closeDetail(quiet, popped) {
     if (!openSheet) return;
     var s = openSheet; openSheet = null;
     s.el.classList.remove("in"); s.el.classList.add("out");
-    if (flyDone) flyDone(); // closed mid-flight: put both photos back at once
     var gone = false, drop = function () { if (!gone) { gone = true; s.el.remove(); } };
     s.el.addEventListener("transitionend", function (e) { if (e.target === s.el && e.propertyName === "background-color") drop(); });
     setTimeout(drop, motionOk() ? 1500 : 400); // safety net if no transition runs
@@ -713,9 +689,25 @@
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
   }
 
+  // Load every item photo quietly once the menu has settled, so a photo is already there when its item opens.
+  var warm = {};
+  function warmPhoto(src) {
+    if (!src || warm[src]) return;
+    var im = new Image(); im.decoding = "async"; im.src = src; warm[src] = im;
+    if (im.decode) im.decode().catch(function () {});
+  }
+  function warmPhotos() {
+    var list = Object.keys(byKey).map(function (k) { return byKey[k].image; }).filter(Boolean);
+    var go = function () { list.forEach(warmPhoto); };
+    if (doc.readyState === "complete") setTimeout(go, 300); else addEventListener("load", function () { setTimeout(go, 300); });
+  }
+
   // ---------- Events ----------
   function bind() {
     doc.addEventListener("touchstart", function () {}, { passive: true }); // lets iPhone Safari show pressed (:active) states
+    // start loading an item's photo the moment the pointer is over it or presses it
+    app.addEventListener("pointerover", function (e) { var k = e.target.closest && e.target.closest("[data-key]"); if (k && byKey[k.getAttribute("data-key")]) warmPhoto(byKey[k.getAttribute("data-key")].image); }, { passive: true });
+    app.addEventListener("pointerdown", function (e) { var k = e.target.closest && e.target.closest("[data-key]"); if (k && byKey[k.getAttribute("data-key")]) warmPhoto(byKey[k.getAttribute("data-key")].image); }, { passive: true });
     app.addEventListener("click", function (e) {
       var el = e.target.closest("[data-act],[data-cat],[data-key],a");
       if (!el) return;
@@ -793,6 +785,7 @@
     render();
     bind();
     prefetchHome();
+    warmPhotos();
     // A shared link to one product (menu.html#coffee/c02) opens it.
     var h = decodeURIComponent(location.hash.slice(1));
     if (h && byKey[h]) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} openDetail(h); }
