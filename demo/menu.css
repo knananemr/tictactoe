@@ -288,9 +288,6 @@ h1, h2, h3, p { margin: 0; }
 .scrim.in .sheet { transform: none; }
 .scrim.out .sheet { transform: translateY(100%); transition: transform .22s cubic-bezier(.4, 0, 1, 1); } /* and back down, a bit quicker */
 /* the tapped photo travels from the menu into the sheet (set up in menu.js) */
-.fly { position: fixed; z-index: 60; margin: 0; object-fit: contain; pointer-events: none; transform-origin: 50% 50%; will-change: transform, clip-path; }
-.sheet .ph.landing { background: transparent; }
-.sheet .ph.landing img, .flying-from { visibility: hidden; }
 /* top strip: grab handle in the middle; the close button sits on the photo's corner (inline-end, so
    top-left in Hebrew) and stays pinned while the sheet scrolls. Zero height, so it takes no room. */
 .sheet-top { position: sticky; top: 0; z-index: 3; height: 0; }
