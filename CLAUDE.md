@@ -7,6 +7,7 @@ Personal projects workspace on macOS.
 - `tictactoe.html` — web-based Tic-Tac-Toe game (playable in browser)
 - `tictactoe.py` — terminal-based Tic-Tac-Toe game
 - `qr-menu/` — QR-code digital menu template (Hebrew + English, view-only); per-client content lives in `qr-menu/config.js`
+- `tools/menu-import/` — turns a client's filled menu sheet and photos into their website, using the design in `demo/`; see its README
 - `showcase/` — nfc.mk products showcase page: `index.html` (Hebrew, the default, right to left) and `en.html` (English). Edit `en.html`, then run `python3 showcase/tools/make-hebrew.py` to rebuild `index.html`. `he.html` only redirects old links to the Hebrew page
 
 ## GitHub
