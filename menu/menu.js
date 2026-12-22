@@ -244,7 +244,7 @@
 
   function cafeWord() { return w(info.week && wifi() && placeUrl() ? "cafe" : "about"); }
   function stageHtml() {
-    var open = openNow(), tbl = S.table && PICKS ? w("table", { n: S.table }) : "", line = tbl && open ? tbl + ", " + open.text.charAt(0).toLowerCase() + open.text.slice(1) : tbl || (open ? open.text : cafeWord()), cut = line.lastIndexOf(" ") + 1;
+    var open = openNow(), tbl = S.table && PICKS ? w("table", { n: S.table }) : "", line = tbl && open ? tbl + ", " + open.text.charAt(0).toLowerCase() + open.text.slice(1) : tbl || (open ? open.text : cafeWord()), cut = Math.max(0, line.lastIndexOf(" "));      // the last words and the arrow stay together
     var h = '<header class="stage" id="stage"><div class="bar"><div class="cafe"><h1>' + esc(tx(C.brand.name)) + "</h1>" +
       '<button class="now" id="btn-cafe" type="button" data-do="cafe">' + esc(line.slice(0, cut)) + '<span class="nb">' + esc(line.slice(cut)) + icon("down") + "</span></button></div>" +
       '<div class="tools"><button class="ic" id="btn-find" type="button" data-do="find" aria-label="' + esc(w("find")) + '">' + icon("search") + "</button>" +
