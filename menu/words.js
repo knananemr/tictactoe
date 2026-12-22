@@ -10,7 +10,7 @@ window.MENU_WORDS = {
     openUntil: "פתוח עד {t}", opensAt: "סגור עכשיו, נפתח ב־{t}", opensDay: "סגור עכשיו, נפתח {d} ב־{t}", closed: "סגור",
     reading: "שפה וגודל טקסט", cafe: "שעות, Wi-Fi והגעה", find: "חיפוש וסינון", close: "סגירה", back: "חזרה",
     ring: "שולחן עם מנות נבחרות. אפשר לסובב אותו", prev: "המנה הקודמת", next: "המנה הבאה",
-    choose: "הפתיעו אותי", add: "לשולחן שלי", addName: "לשולחן שלי: {x}", added: "על השולחן שלך: {x}", save: "עדכון",
+    choose: "הפתיעו אותי", add: "לשולחן שלי", addName: "לשולחן שלי: {x}", added: "על השולחן שלכם: {x}", save: "עדכון",
     isNew: "חדש", popular: "פופולרי", featured: "מומלץ", soldOut: "אזל להיום",
     size: "גודל", extras: "תוספות", inside: "מה בפנים", contains: "מכיל", goesWith: "הולך טוב עם", amount: "כמות", less: "פחות", more: "עוד",
     a: { milk: "חלב", eggs: "ביצים", gluten: "גלוטן", nuts: "אגוזים", peanuts: "בוטנים", sesame: "שומשום", soy: "סויה", fish: "דגים" },
