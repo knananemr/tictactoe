@@ -195,6 +195,7 @@
       go: go, by: by, spinTo: spinTo, layout: layout,
       front: function () { return front; },
       busy: function () { return mode !== "rest"; },
+      place: function () { return { x: cx, y: cy, r: R }; },
       set: function (i, turnBack) { mode = "tween"; a = target = angleOf(i) + (turnBack || 0); draw(); mode = "rest"; },
       stand: function (i) { return stands[i]; },
       destroy: function () { alive = false; if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); }

@@ -28,6 +28,7 @@
     },
 
     info: {
+      sample: true,      // a made-up café: no "Directions" button
       notice: {
         he: "בית קפה לדוגמה של nfc.mk. המנות, המחירים והאלרגנים הם דוגמה.",
         ar: "مقهى تجريبي من nfc.mk. الأطباق والأسعار ومسببات الحساسية أمثلة فقط.",
@@ -54,29 +55,29 @@
         name: { he: "קפה", ar: "قهوة", en: "Coffee", ru: "Кофе" },
         items: [
           {
-            id: "c01", price: 9, dish: "dishes/c01", scale: 0.78, tone: "#5A3420", contains: [], vegan: true, goesWith: ["s01", "d01"],
+            id: "c01", price: 9, dish: "dishes/c01", steam: [0.5, 0.36, 0.3], scale: 0.78, tone: "#5A3420", contains: [], vegan: true, goesWith: ["s01", "d01"],
             name: { he: "אספרסו", ar: "إسبريسو", en: "Espresso", ru: "Эспрессо" },
             desc: { he: "שוט קצר ועשיר מתערובת הבית.", ar: "شوت قصير وغني من خلطة البيت.", en: "A short, rich shot of our house blend.", ru: "Короткий насыщенный шот из нашей смеси." }
           },
           {
-            id: "c02", price: 15, dish: "dishes/c02", scale: 0.95, tone: "#96521F", contains: ["milk"], goesWith: ["s01", "s02"],
+            id: "c02", price: 15, dish: "dishes/c02", steam: [0.5, 0.32, 0.42], scale: 0.95, tone: "#96521F", contains: ["milk"], goesWith: ["s01", "s02"],
             name: { he: "קפוצ׳ינו", ar: "كابتشينو", en: "Cappuccino", ru: "Капучино" },
             desc: { he: "אספרסו עם חלב מוקצף ושכבת קצף חלקה.", ar: "إسبريسو مع حليب مبخّر وطبقة رغوة ناعمة.", en: "Espresso with steamed milk and a smooth layer of foam.", ru: "Эспрессо с горячим молоком и гладкой пенкой." },
             sizes: [{ name: small, price: 15 }, { name: large, price: 18 }], extras: [oat, shot], featured: true
           },
           {
-            id: "c03", price: 16, dish: "dishes/c03", scale: 1.12, tone: "#DDA36A", contains: ["milk"], goesWith: ["s02", "f03"],
+            id: "c03", price: 16, dish: "dishes/c03", steam: [0.5, 0.08, 0.3], scale: 1.12, tone: "#DDA36A", contains: ["milk"], goesWith: ["s02", "f03"],
             name: { he: "קפה לאטה", ar: "كافيه لاتيه", en: "Caffè Latte", ru: "Латте" },
             desc: { he: "אספרסו עם הרבה חלב מוקצף וקטיפתי.", ar: "إسبريسو مع الكثير من الحليب المبخّر المخملي.", en: "Espresso with plenty of silky steamed milk.", ru: "Эспрессо с большим количеством нежного молока." },
             sizes: [{ name: small, price: 16 }, { name: large, price: 19 }], extras: [oat, shot]
           },
           {
-            id: "c04", price: 12, dish: "dishes/c04", scale: 0.82, tone: "#2C5A4D", contains: [], vegan: true, goesWith: ["f03", "s02"],
+            id: "c04", price: 12, dish: "dishes/c04", steam: [0.42, 0.29, 0.38], scale: 0.82, tone: "#2C5A4D", contains: [], vegan: true, goesWith: ["f03", "s02"],
             name: { he: "אמריקנו", ar: "أمريكانو", en: "Americano", ru: "Американо" },
             desc: { he: "אספרסו בתוספת מים חמים.", ar: "إسبريسو مع ماء ساخن.", en: "Espresso topped with hot water.", ru: "Эспрессо с горячей водой." }
           },
           {
-            id: "c05", price: 17, dish: "dishes/c05", scale: 0.9, tone: "#4C6E5F", contains: ["milk"], goesWith: ["s01", "d02"],
+            id: "c05", price: 17, dish: "dishes/c05", steam: [0.5, 0.32, 0.4], scale: 0.9, tone: "#4C6E5F", contains: ["milk"], goesWith: ["s01", "d02"],
             name: { he: "פלאט וייט", ar: "فلات وايت", en: "Flat White", ru: "Флэт уайт" },
             desc: { he: "שוט כפול עם שכבה דקה של חלב קטיפתי.", ar: "شوت مزدوج مع طبقة رقيقة من الحليب المخملي.", en: "A double shot with a thin layer of velvety milk.", ru: "Двойной шот с тонким слоем бархатистого молока." }
           },
@@ -93,7 +94,7 @@
         name: { he: "שתייה", ar: "مشروبات", en: "Drinks", ru: "Напитки" },
         items: [
           {
-            id: "n01", price: 16, dish: "dishes/n01", scale: 0.88, tone: "#7B3F2C", contains: ["milk"], goesWith: ["s01", "d02"],
+            id: "n01", price: 16, dish: "dishes/n01", steam: [0.41, 0.3, 0.42], scale: 0.88, tone: "#7B3F2C", contains: ["milk"], goesWith: ["s01", "d02"],
             name: { he: "שוקו חם", ar: "شوكولاتة ساخنة", en: "Hot Chocolate", ru: "Горячий шоколад" },
             desc: { he: "שוקולד אמיתי מומס עם חלב חם.", ar: "شوكولاتة حقيقية ذائبة مع حليب ساخن.", en: "Real melted chocolate with steamed milk.", ru: "Настоящий растопленный шоколад с горячим молоком." }
           },
@@ -121,7 +122,7 @@
         name: { he: "אוכל", ar: "طعام", en: "Food", ru: "Еда" },
         items: [
           {
-            id: "f01", price: 46, dish: "dishes/f01", tone: "#BE3820", contains: ["eggs", "gluten"], vegetarian: true, goesWith: ["n03", "n04"],
+            id: "f01", price: 46, dish: "dishes/f01", steam: [0.42, 0.46, 0.42], tone: "#BE3820", contains: ["eggs", "gluten"], vegetarian: true, goesWith: ["n03", "n04"],
             name: { he: "שקשוקה", ar: "شكشوكة", en: "Shakshuka", ru: "Шакшука" },
             desc: { he: "ביצים ברוטב עגבניות מתובל, מוגשת עם לחם טרי.", ar: "بيض في صلصة طماطم متبّلة، مع خبز طازج.", en: "Eggs in a spiced tomato sauce, served with fresh bread.", ru: "Яйца в пряном томатном соусе, со свежим хлебом." },
             ingredients: { he: ["ביצים", "עגבניות", "פלפלים", "לחם"], ar: ["بيض", "طماطم", "فلفل", "خبز"], en: ["Eggs", "Tomatoes", "Peppers", "Bread"], ru: ["Яйца", "Помидоры", "Перец", "Хлеб"] },
