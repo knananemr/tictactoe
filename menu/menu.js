@@ -198,6 +198,15 @@
     return '<span class="im ' + (it.pic.cut ? "cut" : "photo") + (opt.cls ? " " + opt.cls : "") + '"' + (opt.style ? ' style="' + opt.style + '"' : "") + ">" +
       '<img src="' + esc(opt.big ? it.pic.l : it.pic.s) + '" alt="' + esc(opt.alt || "") + '" width="720" height="720" decoding="async" draggable="false"' + (opt.lazy ? ' loading="lazy"' : "") + "></span>";
   }
+  /* Once the first screen is up, get the next photos ready one by one, so none pops in while scrolling */
+  var SAVE = !!(navigator.connection && navigator.connection.saveData);
+  function warmUp() {
+    var list = SAVE ? [] : all("#list img[loading=lazy]").slice(0, 24);
+    (function next() {
+      var i = list.shift(); if (!i || !i.decode) return;
+      i.loading = "eager"; i.decode().catch(function () { /* missing photo */ }).then(next);
+    })();
+  }
   /* Show the small picture at once, then swap in the big one when it has arrived */
   function sharpen(im, it) {
     var img = im && im.querySelector("img"); if (!img || !it.pic.cut || img.dataset.big) return;
@@ -899,14 +908,14 @@
   if (window.MutationObserver) new MutationObserver(function () { if (S.light === "auto" && (isNight() ? "night" : "day") !== root.dataset.light) redraw(true); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   addEventListener("offline", function () { toast(w("offline")); });
 
-  redraw();
+  redraw(); setTimeout(warmUp, 2200);
   if (ask.item && BY[ask.item]) openDish(ask.item, null);
 
   /* A copy on the phone, for when the café's internet is down (sw.js) */
   if ("serviceWorker" in navigator && /^http/.test(location.protocol) && window.isSecureContext && window.top === window.self) {
     navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
       var list = function (k) { return ITEMS.filter(function (i) { return i.pic; }).map(function (i) { return new URL(i.pic[k], location.href).href; }); };
-      setTimeout(function () { r.active.postMessage({ photos: list("s"), big: list("l") }); }, 3000);      // the first screen goes first
+      if (!SAVE) setTimeout(function () { r.active.postMessage({ photos: list("s").slice(0, 80), big: list("s").concat(list("l")) }); }, 3000);      // the first screen goes first
     }).catch(function () { /* works without it */ });
   }
 })();
