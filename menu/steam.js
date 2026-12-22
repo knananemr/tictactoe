@@ -1,5 +1,5 @@
 /*
- * Steam over a hot dish: three soft strands that rise, sway and thin out.
+ * Steam over a hot dish: thin wisps that curl as they rise, widen and melt away.
  * Drawn small and stretched, 30 times a second, only while the dish is in view.
  *
  * MENU_STEAM(picture, [x, y, width], seconds): where the steam leaves the dish, as parts of the picture (0 to 1).
@@ -7,12 +7,14 @@
 (function () {
   "use strict";
 
-  var W = 140, H = 200, STRANDS = [[-0.52, 0.4], [0.06, 2.9], [0.55, 5.1]], STEPS = 34, puff = null;
+  var W = 150, H = 170, STEPS = 60, puff = null;
+  /* each wisp: where it starts, its own rhythm, how high it gets, how fast it climbs */
+  var WISPS = [[-0.62, 0.3, 0.8, 0.95], [-0.2, 2.1, 1, 1.1], [0.24, 4.4, 0.9, 1], [0.64, 5.6, 0.72, 0.9]];
 
   function makePuff() {
     var c = document.createElement("canvas"), g = c.getContext("2d"), r;
     c.width = c.height = 48; r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.45, "rgba(255,255,255,.42)"); r.addColorStop(1, "rgba(255,255,255,0)");
+    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.4, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = r; g.fillRect(0, 0, 48, 48); return c;
   }
 
@@ -31,15 +33,15 @@
       var t = (now - t0) / 1000, far = stop ? 1 - (now - stop) / 900 : seconds ? Math.min(1, (seconds - t) / 2) : 1, on = Math.min(1, t / 1.2) * far;
       if (far <= 0) { c.remove(); return; }
       g.clearRect(0, 0, W, H);
-      STRANDS.forEach(function (k) {
-        var p = k[1];
+      WISPS.forEach(function (k) {
+        var p = k[1], top = (H - 24) * k[2], u = t * k[3];
         for (var i = 0; i <= STEPS; i++) {
-          var s = i / STEPS, r = 5 + 15 * s;
-          var x = W / 2 + k[0] * W * 0.3 * (1 - s * 0.25) + (Math.sin(s * 3.4 - t * 1.2 + p) + 0.45 * Math.sin(s * 7.1 - t * 2 + p * 2.3)) * (2 + 15 * s);
-          var y = H - 10 - s * (H - 36);
-          var a = Math.pow(Math.sin(Math.PI * Math.min(1, s * 0.96 + 0.04)), 1.4) * (0.5 + 0.5 * Math.sin(s * 5 - t * 1.8 + p * 3));
-          g.globalAlpha = 0.2 * a * on;
-          g.drawImage(puff, x - r, y - r * 1.5, r * 2, r * 3);
+          var s = i / STEPS, loose = 1.5 + 11 * s;
+          var x = W / 2 + k[0] * W * 0.27 * (1 - 0.35 * s) + Math.sin(s * 6.2 - u * 1.5 + p) * loose + Math.sin(s * 12.5 - u * 2.3 + p * 2.3) * loose * 0.32;
+          var thick = 0.62 + 0.38 * Math.sin(s * 9 - u * 2.1 + p * 1.7), r = (2.8 + 10.5 * s) * (0.7 + 0.5 * thick);
+          var a = Math.min(1, s * 7) * Math.pow(1 - s, 1.25) * (0.35 + 0.65 * thick) * (0.55 + 0.45 * Math.sin(u * 0.8 + p * 2.9));
+          g.globalAlpha = 0.24 * a * on;
+          g.drawImage(puff, x - r, H - 8 - s * top - r * 1.25, r * 2, r * 2.5);
         }
       });
     }

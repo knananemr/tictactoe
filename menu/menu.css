@@ -12,6 +12,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: 100%; }
 html[data-size="large"] { font-size: 122%; }
+html { scrollbar-color: rgba(43, 18, 8, .5) transparent; }                       /* computers that always show scrollbars */
+html[data-light="night"] { scrollbar-color: rgba(255, 243, 228, .4) transparent; }
 body, h1, h2, h3, p, ul, dl, dd, fieldset, legend, figure { margin: 0; padding: 0; border: 0; min-width: 0; }
 ul { list-style: none; }
 body {
@@ -200,6 +202,7 @@ dialog h2:focus-visible { outline: none; }
 .full::backdrop { background: none; }
 .sheet { --tone: #FFF6EA; --ink: #2B1208; --paper: #2B1208; --on-paper: #FFFAF3; position: fixed; inset: auto 0 0; width: 100%; max-height: 88vh; max-height: 88svh; overflow-y: auto; border-radius: 1.75rem 1.75rem 0 0; padding: .75rem var(--side) calc(1.75rem + env(safe-area-inset-bottom)); }
 html[data-light="night"] .sheet { --tone: #2A150B; --ink: #FFF3E4; --paper: #FFF3E4; --on-paper: #2B1208; }
+.mine-scroll, .dish-scroll, .find-scroll, .w-page, .sheet { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent; }
 .sheet::backdrop { background: rgba(20, 5, 0, .5); }
 @media (max-width: 999px) { html.modal { overflow: hidden; } }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-inline-end: -.75rem; }
@@ -237,14 +240,15 @@ legend + * { clear: both; }
 #dish.flooding { background: none; }
 .flood { position: absolute; width: 100px; height: 100px; border-radius: 50%; background: var(--tone); display: none; will-change: transform; }
 .dish-in { position: relative; display: flex; flex-direction: column; height: 100%; }
-.dish-scroll, .mine-scroll { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent); }
+.dish-scroll, .mine-scroll { -webkit-mask-image: linear-gradient(#000 calc(100% - .75rem), transparent); mask-image: linear-gradient(#000 calc(100% - .75rem), transparent); }
 .dish-scroll { flex: 1; overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; padding-block-end: 1.5rem; }
 .dish-top { display: flex; justify-content: space-between; padding: calc(.5rem + env(safe-area-inset-top)) calc(var(--side) - .75rem) 0; position: sticky; top: 0; z-index: 3; pointer-events: none; }
 .dish-top button { pointer-events: auto; background: var(--tone); }      /* stays readable when a white plate scrolls under it */
 .dish-nav { display: flex; }
-.dish-stage { margin-block: -3.25rem -1.125rem; touch-action: pan-y pinch-zoom; cursor: grab; }
+.dish-stage { margin-block: -4rem -1.5rem; touch-action: pan-y pinch-zoom; cursor: grab; }
 .dish-stage.flat { margin-block-end: .75rem; }
-.dish-stage .sized { width: min(100%, 27rem, 58svh); margin-inline: auto; transform: scale(var(--k, 1)); transform-origin: 50% 82%; transition: transform .35s cubic-bezier(.3, 1.3, .5, 1); }
+.dish-stage .sized { width: min(100%, 27rem, 58svh); margin-inline: auto; transform: translateY(var(--drop, 0)) scale(var(--k, 1)); transform-origin: 50% 82%; transition: transform .35s cubic-bezier(.3, 1.3, .5, 1); }
+.dish-stage.tall .sized { --drop: 10%; }                /* a tall glass ends higher in its picture than a plate does */
 .dish-body { padding-inline: var(--side); position: relative; }
 .dish-body h2 { font-size: clamp(2.5rem, 12vw, 3.5rem); font-weight: 800; line-height: .96; letter-spacing: -.02em; text-wrap: balance; }
 .lead { font-size: 1.1875rem; line-height: 1.38; margin-block-start: .5rem; text-wrap: pretty; }
@@ -271,7 +275,7 @@ html[data-size="large"] .field input { font-size: 1.0625rem; }
 .step .i { width: 1.25rem; height: 1.25rem; }
 
 /* my table */
-.mine-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: calc(.5rem + env(safe-area-inset-top)) var(--side) 1.5rem; }
+.mine-scroll { flex: 1; overflow: hidden auto; overscroll-behavior: contain; padding: calc(.5rem + env(safe-area-inset-top)) var(--side) 1.5rem; }
 .mine-table { font-size: 1.125rem; font-weight: 500; }
 .scene { position: relative; height: clamp(14.5rem, 42svh, 24rem); margin-inline: calc(var(--side) * -1); }
 .lines { margin-block-start: .5rem; }
@@ -371,6 +375,8 @@ html[data-size="large"] .field input { font-size: 1.0625rem; }
   .front-line { font-size: 1.1875rem; }
   #dish { width: max(26rem, 44vw); inset-inline: 0 auto; }
   #mine, #find, #waiter { width: max(26rem, 44vw); inset-inline: 0 auto; }
+  #waiter { left: 0; right: auto; }                    /* it has a direction of its own: keep it over my table */
+  html[dir=rtl] #waiter { left: auto; right: 0; }
   .full::backdrop { background: rgba(20, 5, 0, .35); }
   #dish::backdrop { background: none; }
   .dock { inset-inline: auto 3rem; margin: 0; width: 24rem; }

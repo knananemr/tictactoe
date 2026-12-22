@@ -42,7 +42,7 @@
       var x = {
         id: String(it.id), cat: cat, price: +it.price || 0, name: it.name, desc: it.desc || it.description, ingredients: it.ingredients,
         pic: it.dish ? { s: it.dish + "-s.webp", l: it.dish + "-l.webp", cut: true } : it.image ? { s: it.image, l: it.image, cut: false } : null,
-        scale: it.scale || 1, tone: it.tone || c.tone || look.tone, sizes: it.sizes || [], extras: it.extras || [], tags: tags, free: free,
+        scale: it.scale || 1, tall: !!it.tall, tone: it.tone || c.tone || look.tone, sizes: it.sizes || [], extras: it.extras || [], tags: tags, free: free,
         steam: it.steam || null, contains: it.contains || null, vegan: !!(it.vegan || flags.vegan), vegetarian: !!(it.vegetarian || flags.vegetarian), spicy: !!(it.spicy || flags.spicy),
         goesWith: it.goesWith || [], soldOut: !!it.soldOut, featured: !!it.featured
       };
@@ -436,7 +436,8 @@
     if (st) tintBars();
   }
   function tintBars() {
-    var rail = $("rail"), c = rail && rail.classList.contains("stuck") && !wide.matches ? rail._bg : tone.goal ? css(tone.goal) : "";
+    // on a computer this colours the strip under the page's scrollbar, which is always on the right
+    var rail = $("rail"), c = rail && rail.classList.contains("stuck") && !(wide.matches && root.dir === "rtl") ? rail._bg : tone.goal ? css(tone.goal) : "";
     if (!c || c === bodyColor) return;
     bodyColor = c; document.body.style.backgroundColor = c; root.style.backgroundColor = c;
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", c);
@@ -622,7 +623,7 @@
     $("dish-in").innerHTML =
       '<div class="dish-scroll"><div class="dish-top"><button class="ic" id="dish-close" type="button" data-do="close" aria-label="' + esc(w("close")) + '">' + icon("x") + "</button>" +
       (many ? '<span class="dish-nav"><button class="ic" id="dish-prev" type="button" data-do="dish-prev" aria-label="' + esc(w("prev")) + '">' + icon(start()) + '</button><button class="ic" id="dish-next" type="button" data-do="dish-next" aria-label="' + esc(w("next")) + '">' + icon(end()) + "</button></span>" : "") + "</div>" +
-      (it.pic ? '<div class="dish-stage' + (it.pic.cut ? "" : " flat") + '" id="dish-stage"><div class="sized">' + pic(it, { alt: tx(it.name) }) + "</div></div>" : "") +
+      (it.pic ? '<div class="dish-stage' + (it.pic.cut ? it.tall ? " tall" : "" : " flat") + '" id="dish-stage"><div class="sized">' + pic(it, { alt: tx(it.name) }) + "</div></div>" : "") +
       '<div class="dish-body"><h2 id="dish-name" tabindex="-1">' + esc(tx(it.name)) + "</h2>" + (it.desc ? '<p class="lead">' + esc(tx(it.desc)) + "</p>" : "") + tagList(it) +
       (it.sizes.length > 1 ? '<fieldset class="sizes"><legend>' + esc(w("size")) + "</legend>" + it.sizes.map(function (s, i) { return '<label class="opt"><input type="radio" name="size" value="' + i + '"' + (i === D.size ? " checked" : "") + "><span>" + esc(tx(s.name)) + " " + cost(s.price) + "</span></label>"; }).join("") + "</fieldset>" : "") +
       (it.extras.length ? '<fieldset class="extras"><legend>' + esc(w("extras")) + "</legend>" + it.extras.map(function (x, i) { return '<label class="opt"><input type="checkbox" name="extra" value="' + i + '"' + (D.extras.indexOf(i) >= 0 ? " checked" : "") + "><span>" + icon("check") + esc(tx(x.name)) + (x.price ? " " + money(x.price) : "") + "</span></label>"; }).join("") + "</fieldset>" : "") +

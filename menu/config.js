@@ -66,7 +66,7 @@
             sizes: [{ name: small, price: 15 }, { name: large, price: 18 }], extras: [oat, shot], featured: true
           },
           {
-            id: "c03", price: 16, dish: "dishes/c03", steam: [0.5, 0.08, 0.3], scale: 1.12, tone: "#DDA36A", contains: ["milk"], goesWith: ["s02", "f03"],
+            id: "c03", price: 16, dish: "dishes/c03", tall: true, steam: [0.5, 0.08, 0.3], scale: 1.12, tone: "#DDA36A", contains: ["milk"], goesWith: ["s02", "f03"],
             name: { he: "קפה לאטה", ar: "كافيه لاتيه", en: "Caffè Latte", ru: "Латте" },
             desc: { he: "אספרסו עם הרבה חלב מוקצף וקטיפתי.", ar: "إسبريسو مع الكثير من الحليب المبخّر المخملي.", en: "Espresso with plenty of silky steamed milk.", ru: "Эспрессо с большим количеством нежного молока." },
             sizes: [{ name: small, price: 16 }, { name: large, price: 19 }], extras: [oat, shot]
@@ -82,7 +82,7 @@
             desc: { he: "שוט כפול עם שכבה דקה של חלב קטיפתי.", ar: "شوت مزدوج مع طبقة رقيقة من الحليب المخملي.", en: "A double shot with a thin layer of velvety milk.", ru: "Двойной шот с тонким слоем бархатистого молока." }
           },
           {
-            id: "c06", price: 18, dish: "dishes/c06", scale: 1, tone: "#2A6878", contains: ["milk"], goesWith: ["d03", "s02"],
+            id: "c06", price: 18, dish: "dishes/c06", tall: true, scale: 1, tone: "#2A6878", contains: ["milk"], goesWith: ["d03", "s02"],
             name: { he: "אייס לאטה", ar: "آيس لاتيه", en: "Iced Latte", ru: "Айс-латте" },
             desc: { he: "אספרסו וחלב קר על קרח.", ar: "إسبريسو وحليب بارد على الثلج.", en: "Espresso and cold milk over ice.", ru: "Эспрессо и холодное молоко со льдом." },
             tags: ["new"], extras: [oat, shot]
@@ -99,7 +99,7 @@
             desc: { he: "שוקולד אמיתי מומס עם חלב חם.", ar: "شوكولاتة حقيقية ذائبة مع حليب ساخن.", en: "Real melted chocolate with steamed milk.", ru: "Настоящий растопленный шоколад с горячим молоком." }
           },
           {
-            id: "n02", price: 19, dish: "dishes/n02", scale: 1, tone: "#EBB2BF", contains: ["milk"], goesWith: ["d01", "s02"],
+            id: "n02", price: 19, dish: "dishes/n02", tall: true, scale: 1, tone: "#EBB2BF", contains: ["milk"], goesWith: ["d01", "s02"],
             name: { he: "מאצ׳ה לאטה", ar: "ماتشا لاتيه", en: "Matcha Latte", ru: "Матча-латте" },
             desc: { he: "מאצ׳ה יפנית מוקצפת עם חלב.", ar: "ماتشا يابانية مخفوقة مع الحليب.", en: "Japanese matcha whisked with milk.", ru: "Японская матча, взбитая с молоком." },
             extras: [oat]
@@ -111,7 +111,7 @@
             sizes: [{ name: small, price: 14 }, { name: large, price: 18 }]
           },
           {
-            id: "n04", price: 14, dish: "dishes/n04", scale: 1.1, tone: "#C6D84E", contains: [], vegan: true, goesWith: ["f01", "f03"],
+            id: "n04", price: 14, dish: "dishes/n04", tall: true, scale: 1.1, tone: "#C6D84E", contains: [], vegan: true, goesWith: ["f01", "f03"],
             name: { he: "לימונענע", ar: "ليموناضة بالنعناع", en: "Mint Lemonade", ru: "Лимонад с мятой" },
             desc: { he: "לימון טרי, נענע וקרח, גרוס.", ar: "ليمون طازج ونعناع وثلج مجروش.", en: "Fresh lemon, mint and ice, blended.", ru: "Свежий лимон, мята и лёд, всё взбито." }
           }

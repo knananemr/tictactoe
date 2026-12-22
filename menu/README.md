@@ -20,6 +20,7 @@ These extras are optional. Without them the menu still works, with less in it.
 | item `dish: "dishes/f01"` | A cut-out photo (`f01-s.webp` and `f01-l.webp`). A normal photo in `image` also works and is shown as a round plate. |
 | item `tone: "#BE3820"` | The screen's colour while this dish is in front. Lettering turns dark or pale by itself. |
 | item `scale: 0.8` | Real size next to the other drinks (an espresso is smaller than a mug). |
+| item `tall: true` | A tall glass: it stands a little lower on its own page, so the name isn't left far below it. |
 | item `steam: [x, y, width]` | Where steam rises, as parts of the photo (0 to 1). Only for hot dishes. |
 | item `contains: ["milk", "gluten"]` | Allergens: `milk eggs gluten nuts peanuts sesame soy fish`. `[]` means none of them. Leave it out if the café has not told you; the dish is then hidden from guests who filter. **Only what the café confirmed.** |
 | item `vegan`, `vegetarian`, `spicy` | `true` when it is. |
