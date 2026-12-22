@@ -356,7 +356,7 @@
     heads.map(function (h) { return h.clientWidth && h.scrollWidth > h.clientWidth ? parseFloat(getComputedStyle(h).fontSize) * Math.max(0.6, h.clientWidth / h.scrollWidth * 0.985) : 0; })
       .forEach(function (px, i) { if (px) heads[i].style.fontSize = px + "px"; });
   }
-  var captioned = -1;
+  var captioned = -1;      // the dish the title names. While the table turns, another one can be in front
   function showFront(i, quick) {
     var it = ring[i], nm = $("front-name"), ln = $("front-line"), add = $("front-add");
     captioned = i;
@@ -382,7 +382,7 @@
     });
     $("round").addEventListener("pointerdown", function () { byHand = true; });
     aim(ring[0]._rgb, true); showFront(0, true); settled(0); fitActs();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (round) { fitActs(); showFront(round.front(), true); } fitHeads(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (round) { fitActs(); showFront(captioned, true); } fitHeads(); });      // not round.front(): the table may be turning
     var rim = document.querySelector(".disc-rim");
     var words = LANGS.filter(function (l) { return l !== "ru"; }).map(function (l) { return { text: tx(C.brand.name, l), rtl: W[l].dir === "rtl" }; })
       .filter(function (t, i, a) { return a.findIndex(function (x) { return x.text === t.text; }) === i; });
@@ -865,7 +865,7 @@
     waiter: openWaiter,
     turn: function () { turned = !turned; $("waiter").classList.toggle("turned", turned); },
     prev: function () { if (round) round.by(-1); }, next: function () { if (round) round.by(1); },
-    "front-add": function () { var i = round.front(); if (PICKS) put(plain(ring[i]), round.stand(i).querySelector(".im")); },
+    "front-add": function () { var i = captioned; if (PICKS && !$("front").classList.contains("guess")) put(plain(ring[i]), round.stand(i).querySelector(".im")); },
     tab: function (b, e) { e.preventDefault(); toCat(b.dataset.cat); },
     add: function (b) { var it = BY[b.dataset.id], li = b.closest(".item"); put(plain(it), li && li.querySelector(".im")); },
     open: function (b) { var li = b.closest(".item"); openDish(b.dataset.id, li && li.querySelector(".im")); },
@@ -904,7 +904,7 @@
   var ticking = false;
   addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
   var lastW = innerWidth;
-  addEventListener("resize", function () { layScene(); onScroll(); if (innerWidth !== lastW) { lastW = innerWidth; fitHeads(); if (round) { showFront(round.front(), true); fitActs(); } } });
+  addEventListener("resize", function () { layScene(); onScroll(); if (innerWidth !== lastW) { lastW = innerWidth; fitHeads(); if (round) { showFront(captioned, true); fitActs(); } } });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (S.light === "auto") redraw(true); });
   if (window.MutationObserver) new MutationObserver(function () { if (S.light === "auto" && (isNight() ? "night" : "day") !== root.dataset.light) redraw(true); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   addEventListener("offline", function () { toast(w("offline")); });
