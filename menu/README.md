@@ -28,7 +28,7 @@ These extras are optional. Without them the menu still works, with less in it.
 | extra `without: ["milk"], contains: ["gluten"]` | An extra that replaces something. Oat milk keeps the lattes on the list for a guest who hides milk. |
 | category `ground: { day, night }` | The section's background. |
 | category `layout: "rows"` | Small pictures side by side (drinks). Without it: one big plate per row (food). |
-| `ring: { morning, day, evening }` | Which dishes lie on the round table, by time of day. Without it the menu chooses. |
+| `ring: { morning, day, evening }` | Which dishes stand on the round table, by time of day; the first one is in front. Seven at most, because more would touch each other on a phone. With fewer than seven the menu adds popular ones, and without `ring` it chooses them all. |
 | `languages: ["he", "ar", "en", "ru"]` | Any of these four. A guest gets their phone's language. |
 | `staffLang: "he"` | The language of the screen for the waiter. |
 | `info.address`, `info.week`, `info.wifi`, `info.phone`, `info.review` ... | The café sheet. Links and Wi-Fi from the main page settings (`tap.tiles`) are used too. |
@@ -51,5 +51,5 @@ The same, shorter: `#en-night-large-t7-f01-at1330`.
 ## Before it goes live for a real café
 
 - The Arabic and Russian were written by Claude. Let a native speaker read them once.
-- Try it on a few real phones. One iPhone was tried on 23 December 2026 and what it showed is fixed; the fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet.
+- Try it on a few real phones. One iPhone was tried twice on 23 December 2026 and what it showed is fixed; the last fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet.
 - The accessibility text is a starting point, not a legal statement.

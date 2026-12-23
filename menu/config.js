@@ -20,11 +20,11 @@
     currency: "₪",
     table: "7",
 
-    // What lies on the round table when the menu opens, by time of day
+    // What stands on the round table when the menu opens, by time of day. Seven dishes look best; the first one is in front
     ring: {
-      morning: ["f01", "n03", "s01", "f02", "c02", "s02", "f03", "c03"],
-      day: ["f01", "n04", "d01", "f03", "n02", "c06", "s02", "f02"],
-      evening: ["d01", "n04", "d02", "c01", "d03", "c06", "f01", "n01"]
+      morning: ["f01", "n03", "s01", "f02", "c03", "s02", "c02"],
+      day: ["f01", "n04", "d01", "f03", "n02", "s02", "f02"],
+      evening: ["d01", "n04", "d02", "c01", "d03", "c06", "f01"]
     },
 
     info: {

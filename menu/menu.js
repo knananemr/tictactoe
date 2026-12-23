@@ -109,6 +109,7 @@
     var s = W[lang || S.lang][k]; if (s == null) s = W.en[k] || "";
     return v ? s.replace(/\{(\w)\}/g, function (m, x) { return v[x] == null ? "" : v[x]; }) : s;
   }
+  function big(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function amount(n) { var p = String(Math.round(n * 100) / 100).split("."); return p[0].replace(/\B(?=(\d{3})+$)/g, ",") + (p[1] ? "." + (p[1] + "0").slice(0, 2) : ""); }
   function money(n) { return '<bdi class="money" dir="ltr">' + esc(CUR) + amount(n) + "</bdi>"; }
   function cost(n) { return n > 0 ? money(n) : ""; }      // a dish without a price shows none
@@ -124,10 +125,12 @@
   /* Dark or pale lettering on a dish's colour, whichever reads better */
   function inkOn(hex) { return contrast(rgb(hex), DARK) >= contrast(rgb(hex), PALE) ? DARK : PALE; }
   function css(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
+  /* The shadow a colour throws on itself: deeper and just as rich. Plain black on it would look dirty */
+  function shade(c) { return css(c.map(function (v) { return v * 0.35 + v * v / 255 * 0.52; })); }
   function toneVars(hex, given) {
     var ink = given || inkOn(hex), dark = ink === DARK, pill = dark ? "rgba(255,255,255,.62)" : "rgba(255,246,234,.18)";
     if (!dark && hex[0] === "#" && contrast(rgb(hex).map(function (v, i) { return v + (PALE[i] - v) * 0.18; }), PALE) < 4.6) pill = "rgba(20,5,0,.24)";      // a lighter button would swallow its own price
-    return "--tone:" + hex + ";--ink:" + css(ink) + ";--paper:" + css(dark ? DARK : PALE) + ";--on-paper:" + (dark ? css(PALE) : "#2B1208") + ";--sheen:" + (dark ? 0.34 : 0.13) + ";--pill:" + pill;
+    return "--tone:" + hex + ";--shade:" + shade(hex[0] === "#" ? rgb(hex) : hex.match(/\d+/g).map(Number)) + ";--ink:" + css(ink) + ";--paper:" + css(dark ? DARK : PALE) + ";--on-paper:" + (dark ? css(PALE) : "#2B1208") + ";--sheen:" + (dark ? 0.34 : 0.13) + ";--pill:" + pill;
   }
 
   function isNight() {
@@ -246,8 +249,8 @@
     var list = ids.map(function (i) { return BY[i]; }).filter(ok);
     var more = ITEMS.filter(function (i) { return ok(i) && list.indexOf(i) < 0; }).sort(function (a, b) { return score(b) - score(a); });
     function score(i) { return (i.featured ? 2 : 0) + (i.tags.indexOf("popular") >= 0 ? 2 : 0) + (i.tags.indexOf("isNew") >= 0 ? 1 : 0); }
-    while (list.length < 8 && more.length) list.push(more.shift());
-    return list.length >= 3 ? list : [];
+    while (list.length < 7 && more.length) list.push(more.shift());
+    return list.length >= 3 ? list.slice(0, 7) : [];      // seven is what fits around the table on a phone without touching
   }
 
   function cafeWord() { return w(info.week && wifi() && placeUrl() ? "cafe" : "about"); }
@@ -260,7 +263,7 @@
     if (!ring.length) return h + "</header>";
     return h +
       '<div class="front" id="front"><p class="front-name" id="front-name"></p><p class="front-line" id="front-line"></p></div>' +
-      '<div class="round" id="round" role="group" aria-label="' + esc(w("ring")) + '"><i class="disc-shadow"></i><i class="disc-edge"></i><i class="disc-top"></i><canvas class="disc-rim" width="1400" height="1400" aria-hidden="true"></canvas>' +
+      '<div class="round" id="round" role="group" aria-label="' + esc(w("ring")) + '"><i class="disc-shadow"></i><i class="disc-edge"></i><i class="disc-top"></i>' +
       ring.map(function (it) { return '<button class="stand' + (it.tall ? " tall" : "") + '" type="button" data-id="' + esc(it.id) + '" tabindex="-1" aria-hidden="true">' + pic(it) + "</button>"; }).join("") + "</div>" +
       '<div class="acts">' + (PICKS ? '<button class="btn solid" id="front-add" type="button" data-do="front-add">' + icon("plus") + "<span>" + esc(w("add")) + "</span></button>" : "") +
       '<button class="btn line" id="btn-choose" type="button" data-do="choose">' + icon("dice") + "<span>" + esc(w("choose")) + "</span></button>" +
@@ -321,7 +324,7 @@
   function paintStage() {
     var st = $("stage"), rail = $("rail"), v = css(tone.c), d = contrast(tone.c, DARK), p = contrast(tone.c, PALE);
     var ink = tone.ink ? (tone.ink === DARK ? (p > d * 1.12 ? PALE : DARK) : (d > p * 1.12 ? DARK : PALE)) : d >= p ? DARK : PALE;
-    st.style.setProperty("--tone", v);
+    st.style.setProperty("--tone", v); st.style.setProperty("--shade", shade(tone.c));
     if (ink !== tone.ink || !st._skin) { tone.ink = ink; st._skin = 1; st.style.cssText = toneVars(v, ink); }
     if (!rail.classList.contains("stuck")) paintRail(v, css(ink));
   }
@@ -391,17 +394,17 @@
     });
     $("round").addEventListener("pointerdown", function () { byHand = true; });
     aim(ring[0]._rgb, true); showFront(0, true); settled(0); fitActs();
-    var rim = document.querySelector(".disc-rim");
     var words = LANGS.filter(function (l) { return l !== "ru"; }).map(function (l) { return { text: tx(C.brand.name, l), rtl: W[l].dir === "rtl" }; })
       .filter(function (t, i, a) { return a.findIndex(function (x) { return x.text === t.text; }) === i; });
-    var draw = function () { if (rim.isConnected) T.drawRim(rim, words, "#fff"); };
+    var mine = round, draw = function () { if (round === mine) round.name(words); };
     if (document.fonts && document.fonts.load) Promise.all(words.map(function (t) { return document.fonts.load("700 40px Rubik", t.text); })).then(draw, draw); else draw();
-    if (first && !still.matches) {
-      round.set(0, W[S.lang].dir === "rtl" ? -3.6 : 3.6);
-      var imgs = all("#round .im img"), left = imgs.length, go = function () { if (go.done) return; go.done = true; $("round").classList.add("ready"); round.spinTo(0, 0, 1700); };
-      imgs.forEach(function (im) { if (im.complete) left--; else im.onload = im.onerror = function () { if (!--left) go(); }; });
-      if (!left) go(); else setTimeout(go, 1200);
-    } else $("round").classList.add("ready");
+    var spin = first && !still.matches, imgs = all("#round .im img"), left = imgs.length, begun = false, go = function () {
+      if (begun || round !== mine) return;
+      begun = true; mine.fit(); $("round").classList.add("ready"); if (spin) mine.spinTo(0, 0, 1700);
+    };
+    if (spin) mine.set(0, W[S.lang].dir === "rtl" ? -3.6 : 3.6);
+    imgs.forEach(function (im) { if (im.complete) left--; else im.onload = im.onerror = function () { left--; if (begun) mine.fit(); else if (!left) go(); }; });
+    if (!left || !spin) go(); else setTimeout(go, 1200);
   }
   var steaming = null;
   function settled(i) {
@@ -432,6 +435,12 @@
     all("#list .cat").forEach(function (s) { if (!s.hidden && s.getBoundingClientRect().top <= line) cur = s; });
     if (stuck && !cur) cur = document.querySelector("#list .cat");
     rail.classList.toggle("stuck", stuck);
+    all("#list h2").forEach(function (h) {      // a section's big title melts away as it goes under the bar, which carries the same word
+      var r = h.getBoundingClientRect(), v = stuck ? Math.max(0, Math.min(1, (r.bottom - line + 12) / r.height)) : 1; v = (v * v).toFixed(2);
+      if (h._seen !== v) { h._seen = v; h.style.opacity = v; }
+    });
+    var floor = $("floor"), low = floor.getBoundingClientRect(), base = low.height && all("#list > *, #foot").filter(function (s) { var r = s.getBoundingClientRect(), y = low.top + low.height / 2; return r.top <= y && r.bottom > y; })[0], bg = base ? getComputedStyle(base).backgroundColor : "transparent";
+    if (floor._bg !== bg) { floor._bg = bg; floor.style.backgroundColor = bg; }
     var id = cur && stuck ? cur.dataset.cat : "";
     if (stuck && cur) { var look = getComputedStyle(cur); paintRail(look.backgroundColor, look.color); } else if (tone.c) paintRail(css(tone.c), css(tone.ink));
     if (id !== active) {
@@ -502,7 +511,8 @@
     d.innerHTML = '<span class="minis">' + seen.map(function (i) { return pic(i); }).join("") + '</span><span class="dock-name">' + esc(w("mine")) + '<b class="dock-n">' + n + "</b></span>" + money(sum());
     d.setAttribute("aria-label", w("mine") + ", " + n + ", " + CUR + amount(sum()));
     d.classList.remove("snug");
-    var pile = d.querySelector(".minis"), over = function () { return d.scrollWidth > d.clientWidth + 1; };      // fewer plates before smaller words
+    var pile = d.querySelector(".minis"), last = d.lastElementChild, rtl = root.dir === "rtl";
+    var over = function () { var air = parseFloat(getComputedStyle(d).paddingInlineEnd) - 1; return rtl ? last.offsetLeft < air : last.offsetLeft + last.offsetWidth > d.clientWidth - air; };      // fewer plates before smaller words
     while (over() && pile.children.length > 1) pile.lastChild.remove();
     if (over()) d.classList.add("snug");
     if (over()) pile.remove();
@@ -537,23 +547,35 @@
 
   /* ---------- opening and closing screens ---------- */
 
-  var stack = [], ignorePop = 0;
+  var stack = [], ignorePop = 0, late = 0;
   try { history.scrollRestoration = "manual"; } catch (e) { /* old browser */ }      // closing a screen must not move the page
   function topDialog() { return stack.length ? stack[stack.length - 1].d : null; }
   function openDialog(d, leave) {
     var e = { d: d, leave: leave, pushed: false };
     d.showModal(); stack.push(e); root.classList.add("modal");
     var title = d.querySelector("h2"); if (title) title.focus({ preventScroll: true });      // a screen reader starts at the name, not at "close"
-    try { history.pushState({ menu: stack.length }, ""); e.pushed = true; } catch (err) { /* not allowed here */ }
-    return e;
+    remember(); return e;
+  }
+  /* Every open screen is one step for the phone's back button. While a step back is still under way, a new one waits:
+   * a busy phone would mix them up and leave the menu */
+  function remember() {
+    if (ignorePop) return;
+    stack.forEach(function (e, i) { if (!e.pushed) try { history.pushState({ menu: i + 1 }, ""); e.pushed = true; } catch (err) { /* not allowed here */ } });
+  }
+  function stepBack() {
+    ignorePop++; clearTimeout(late); late = setTimeout(function () { ignorePop = 0; remember(); }, 3000);      // in case the browser never answers
+    try { history.back(); } catch (err) { ignorePop--; }
   }
   function closeTop(viaBack) {
     var e = stack.pop(); if (!e) return;
     var end = function () { if (e.d.open) e.d.close(); if (!stack.length) root.classList.remove("modal"); };
-    if (e.pushed && !viaBack) { ignorePop++; try { history.back(); } catch (err) { ignorePop--; } }
+    if (e.pushed && !viaBack) stepBack();
     if (e.leave) e.leave(end); else end();
   }
-  addEventListener("popstate", function () { if (ignorePop) { ignorePop--; return; } if (stack.length) closeTop(true); });
+  addEventListener("popstate", function () {
+    if (!ignorePop) { if (stack.length) closeTop(true); return; }
+    if (!--ignorePop) { clearTimeout(late); remember(); }
+  });
   all("dialog").forEach(function (d) {
     d.addEventListener("cancel", function (e) { e.preventDefault(); if (topDialog() === d) closeTop(); });
     d.addEventListener("click", function (e) {
@@ -631,7 +653,7 @@
     var ing = it.ingredients && tx(it.ingredients), list = Array.isArray(ing) ? ing : it.ingredients && (it.ingredients[S.lang] || it.ingredients[DEFAULT]) || [];
     var pairs = it.goesWith.map(function (i) { return BY[i]; }).filter(function (i) { return i && !i.soldOut && fits(i); });
     $("dish-in").innerHTML =
-      '<div class="dish-scroll"><div class="dish-top"><button class="ic" id="dish-close" type="button" data-do="close" aria-label="' + esc(w("close")) + '">' + icon("x") + "</button>" +
+      '<div class="dish-scroll"><div class="dish-top"><button class="ic" id="dish-close" type="button" data-do="close" aria-label="' + esc(w("close")) + '">' + icon("x") + '</button><b class="top-name" aria-hidden="true">' + esc(tx(it.name)) + "</b>" +
       (many ? '<span class="dish-nav"><button class="ic" id="dish-prev" type="button" data-do="dish-prev" aria-label="' + esc(w("prev")) + '">' + icon(start()) + '</button><button class="ic" id="dish-next" type="button" data-do="dish-next" aria-label="' + esc(w("next")) + '">' + icon(end()) + "</button></span>" : "") + "</div>" +
       (it.pic ? '<div class="dish-stage' + (it.pic.cut ? it.tall ? " tall" : "" : " flat") + '" id="dish-stage"><div class="sized">' + pic(it, { alt: tx(it.name) }) + "</div></div>" : "") +
       '<div class="dish-body"><h2 id="dish-name" tabindex="-1">' + esc(tx(it.name)) + "</h2>" + (it.desc ? '<p class="lead">' + esc(tx(it.desc)) + "</p>" : "") + tagList(it) +
@@ -645,19 +667,28 @@
         return '<li><button class="pair" type="button" data-do="pair" data-id="' + esc(q.id) + '">' + pic(q) + "<span><b>" + esc(tx(q.name)) + "</b></span></button>" + buy(q, "pair-add") + "</li>";
       }).join("") + "</ul></div>" : "") + "</div></div>" +
       '<div class="dish-foot">' + (it.soldOut ? '<p class="btn solid off">' + esc(w("soldOut")) + "</p>" : PICKS ? '<div class="step" role="group" aria-label="' + esc(w("amount")) + '"><button class="ic" type="button" data-do="less" aria-label="' + esc(w("less")) + '">' + icon("minus") + '</button><output id="dish-n">1</output><button class="ic" type="button" data-do="more" aria-label="' + esc(w("more")) + '">' + icon("plus") + "</button></div>" + '<button class="btn solid" id="dish-add" type="button" data-do="dish-add"></button>' : "") + "</div>";
-    dishSums(); counters(); swipe($("dish-stage")); fitHeads("#dish-name"); fitDish();
+    dishSums(); counters(); swipe($("dish-stage")); fitHeads("#dish-name"); fitDish(); slides(d.querySelector(".dish-scroll"), d.querySelector(".dish-top"), $("dish-name"));
     steam(d.querySelector(".dish-stage .im"), it, function () { return d.getBoundingClientRect().top; });
+  }
+  /* A bar that stays at the top of a screen: solid once the page slides under it, and with the name in it once the big one is gone */
+  function slides(box, bar, title) {
+    var look = function () {
+      var b = bar.getBoundingClientRect(); bar.classList.toggle("over", box.scrollTop > 4);
+      if (title) bar.classList.toggle("named", b.height > 0 && title.getBoundingClientRect().bottom < b.bottom + 2);
+    };
+    box.onscroll = look; look();
   }
   /* The picture gives way to the words, down to a point: a dish and its choices should show without scrolling */
   function fitDish() {
     var d = $("dish"), st = $("dish-stage"), im = st && st.querySelector(".im"), sc = d.querySelector(".dish-scroll"), more = d.querySelector(".pairs"); if (!im || !d.open) return;
     var body = sc.querySelector(".dish-body"), end = more ? more.previousElementSibling : body.lastElementChild, fold = sc.offsetTop + sc.offsetHeight;
     st.style.removeProperty("--pic"); if (more) more.style.removeProperty("margin-block-start");
-    var side = im.offsetWidth, least = Math.min(side, S.size === "large" ? 208 : 264, innerHeight * 0.41), over = body.offsetTop + end.offsetTop + end.offsetHeight + 14 - fold;      // offsets, because the words may still be gliding in
-    if (over > 0) st.style.setProperty("--pic", (side = Math.max(least, side - over)) + "px");
-    var picks = body.querySelector(".picks"), top = function (e) { return e.getBoundingClientRect().top; };
+    var picks = body.querySelector(".picks"), side = im.offsetWidth, least = Math.min(side, (S.size === "large" ? 208 : 256) - (picks ? 0 : 16), innerHeight * 0.41), over = body.offsetTop + end.offsetTop + end.offsetHeight + 14 - fold;      // offsets, because the words may still be gliding in
+    var keep = 1 + Math.min(0, parseFloat(getComputedStyle(st).marginBlockEnd)) / side;      // the words stand a little inside the picture's empty lower edge, so they move less than the picture shrinks
+    if (over > 0) st.style.setProperty("--pic", (side = Math.max(least, side - over / keep)) + "px");
+    var top = function (e) { return e.getBoundingClientRect().top; };
     var cut = all(".opt", body).map(function (o) { return fold - body.offsetTop - picks.offsetTop - top(o) + top(picks); }).filter(function (v) { return v > -16 && v < 24; })[0];
-    if (cut != null) st.style.setProperty("--pic", side - 24 + cut + "px");      // choices that do not fit: half a button at the edge says there is more, a thin line does not
+    if (cut != null) st.style.setProperty("--pic", side + (cut - 24) / keep + "px");      // choices that do not fit: half a button at the edge says there is more, a thin line does not
     var peek = more ? fold - body.offsetTop - more.offsetTop : 0;
     if (peek > 0 && peek < 32) more.style.marginBlockStart = parseFloat(getComputedStyle(more).marginBlockStart) + peek + "px";      // not half a line at the edge
   }
@@ -713,20 +744,20 @@
 
   /* ---------- the "my table" screen ---------- */
 
-  var PLACES = [[[0, 0.1]], [[-0.62, 0.12], [0.62, 0.12]], [[-0.68, 0.42], [0.68, 0.42], [0, -0.62]], [[-0.66, 0.55], [0.66, 0.55], [-0.6, -0.55], [0.6, -0.55]],
-    [[0, 0.86], [-0.9, 0.18], [0.9, 0.18], [-0.5, -0.72], [0.5, -0.72]], [[-0.5, 0.86], [0.5, 0.86], [-1, 0], [1, 0], [-0.5, -0.86], [0.5, -0.86]],
-    [[0, 0], [-0.55, 0.92], [0.55, 0.92], [-1.06, 0], [1.06, 0], [-0.55, -0.92], [0.55, -0.92]]];
+  var PLACES = [[[0, 0.44]], [[-0.62, 0.44], [0.62, 0.44]], [[-0.64, 0.74], [0.64, 0.74], [0, -0.4]], [[-0.64, 0.82], [0.64, 0.82], [-0.62, -0.32], [0.62, -0.32]],
+    [[0, 0.98], [-0.9, 0.3], [0.9, 0.3], [-0.5, -0.62], [0.5, -0.62]], [[-0.5, 1], [0.5, 1], [-1, 0.02], [1, 0.02], [-0.5, -0.8], [0.5, -0.8]],
+    [[0, 0.1], [-0.54, 1], [0.54, 1], [-1.02, 0.1], [1.02, 0.1], [-0.54, -0.82], [0.54, -0.82]]];
   function sceneHtml() {
     var plates = []; S.picks.forEach(function (p) { for (var i = 0; i < p.n; i++) if (BY[p.id].pic) plates.push(BY[p.id]); });
     plates = plates.slice(0, 7); if (!plates.length) return "";
     var at = PLACES[plates.length - 1], size = [1.5, 1.32, 1.12, 1.06, 0.96, 0.9, 0.86][plates.length - 1];
     var order = plates.map(function (it, i) { return { it: it, x: at[i][0], y: at[i][1] }; });
-    return '<div class="scene" id="scene" aria-hidden="true"><i class="disc-shadow"></i><i class="disc-edge"></i><i class="disc-top"></i>' +
+    return '<div class="scene" id="scene" aria-hidden="true"' + (isNight() ? ' style="' + toneVars("#6A3E25") + ';--cast:#0E0401"' : "") + '><i class="disc-shadow"></i><i class="disc-edge"></i><i class="disc-top"></i>' +
       order.map(function (o) { return '<span class="stand" data-x="' + o.x + '" data-y="' + o.y + '" data-k="' + size * (0.55 + 0.45 * Math.min(1.1, o.it.scale)) + '">' + pic(o.it) + "</span>"; }).join("") + "</div>";
   }
   function layScene(anim) {
     var el = $("scene"); if (!el) return;
-    var wd = el.clientWidth, h = el.clientHeight, Rr = Math.min(h / 1.95, wd * 0.33), cx = wd / 2, cy = h - Rr * 1.2, d = 2 * Rr * 1.5, cam = "perspective(" + T.FAR * Rr + "px) rotateX(" + T.TILT + "rad) ";
+    var wd = el.clientWidth, h = el.clientHeight, Rr = Math.min(h / 1.95, (wd / 2 - 4) / 1.5), cx = wd / 2, cy = h - Rr * 1.2, d = 2 * Rr * 1.42, cam = "perspective(" + T.FAR * Rr + "px) rotateX(" + T.TILT + "rad) ";
     [["shadow", "translate3d(" + Rr * 0.12 + "px," + Rr * 0.14 + "px," + -Rr * 0.2 + "px)"], ["edge", "translateZ(" + -Rr * 0.06 + "px)"], ["top", ""]].forEach(function (p) {
       var e = el.querySelector(".disc-" + p[0]); e.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (cx - d / 2) + "px;top:" + (cy - d / 2) + "px;transform:" + cam + p[1];
     });
@@ -746,12 +777,12 @@
           '<div class="step" role="group" aria-label="' + esc(tx(it.name)) + '"><button class="ic" type="button" data-do="line-less" data-i="' + i + '" aria-label="' + esc(w("less")) + '">' + icon(p.n > 1 ? "minus" : "trash") + "</button><output>" + p.n + '</output><button class="ic" type="button" data-do="line-more" data-i="' + i + '" aria-label="' + esc(w("more")) + '">' + icon("plus") + "</button></div></li>";
       }).join("") + "</ul>" +
       '<p class="total"><span>' + esc(w("total")) + "</span>" + money(sum()) + "</p>" +
-      '<fieldset class="extras"><legend>' + esc(w("tellAllergy")) + "</legend>" + al.map(function (a) { return '<label class="opt"><input type="checkbox" name="allergy" value="' + a + '"' + (S.allergies.indexOf(a) >= 0 ? " checked" : "") + "><span>" + icon("check") + esc(W[S.lang].a[a]) + "</span></label>"; }).join("") + "</fieldset>" +
+      '<fieldset class="extras"><legend>' + esc(w("tellAllergy")) + "</legend>" + al.map(function (a) { return '<label class="opt"><input type="checkbox" name="allergy" value="' + a + '"' + (S.allergies.indexOf(a) >= 0 ? " checked" : "") + "><span>" + icon("check") + esc(big(W[S.lang].a[a])) + "</span></label>"; }).join("") + "</fieldset>" +
       '<label class="note"><span>' + esc(w("note")) + '</span><textarea id="note" rows="2" maxlength="140" placeholder="' + esc(w("notePh")) + '">' + esc(S.note) + "</textarea></label>" +
       '<p class="stays">' + esc(w("stays")) + '</p><button class="btn line" type="button" id="btn-clear" data-do="clear">' + esc(w("clear")) + "</button></div>" +
       '<div class="mine-foot"><button class="btn solid" id="btn-show" type="button" data-do="waiter">' + esc(w("show")) + "</button></div>"
       : '<div class="empty"><p class="big">' + esc(w("emptyTitle")) + "</p><p>" + esc(w("emptyText")) + "</p></div></div>");
-    layScene(anim);
+    layScene(anim); slides(d.querySelector(".mine-scroll"), d.querySelector(".dlg-head"));
   }
   var undo = null;
   function line(i, k) {
@@ -828,6 +859,7 @@
       choice("lang", w("lang"), LANGS.map(function (l) { return { v: l, t: W[l].name, lang: l }; }), S.lang).replace("<legend>", '<legend class="hid">') +
       choice("size", w("text"), [{ v: "normal", t: w("normal") }, { v: "large", t: w("large") }], S.size) +
       choice("light", w("light"), [{ v: "auto", t: w("auto") }, { v: "day", t: w("day"), icon: "sun" }, { v: "night", t: w("night"), icon: "moon" }], S.light);
+    slides($("reading"), $("reading").firstChild);
   }
   function openReading() { var d = $("reading"); fillReading(); openDialog(d, sheetOut(d)); sheetIn(d); }
   /* Links come from info (instagram, review, whatsapp ...) or from the café's main page settings (tap.tiles, tap.socials) */
@@ -852,7 +884,7 @@
     if (net) h += '<div class="wifi"><h3>' + icon("wifi") + esc(w("wifi")) + "</h3><dl><div><dt>" + esc(w("network")) + '</dt><dd dir="ltr">' + esc(net.name) + "</dd></div>" + (net.password ? "<div><dt>" + esc(w("password")) + '</dt><dd dir="ltr">' + esc(net.password) + '</dd></div></dl><button class="btn solid" type="button" id="btn-wifi" data-do="wifi">' + icon("copy") + "<span>" + esc(w("copy")) + "</span></button>" : "</dl>") + "</div>";
     if (info.week) h += "<h3>" + esc(w("hours")) + '</h3><dl class="week">' + DAYS.map(function (k, i) { var r = ranges(i); return "<div" + (i === today ? ' class="today"' : "") + "><dt>" + esc(dayName(i)) + (i === today ? " <i>(" + esc(w("today").toLowerCase()) + ")</i>" : "") + '</dt><dd dir="ltr">' + (r.length ? r.map(function (x) { return x.a + "–" + x.b; }).join(", ") : esc(w("closed"))) + "</dd></div>"; }).join("") + "</dl>";
     h += "<h3>" + esc(w("a11y")) + '</h3><p>' + esc(w("a11yText")) + "</p>" + (info.notice ? '<p class="small">' + esc(tx(info.notice)) + "</p>" : "");
-    d.innerHTML = h; openDialog(d, sheetOut(d)); sheetIn(d);
+    d.innerHTML = h; openDialog(d, sheetOut(d)); sheetIn(d); slides(d, d.firstChild);
   }
 
   /* ---------- small messages ---------- */
@@ -883,7 +915,7 @@
   }
   function redraw(keepPlace) {
     var y = scrollY; applyPrefs(); ring = pickRing(); active = "";
-    $("app").innerHTML = stageHtml() + railHtml() + listHtml() + footHtml();
+    $("app").innerHTML = stageHtml() + railHtml() + listHtml() + footHtml() + '<i class="floor" id="floor"></i>';
     $("app").className = ring.length ? "" : "no-ring";
     if (!ring.length) aim(rgb(C.tone || LOOKS[0].tone), true);
     dockHtml(); counters(); fitHeads(); setupRound(!keepPlace); lettered();
