@@ -20,6 +20,7 @@ It is not a page of its own. It is the menu's round table seen from very close: 
 |---|---|
 | `tap.tiles: [{ type: "wifi" }, { type: "google", url: "https://..." }, ...]` | The buttons, in this order. Wi-Fi and Google get the two large ones, the others become small icons. Types: `wifi google waze instagram facebook tiktok whatsapp phone email website`. Links given in `info` are used too, and a button without an address does not appear. |
 | `info.sample: true` | A made-up café: buttons without an address stay, and say what they would open. |
+| `brand.name: { he, ar, en, ru }` | The café's name, or one text for all languages. The page makes it as large as it can and breaks it into lines by itself. An English name on the Hebrew page keeps its own order. |
 | `brand.sign: "images/sign.svg"` | The café's logo or lettering in place of its name in large type. One colour on a clear background (SVG or PNG): it takes the colour of the letters, light or dark, to suit the dish. |
 
 `home.html#menu` opens it at the menu.
