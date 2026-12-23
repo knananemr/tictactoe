@@ -27,18 +27,22 @@
   /* The café's name stands between two dishes, a little further from the large one in front, which is widest on a table seen from above */
   function between(th, tilt) { return spread(th) + (0.045 + 0.03 * (LOW - tilt) / (LOW - HIGH)) * (Math.sin(2 * th) + Math.sin(3 * th)); }
 
-  /* Where a dish begins and ends in its picture, from the top edge (0) down: a glass begins near the edge, a plate far below it. Read from the picture itself */
+  /*
+   * Where a dish begins and ends in its picture, from the top edge (0) down: a glass begins near the edge, a plate far below it.
+   * Read from the picture itself. The third number is where it begins to be solid: you can see through the rim of a glass
+   */
   var spans = {};
   function spanOf(id, img) {
-    var size = 64, i = 3, k, d;
+    var size = 64, i = 3, k, d, j;
     if (id in spans || !img || !img.naturalWidth) return spans[id];
     spans[id] = null;
     try {
       var c = document.createElement("canvas"), g; c.width = c.height = size; g = c.getContext("2d", { willReadFrequently: true });
       g.drawImage(img, 0, 0, size, size); d = g.getImageData(0, 0, size, size).data; k = d.length - 1;
-      while (i < d.length && d[i] < 100) i += 4;
+      while (i < d.length && d[i] < 40) i += 4;
+      j = i; while (j < d.length && d[j] < 100) j += 4;
       while (k > i && d[k] < 200) k -= 4;      // 200: not its shadow
-      if (i < k) spans[id] = [Math.floor(i / 4 / size) / size, (Math.floor(k / 4 / size) + 1) / size];
+      if (i < k) spans[id] = [Math.floor(i / 4 / size) / size, (Math.floor(k / 4 / size) + 1) / size, Math.floor(j / 4 / size) / size];
     } catch (e) { /* opened as a file: a browser does not let the page read pictures then */ }
     return spans[id];
   }
@@ -89,7 +93,7 @@
     var span = tall.map(function (t) { return t ? [0.03, 0.74] : [0.24, 0.92]; });      // where each one begins and ends in its picture: close up it fills the space between the words and the buttons
     /* Once the pictures are here: how large each dish may be in front */
     function fit() {
-      stands.forEach(function (s, i) { var e = spanOf(s.dataset.id, s.querySelector(".cut img")); if (e) { span[i] = e; lead[i] = Math.min(1, 0.49 / (FOOT - Math.floor(e[0] * 32) / 32)); } });
+      stands.forEach(function (s, i) { var e = spanOf(s.dataset.id, s.querySelector(".cut img")); if (e) { span[i] = e; lead[i] = Math.min(1, 0.49 / (FOOT - Math.floor(e[2] * 32) / 32)); } });
       draw();
     }
     var parts = { shadow: el.querySelector(".disc-shadow"), edge: el.querySelector(".disc-edge"), top: el.querySelector(".disc-top") }, names = [], cam = "";
