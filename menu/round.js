@@ -34,8 +34,7 @@
   var spans = {};
   function spanOf(id, img) {
     var size = 64, i = 3, k, d, j;
-    if (id in spans || !img || !img.naturalWidth) return spans[id];
-    spans[id] = null;
+    if (id in spans || !img || !img.complete || !img.naturalWidth) return spans[id];      // complete: the first bytes already tell how wide it is, but there is nothing to see yet
     try {
       var c = document.createElement("canvas"), g; c.width = c.height = size; g = c.getContext("2d", { willReadFrequently: true });
       g.drawImage(img, 0, 0, size, size); d = g.getImageData(0, 0, size, size).data; k = d.length - 1;
@@ -43,7 +42,7 @@
       j = i; while (j < d.length && d[j] < 100) j += 4;
       while (k > i && d[k] < 200) k -= 4;      // 200: not its shadow
       if (i < k) spans[id] = [Math.floor(i / 4 / size) / size, (Math.floor(k / 4 / size) + 1) / size, Math.floor(j / 4 / size) / size];
-    } catch (e) { /* opened as a file: a browser does not let the page read pictures then */ }
+    } catch (e) { spans[id] = null; /* opened as a file: a browser does not let the page read pictures then */ }
     return spans[id];
   }
 

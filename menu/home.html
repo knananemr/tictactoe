@@ -17,8 +17,9 @@
 <script>
 /* The first moment already has the colour of the dish that is about to arrive, and its photo is on its way */
 (function () {
-  var c = window.MENU_CONFIG || {}, h = new Date().getHours(), ring = c.ring || {}, id = (ring[h < 11 ? "morning" : h < 17 ? "day" : "evening"] || ring.day || [])[0], dish;
-  (c.categories || []).forEach(function (k) { (k.items || []).forEach(function (i) { if (i.id === id) dish = i; }); });
+  var c = window.MENU_CONFIG || {}, at = /[?&#-]at=?(\d\d)/.exec(location.href), h = at ? +at[1] : new Date().getHours(), ring = c.ring || {}, by = {};
+  (c.categories || []).forEach(function (k) { (k.items || []).forEach(function (i) { by[i.id] = i; }); });
+  var dish = (ring[h < 11 ? "morning" : h < 17 ? "day" : "evening"] || ring.day || []).map(function (id) { return by[id]; }).filter(function (i) { return i && (i.dish || i.image) && !i.soldOut; })[0];
   var tone = dish && dish.tone || c.tone; if (!tone) return;
   document.documentElement.style.backgroundColor = tone; document.querySelector("meta[name=theme-color]").content = tone;
   if (dish && dish.dish) { var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = dish.dish + "-l.webp"; document.head.appendChild(l); }
