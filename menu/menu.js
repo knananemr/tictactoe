@@ -518,10 +518,9 @@
     requestAnimationFrame(function () { root.style.overflowAnchor = ""; });
     onScroll(); if (!round) return;
     round.layout(); var b = round.place();
-    if (still.matches || !a.r || Math.abs(a.r - b.r) < 0.5 || y > innerHeight || y + el.clientHeight < 0) return;
-    var how = { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" };
-    el.style.transformOrigin = b.x + "px " + b.y + "px";
-    el.animate([{ transform: "translateY(" + (y + a.y - topOf(el) - b.y) + "px) scale(" + a.r / b.r + ")" }, { transform: "none" }], how);
+    if (still.matches || !a.r || y > innerHeight || y + el.clientHeight < 0) return;
+    var how = { duration: 380, easing: "cubic-bezier(.215,.61,.355,1)" };      // the same way round.glide slows down
+    round.glide(a, y + a.y - topOf(el) - b.y, 380);
     low.forEach(function (e, i) { e.animate([{ transform: "translateY(" + (before[i] - topOf(e)) + "px)" }, { transform: "none" }], how); });
   }
 

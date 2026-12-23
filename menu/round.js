@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var TILT = 60 * Math.PI / 180, COS = Math.cos(TILT), SIN = Math.sin(TILT);
+  var LOW = 60 * Math.PI / 180, HIGH = 40 * Math.PI / 180;      // how far the disc leans back: from your seat, or more from above when there is height to fill
   var FAR = 4;             // eye distance, in table radiuses
   var TAU = Math.PI * 2;
   var RIM = 1.36;          // disc radius, compared with the circle the dishes stand on
@@ -17,10 +17,13 @@
   function ease(t) { return t * t * (3 - 2 * t); }
 
   /* A point on the table, x to the right and y towards you, both in table radiuses */
-  function project(x, y) {
-    var s = FAR / (FAR - y * SIN);
-    return { x: x * s, y: y * COS * s, s: s };
+  function project(x, y, tilt) {
+    var t = tilt == null ? LOW : tilt, s = FAR / (FAR - y * Math.sin(t));
+    return { x: x * s, y: y * Math.cos(t) * s, s: s };
   }
+  /* How far everything reaches above and below the middle of the table, a glass at the back, the rim and a little air included */
+  function above(tilt) { var p = project(0, -1, tilt); return 0.03 - p.y + 0.35 * p.s; }
+  function below(tilt) { return 0.11 + project(0, RIM, tilt).y + 0.055 * Math.sin(tilt); }
 
   /* The café's name around the rim. Drawn as one long line, then bent slice by slice, so Arabic letters stay joined. */
   function drawRim(canvas, texts, color) {
@@ -59,7 +62,8 @@
     var o = options, stands = [].slice.call(el.querySelectorAll(".stand")), n = stands.length;
     var step = TAU / n, dir = o.rtl ? -1 : 1;
     var a = 0, v = 0, target = 0, mode = "rest", raf = 0, last = 0, tween = null, front = 0, alive = true;
-    var W = 0, H = 0, R = 0, cx = 0, cy = 0;
+    var W = 0, H = 0, R = 0, cx = 0, cy = 0, tilt = LOW, grow = 0, gliding = 0;
+    var eye = null;      // what is drawn now: size and place compared with the layout, and the angle. Differs from the layout only during a glide
     var small = stands.map(function (s) { return s.classList.contains("tall") ? 0.86 : 1; });      // a glass is narrow and fills its picture: next to a plate it would look like a giant
     var parts = { shadow: el.querySelector(".disc-shadow"), edge: el.querySelector(".disc-edge"), top: el.querySelector(".disc-top"), rim: el.querySelector(".disc-rim") };
 
@@ -67,36 +71,54 @@
       var w = el.clientWidth, h = el.clientHeight;
       if (!w || !h || (w === W && h === H)) return;
       W = w; H = h;
-      R = Math.min((h - 10) / 1.85, w * 0.56, 420);      // 10: a little air between the words above and a glass at the back
-      cx = W / 2; cy = H - R * 1.12 - Math.max(0, h - R * 1.85) * 0.35;
+      var room = h - 10, tall = function (t) { return above(t) + below(t); };      // 10: a little air between the words above and a glass at the back
+      R = Math.min(room / tall(LOW), w * 0.41, 420);      // 0.41: the dishes at the sides stay on the screen
+      tilt = LOW;
+      for (var lo = HIGH, i = 0; i < 12; i++) { var mid = (lo + tilt) / 2; if (tall(mid) * R > room) lo = mid; else tilt = mid; }
+      grow = 0.47 + 0.13 * (LOW - tilt) / (LOW - HIGH);      // the dish in front fills the taller table too
+      cx = W / 2; cy = H - R * below(tilt) - Math.max(0, h - R * tall(tilt)) * 0.35;
       var d = 2 * R * RIM;
       [parts.shadow, parts.edge, parts.top, parts.rim].forEach(function (p) {
         p.style.width = p.style.height = d + "px"; p.style.left = cx - d / 2 + "px"; p.style.top = cy - d / 2 + "px";
       });
-      var cam = "perspective(" + FAR * R + "px) rotateX(" + TILT + "rad) ";
+      var big = R * 2.02;                 // picture size of the dish in front
+      stands.forEach(function (s) { s.style.width = s.style.height = big + "px"; s.style.left = cx + "px"; s.style.top = cy + "px"; });
+      cancelAnimationFrame(gliding); look(1, 0, tilt, grow);
+    }
+    function look(k, dy, t, g) {
+      eye = { k: k, dy: dy, tilt: t, grow: g };
+      var cam = "translateY(" + dy + "px) scale(" + k + ") perspective(" + FAR * R + "px) rotateX(" + t + "rad) ";
       parts.shadow.style.transform = cam + "translate3d(" + R * 0.12 + "px," + R * 0.14 + "px," + -R * 0.2 + "px) scale(1.03)";
       parts.edge.style.transform = cam + "translateZ(" + -R * 0.055 + "px)";
       parts.top.style.transform = cam;
       parts.rim._cam = cam;
-      var big = R * 2.02;                 // picture size of the dish in front
-      stands.forEach(function (s) { s.style.width = s.style.height = big + "px"; s.style.left = cx + "px"; s.style.top = cy + "px"; });
       draw();
+    }
+    /* The layout has just changed: come to it from where the table was (place(), and how far away that is) */
+    function glide(was, dy, ms) {
+      var t0 = performance.now(), k = was.r / R;
+      cancelAnimationFrame(gliding);
+      (function step(now) {
+        var t = Math.max(0, Math.min(1, (now - t0) / ms)), left = Math.pow(1 - t, 3);
+        look(1 + (k - 1) * left, dy * left, tilt + (was.tilt - tilt) * left, grow + (was.grow - grow) * left);
+        if (t < 1 && alive) gliding = requestAnimationFrame(step);
+      })(t0);
     }
 
     function draw() {
       if (!R) return;
       parts.rim.style.transform = parts.rim._cam + "rotate(" + -a + "rad)";
-      var best = 0, bestAt = 9, second = 0, secondAt = 9;
+      var best = 0, bestAt = 9, second = 0, secondAt = 9, r = R * eye.k;
       for (var i = 0; i < n; i++) {
         var th = wrap(dir * i * step + a), at = Math.abs(th);
         if (at < bestAt) { second = best; secondAt = bestAt; best = i; bestAt = at; }
         else if (at < secondAt) { second = i; secondAt = at; }
         th += 0.26 * Math.sin(th);      // the others make room for it, and fewer of them hide behind the next one
         var near = ease(Math.max(0, 1 - at / Math.min(step, 0.95))), out = 1 - 0.12 * near;   // the front dish comes a little closer in, and up to you
-        var p = project(Math.sin(th) * out, Math.cos(th) * out);
-        var k = p.s * (0.33 * (small[i] + (1 - small[i]) * near) + 0.47 * near);            // share of the front picture size
+        var p = project(Math.sin(th) * out, Math.cos(th) * out, eye.tilt);
+        var k = eye.k * p.s * (0.33 * (small[i] + (1 - small[i]) * near) + eye.grow * near);            // share of the picture size set in layout()
         var s = stands[i];
-        s.style.transform = "translate3d(" + (p.x * R).toFixed(2) + "px," + (p.y * R).toFixed(2) + "px,0) translate(-50%,-" + FOOT * 100 + "%) scale(" + k.toFixed(4) + ")";
+        s.style.transform = "translate3d(" + (p.x * r).toFixed(2) + "px," + (p.y * r + eye.dy).toFixed(2) + "px,0) translate(-50%,-" + FOOT * 100 + "%) scale(" + k.toFixed(4) + ")";
         s.style.zIndex = Math.round(200 + Math.cos(th) * 100);
       }
       var share = bestAt / (bestAt + secondAt || 1);     // 0 in front, 0.5 half way to the neighbour
@@ -193,15 +215,15 @@
     layout(); mark();
 
     return {
-      go: go, by: by, spinTo: spinTo, layout: layout,
+      go: go, by: by, spinTo: spinTo, layout: layout, glide: glide,
       front: function () { return front; },
       busy: function () { return mode !== "rest"; },
-      place: function () { return { x: cx, y: cy, r: R }; },
+      place: function () { return { x: cx, y: cy, r: R, tilt: tilt, grow: grow }; },
       set: function (i, turnBack) { mode = "tween"; a = target = angleOf(i) + (turnBack || 0); draw(); mode = "rest"; },
       stand: function (i) { return stands[i]; },
-      destroy: function () { alive = false; if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); }
+      destroy: function () { alive = false; if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(gliding); }
     };
   }
 
-  window.MENU_ROUND = { Round: Round, project: project, drawRim: drawRim, TILT: TILT, FAR: FAR, RIM: RIM, FOOT: FOOT };
+  window.MENU_ROUND = { Round: Round, project: project, drawRim: drawRim, TILT: LOW, FAR: FAR, RIM: RIM, FOOT: FOOT };
 })();
