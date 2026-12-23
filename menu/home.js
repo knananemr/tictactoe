@@ -79,13 +79,27 @@
       return "<a " + as + ' href="' + esc(l.url) + '"' + (/^http/i.test(l.url) ? ' target="_blank" rel="noopener"' : "") + ">" + inside + "</a>";
     }
 
+    /* The name word by word, so that each can fly by itself. An English name keeps the order of its words on the Hebrew page too, and the other way round */
+    var LEFTWARD = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+    function nameHtml(name) {
+      var runs = [], main = "";
+      name.trim().split(/\s+/).forEach(function (word) {
+        var letter = /[A-Za-z\u00c0-\u024f\u0370-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.exec(word), dir = !letter ? "" : LEFTWARD.test(letter[0]) ? "rtl" : "ltr", last = runs[runs.length - 1];
+        main = main || dir;
+        if (last && (!dir || !last.dir || last.dir === dir)) { last.words.push(word); last.dir = last.dir || dir; } else runs.push({ dir: dir, words: [word] });
+      });
+      return '<span class="home-words"' + (main ? ' dir="' + main + '"' : "") + ">" + runs.map(function (r) {
+        return "<span" + (r.dir ? ' dir="' + r.dir + '"' : "") + ">" + r.words.map(function (x) { return "<b>" + esc(x) + "</b>"; }).join(" <br hidden>") + "</span>";
+      }).join(" <br hidden>") + "</span>";
+    }
+
     function html() {
       var list = links(), name = tx(C.brand.name), sign = C.brand.sign;
       var big = ["wifi", "review"].map(function (k) { return list.filter(function (l) { return l.kind === k; })[0]; }).filter(Boolean);
       list.forEach(function (l) { if (big.length < 2 && big.indexOf(l) < 0 && l.kind !== "map") big.push(l); });
       var rest = list.filter(function (l) { return big.indexOf(l) < 0; }).sort(function (a, b) { return (b.kind === "map") - (a.kind === "map"); });
       return '<div class="home" id="home"><i class="home-ground" id="home-ground"></i>' +
-        '<h1 class="home-name' + (sign ? " sign" : "") + '" id="home-name" tabindex="-1">' + (sign ? '<i role="img" aria-label="' + esc(name) + '" style="--sign:url(&quot;' + esc(sign) + '&quot;)"></i>' : name.split(/\s+/).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" ")) + "</h1>" +
+        '<h1 class="home-name' + (sign ? " sign" : /[\u0600-\u06ff]/.test(name) ? " joined" : "") + '" id="home-name" tabindex="-1">' + (sign ? '<i role="img" aria-label="' + esc(name) + '" style="--sign:url(&quot;' + esc(sign) + '&quot;)"></i>' : nameHtml(name)) + "</h1>" +
         '<div class="home-pad" id="home-pad" data-do="to-menu"></div><i class="home-ghost" id="home-ghost"></i>' +
         '<div class="home-acts" id="home-acts"><button class="home-menu" id="btn-menu" type="button" data-do="to-menu"><span class="home-minis" id="home-minis" aria-hidden="true"></span><b id="home-word">' + esc(own("menu")) + "</b></button>" +
         (big.length ? '<div class="home-two">' + big.map(function (l) { return button(l, true); }).join("") + "</div>" : "") +
@@ -114,18 +128,81 @@
 
     /* ---------- the close-up ---------- */
 
+    /*
+     * The shape of a word as it is drawn, in hundredths of the letters' size: the air it keeps at its left and its right (an L more than an A),
+     * and in every column how far the ink goes above and below the line it stands on
+     */
+    var shapes = {};
+    function shape(word, dir) {
+      if (shapes[dir + word]) return shapes[dir + word];
+      var out = { l: 0, r: 0, up: {}, down: {}, width: 1 }, c = document.createElement("canvas"), g = c.getContext("2d"), font = "800 100px Rubik, sans-serif", first = 0, last = 0, d, x, y;
+      g.font = font; out.width = Math.ceil(g.measureText(word).width) || 1; c.width = out.width + 60; c.height = 190;
+      g.font = font; g.direction = dir; g.textAlign = "left"; g.fillText(word, 30, 120);
+      try { d = g.getImageData(0, 0, c.width, 190).data; } catch (e) { return out; }      // a browser that does not let the page read drawings
+      for (x = 0; x < c.width; x++) for (y = 0; y < 190; y++) if (d[(y * c.width + x) * 4 + 3] > 127) {
+        first = first || x; last = x; out.down[x - 30] = y - 119; if (!(x - 30 in out.up)) out.up[x - 30] = 120 - y;
+      }
+      out.l = first - 30; out.r = 29 + out.width - last; if (Math.abs(out.l) > 25 || Math.abs(out.r) > 25) out.l = out.r = 0;
+      return (shapes[dir + word] = out);
+    }
     /* The café's name, as large as it goes while the dish below it keeps its size. A long one takes two or three lines */
     function fitSign() {
       var el = $("home-name"), pad = $("home-pad"), page = $("home"), look = getComputedStyle(page);
       var room = beside.matches ? page.clientHeight - parseFloat(look.paddingTop) - parseFloat(look.paddingBottom) - $("home-acts").offsetHeight - 3 * parseFloat(look.rowGap) : el.offsetHeight + pad.offsetHeight;
       var dish = Math.min(pad.clientWidth * 1.06, 640) * 0.68 + 26, most = !M.round() ? room * 0.6 : beside.matches ? Math.min(room, page.clientHeight * 0.5) : Math.max(room * 0.17, Math.min(room * 0.44, room - dish));
-      var low = 24, high = Math.min(most * 1.15, el.clientWidth * 0.5);
-      if (el.classList.contains("sign")) { el.style.height = Math.min(most, el.clientWidth * 0.4) + "px"; return; }
-      for (var i = 0; i < 9; i++) {
-        var mid = (low + high) / 2; el.style.fontSize = mid + "px";
-        if (el.scrollWidth <= el.clientWidth + 1 && el.offsetHeight <= most) low = mid; else high = mid;
+      if (el.classList.contains("sign")) el.style.height = Math.min(most, el.clientWidth * 0.4) + "px"; else typeset(el, most);
+    }
+    /* The words of the name in as many lines as make them largest. Every line begins right at the page's edge, and the longest one may reach the other */
+    function typeset(el, most) {
+      var words = all("b", el), breaks = all("br", el), n = words.length, best = [], pick = null, css, now;
+      breaks.forEach(function (e) { e.hidden = true; }); el.style.lineHeight = ""; el.style.fontSize = "100px"; css = getComputedStyle(el);      // first all of them on one line, to see how wide they are
+      words.forEach(function (e) { e.style.left = ""; });
+      var frame = box(el), start = frame.left + parseFloat(css.paddingLeft), room = frame.right - parseFloat(css.paddingRight) - start;
+      var tall = parseFloat(css.lineHeight) / 100, under = parseFloat(css.paddingBottom) / 100, gap = parseFloat(css.letterSpacing) || 0;      // the gap between letters also comes after the last one, on the right in every language
+      var boxes = words.map(box), wide = boxes.map(function (b) { return b.width / 100; }), looks = words.map(function (e) { return shape(e.textContent, getComputedStyle(e).direction); });
+      var reach = Math.max.apply(0, boxes.map(function (b) { return b.right; })) - Math.min.apply(0, boxes.map(function (b) { return b.left; }));
+      var space = n < 2 ? 0 : wide.reduce(function (rest, w) { return rest - w; }, reach / 100) / (n - 1);
+
+      /* How large the letters may be, for lines as wide as this many letter sizes */
+      function fit(width, lines) { return Math.min(room / width, most / (lines * tall + under), room * 0.5); }
+      for (var way = 0; way < 1 << Math.min(n - 1, 11); way++) {      // every way to break the name into lines: one bit for each space
+        var width = [wide[0]];
+        for (var i = 1; i < n; i++) if (way >> (i - 1) & 1) width.push(wide[i]); else width[width.length - 1] += space + wide[i];
+        var widest = Math.max.apply(0, width), px = fit(widest, width.length), had = best[width.length];
+        if (!had || px > had.px || px === had.px && widest < had.widest) best[width.length] = { px: px, widest: widest, lines: width.length, way: way };
       }
-      el.style.fontSize = low + "px";
+      best.forEach(function (b) { if (!pick || b.px > pick.px * 1.25) pick = b; });      // one more line has to be worth it
+      breaks.forEach(function (e, i) { e.hidden = !(pick.way >> i & 1); });
+
+      /* The lines with letters of this size, each from its first ink to its last */
+      function lines(px) {
+        var out = []; now = px; el.style.fontSize = px + "px"; words.forEach(function (e) { e.style.left = ""; });
+        words.forEach(function (e, i) {
+          var b = box(e), o = out.filter(function (o) { return Math.abs(o.top - b.top) < px * 0.4; })[0]; if (!o) out.push(o = { top: b.top, l: 1e9, r: -1e9, words: [] });
+          o.words.push(i); o.l = Math.min(o.l, b.left + looks[i].l * px / 100); o.r = Math.max(o.r, b.right - (looks[i].r + gap) * px / 100);
+        });
+        return out;
+      }
+      function put(px) {
+        var out = lines(px);
+        out.forEach(function (o) { o.words.forEach(function (i) { words[i].style.left = (root.dir === "rtl" ? start + room - o.r : start - o.l) + "px"; }); });
+        return out;
+      }
+      /* How far apart the lines have to stand: the tail of a y must not touch the letter below it, and the dots of two Arabic lines must not look like the dots of one letter */
+      function apart(list) {
+        var need = 0, rows = list.map(function (o) {
+          var up = {}, down = {};
+          o.words.forEach(function (i) {
+            var b = box(words[i]), s = looks[i], k = b.width / now * 100 / s.width;
+            Object.keys(s.up).forEach(function (x) { var at = Math.round(((b.left - start) / now * 100 + x * k) / 2); up[at] = Math.max(s.up[x], at in up ? up[at] : -99); down[at] = Math.max(s.down[x], at in down ? down[at] : -99); });
+          });
+          return { up: up, down: down };
+        });
+        rows.slice(1).forEach(function (row, i) { Object.keys(row.up).forEach(function (x) { for (var j = -3; j < 4; j++) if (+x + j in rows[i].down) need = Math.max(need, rows[i].down[+x + j] + row.up[x]); }); });
+        return Math.min(1.5, need / 100 + (el.classList.contains("joined") ? 0.14 : 0.05));
+      }
+      var ink = Math.max.apply(0, lines(pick.px).map(function (o) { return o.r - o.l; })) / pick.px, need = apart(put(fit(ink, pick.lines)));
+      if (pick.lines > 1 && need > tall) { tall = need; el.style.lineHeight = need; put(fit(ink, pick.lines)); }
     }
     /* The words on the menu button stay in one line: a narrow phone or large letters leave room for fewer dishes next to them */
     function fitMenu() {
@@ -180,7 +257,7 @@
       if (!moving) return;
 
       /* the name: every word flies to its place in the small one */
-      var text = small.firstChild, words = all("#home-name span"), at = 0;
+      var text = (small.querySelector("bdi") || small).firstChild, words = all("#home-name b"), at = 0;
       if (words.length && text) words.forEach(function (e) {
         var word = e.textContent, from = text.data.indexOf(word, at); at = from + word.length; if (from < 0) return;
         var o = box(e), a = ink(e.firstChild, 0, word.length), z = ink(text, from, at), k = z.width / a.width, x = z.left - o.left - (a.left - o.left) * k, y = z.top - o.top - (a.top - o.top) * k;
@@ -358,7 +435,7 @@
         minis(true); lay(); if (first) arrive();
       },
       /* The letters or the screen have changed */
-      fit: function (turned) { if (moving) { if (turned) land(goal); } else if (!p) lay(); else fitNow(); },
+      fit: function (turned) { if (!turned) shapes = {}; if (moving) { if (turned) land(goal); } else if (!p) lay(); else fitNow(); },
       turned: function () { if (!p && !moving) minis(); },         // another dish is in front
       owe: owe,
       stamp: function (at) { if (goal) { at.page = "menu"; at.over = history.state && history.state.over; } return at; },

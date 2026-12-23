@@ -263,7 +263,7 @@
   function stageHtml() {
     var open = openNow(), tbl = S.table && PICKS ? w("table", { n: S.table }) : "", line = tbl && open ? tbl + w("comma") + open.text.charAt(0).toLowerCase() + open.text.slice(1) : tbl || (open ? open.text : cafeWord());
     var arrow = function (s) { var cut = Math.max(0, s.lastIndexOf(" ")); return esc(s.slice(0, cut)) + '<span class="nb">' + esc(s.slice(cut)) + icon("down") + "</span>"; };      // the last words and the arrow stay together
-    var h = '<header class="stage" id="stage"><div class="bar">' + (HOME ? '<button class="ic" id="btn-home" type="button" data-do="to-home" aria-label="' + esc(HOME.word()) + '">' + icon(start()) + "</button>" : "") + '<div class="cafe"><h1 tabindex="-1">' + esc(tx(C.brand.name)) + "</h1>" +
+    var h = '<header class="stage" id="stage"><div class="bar">' + (HOME ? '<button class="ic" id="btn-home" type="button" data-do="to-home" aria-label="' + esc(HOME.word()) + '">' + icon(start()) + "</button>" : "") + '<div class="cafe"><h1 tabindex="-1"><bdi>' + esc(tx(C.brand.name)) + "</bdi></h1>" +
       '<button class="now" id="btn-cafe" type="button" data-do="cafe">' + (HOME && tbl && open ? '<span id="now-full">' + arrow(line) + '</span><span id="now-short" hidden>' + arrow(open.text) + "</span>" : arrow(line)) + "</button></div>" +
       '<div class="tools"><button class="ic" id="btn-find" type="button" data-do="find" aria-label="' + esc(w("find")) + '">' + icon("search") + "</button>" +
       '<button class="ic" id="btn-reading" type="button" data-do="reading" aria-label="' + esc(w("reading")) + '">' + icon("globe") + "</button></div></div>" + (HOME ? HOME.html() : "");
@@ -314,7 +314,7 @@
 
   function footHtml() {
     var open = openNow();
-    return '<footer class="foot" id="foot"><p class="foot-name">' + esc(tx(C.brand.name)) + "</p>" +
+    return '<footer class="foot" id="foot"><p class="foot-name"><bdi>' + esc(tx(C.brand.name)) + "</bdi></p>" +
       (info.about ? "<p>" + esc(tx(info.about)) + "</p>" : "") + (info.address ? "<p>" + esc(tx(info.address)) + "</p>" : "") + (open ? "<p>" + esc(open.text) + "</p>" : "") +
       '<button class="btn line" type="button" data-do="cafe">' + esc(cafeWord()) + "</button>" + (HOME ? '<button class="btn line" type="button" data-do="to-home">' + esc(HOME.word()) + "</button>" : "") +
       '<p class="small">' + esc(w("allergy")) + "</p>" + (info.notice ? '<p class="small">' + esc(tx(info.notice)) + "</p>" : "") + '<p class="small">' + esc(w("by")) + "</p></footer>";
@@ -920,7 +920,7 @@
       fitHeads(); fitHeads("#dish-name"); fitDish(); if (HOME) HOME.fit();
     };
     var here = function () { fit(); setTimeout(fit, 120); };      // Safari says "loaded" a moment before it draws with it
-    if (document.fonts && document.fonts.load) document.fonts.load("700 20px Rubik", w("size") + w("extras") + CUR + "0a").then(here, here);
+    if (document.fonts && document.fonts.load) document.fonts.load("700 20px Rubik", w("size") + w("extras") + CUR + tx(C.brand.name) + "0a").then(here, here);      // the café's name may be in another alphabet
   }
   function redraw(keepPlace) {
     var y = scrollY; applyPrefs(); ring = pickRing(); active = "";
