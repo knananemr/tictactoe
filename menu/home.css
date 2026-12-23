@@ -7,12 +7,12 @@
 .home { display: none; }
 html.at-home .home, html.moving .home { display: flex; }
 .home {
-  position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 100vh; height: 100svh; flex-direction: column; pointer-events: none;
+  position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 100vh; height: 100dvh; flex-direction: column; pointer-events: none;
   --gut: calc(max(0px, (100vw - 47rem) / 2) + var(--side));                /* the same edges as the bar on top */
   padding: calc(env(safe-area-inset-top) + 3.75rem) var(--gut) calc(.625rem + var(--safe-b, 0px));
 }
 .home > * { position: relative; z-index: 1; pointer-events: auto; flex: none; }
-.home a, .home button, .home-pad { touch-action: pinch-zoom; }            /* a finger that goes up opens the menu, wherever it starts */
+html.at-home .stage { touch-action: pinch-zoom; }                          /* a finger that goes up opens the menu, wherever it starts */
 .home > .home-ground { position: absolute; z-index: 0; top: 0; bottom: 0; inset-inline-start: 0; width: 100%; background: var(--tone); pointer-events: none; }
 
 .home-name { font-weight: 800; line-height: .88; letter-spacing: -.03em; padding-block-end: .1em; text-wrap: balance; margin-inline-start: -.035em; }
@@ -48,13 +48,15 @@ html[lang="ar"] .home-name { line-height: 1.12; letter-spacing: 0; padding-block
 
 /* ---------- which of the two screens is there ---------- */
 
-html.at-home #app { height: 100vh; height: 100svh; overflow: hidden; }      /* the menu's list waits below, out of reach */
+html.at-home #app { height: 100vh; height: 100dvh; overflow: hidden; }      /* the menu's list waits below, out of reach */
+html.at-home.low #app, html.at-home.low .home { height: var(--low); }       /* a very low screen: the page is higher than it, and scrolls */
+html.at-home.low .stage { touch-action: auto; }
 html.at-home .round, html.moving .round { z-index: auto; }                 /* the table goes under the buttons, the dishes over them */
 html.at-home .home > .home-acts { z-index: 320; }                          /* at rest over the dish too, whose shadow would make the menu button look dirty */
 html.at-home #front, html.at-home .acts, html.at-home .rail, html.at-home .cafe h1, html.at-home #btn-find, html.at-home #btn-home, html.at-home .dock, html.at-home .floor, html.at-home #list, html.at-home .foot { visibility: hidden; }
 html.at-home .round .stand, html.at-home .round .stand::before { pointer-events: none; }
 html.at-home .stage > .bar { pointer-events: none; }
-html.at-home .bar button { pointer-events: auto; touch-action: pinch-zoom; }
+html.at-home .bar button { pointer-events: auto; }
 html.at-home .now, html.moving .now { width: max-content; }
 .now > span { white-space: nowrap; }
 .now > span[hidden] { display: none; }
@@ -67,7 +69,7 @@ html.moving .rail::before, html.moving .home-menu { background: none; }
 html.moving .home-minis { visibility: hidden; }
 html.moving .home > .home-ghost { display: block; }
 html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-name span, html.moving .home-two, html.moving .home-row { will-change: transform, opacity; }
-@media (max-width: 999px) { html.moving #app { height: 100vh; height: 100svh; overflow: hidden; } }
+@media (max-width: 999px) { html.moving #app { height: 100vh; height: 100dvh; overflow: hidden; } }
 
 .home-cut { position: fixed; inset: 0; z-index: 500; opacity: 0; }
 #btn-home { margin-inline: -.75rem; }
@@ -98,16 +100,17 @@ html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-n
 @media (min-width: 600px) {
   .home-acts { width: 100%; max-width: 30rem; margin-inline: auto; }
 }
-@media (min-width: 1000px), (min-width: 600px) and (orientation: landscape) {
+@media (min-width: 1000px), (min-width: 480px) and (orientation: landscape) {
   html.at-home .home, html.moving .home { display: grid; }
   .home { --gut: calc(max(0px, (100vw - 47rem) / 2) + var(--side)); grid-template-columns: 50vw minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; row-gap: .75rem; padding-inline: 0; }
-  .home-name { grid-area: 2 / 1; padding-inline: var(--gut) 0; margin-inline-start: 0; }
-  .home-acts { grid-area: 3 / 1; width: auto; margin-inline: var(--gut) 0; }
-  .home > .home-pad { grid-area: 1 / 2 / 5 / 3; margin: 0; }
+  .home-name { grid-area: 2 / 1; padding-inline: var(--gut) 1rem; margin-inline-start: 0; }
+  .home-acts { grid-area: 3 / 1; width: auto; margin-inline: var(--gut) 1rem; }
+  .home > .home-pad { grid-area: 1 / 2 / 5 / 3; margin: 0; margin-inline-end: max(env(safe-area-inset-left), env(safe-area-inset-right)); }      /* clear of the camera, with the phone on its side */
 }
 @media (min-width: 1000px) {
   html.at-home .stage, html.moving .stage { overflow: visible; }
   .home { --gut: var(--side); width: 100vw; height: 100vh; grid-template-columns: 44vw 56vw; row-gap: 2rem; }
+  html.at-home #app, html.moving #app { isolation: isolate; }
   html.at-home #list, html.moving #list, html.at-home .foot, html.moving .foot { position: relative; z-index: -1; }      /* under the main page's ground, which draws back from them */
   html.at-home .rail, html.moving .rail { z-index: -1; }
   html.moving .rail::before { background: var(--rail); }

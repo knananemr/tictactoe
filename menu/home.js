@@ -51,7 +51,7 @@
     var root = document.documentElement, C = M.config, info = C.info || {}, tap = C.tap || {}, demo = !!(info.sample || tap.demo);
     var $ = function (id) { return document.getElementById(id); }, all = function (sel, from) { return [].slice.call((from || document).querySelectorAll(sel)); };
     var esc = M.esc, w = M.w, icon = M.icon, tx = M.tx;
-    var beside = matchMedia("(min-width: 1000px), (min-width: 600px) and (orientation: landscape)");      // the words on one side and the dish on the other
+    var beside = matchMedia("(min-width: 1000px), (min-width: 480px) and (orientation: landscape)");      // the words on one side and the dish on the other
     function own(k, x) { var s = (WORDS[M.lang()] || WORDS.en)[k]; return x == null ? s : s.replace("{x}", x); }
 
     /* ---------- the buttons ---------- */
@@ -140,10 +140,11 @@
     /* Where the camera stands: the plate as large as the space between the name and the buttons allows, the far edge of the table behind it */
     function shoot() {
       var a = $("home-pad").getBoundingClientRect(), b = $("round").getBoundingClientRect(), wide = beside.matches;
-      var x = a.left + a.width / 2 - b.left, top = a.top - b.top + 10, low = a.bottom - b.top - 16, most = Math.min(a.width * (wide ? 1.02 : 1.06), 720), sink = 0.45, tilt = 52 * Math.PI / 180;
+      var x = a.left + a.width / 2 - b.left, top = a.top - b.top + 10, low = Math.max(top + 1, a.bottom - b.top - 16), most = Math.min(a.width * (wide ? 1.02 : 1.06), 820), sink = 0.45, tilt = 52 * Math.PI / 180;
       var plate = Math.min(most, (low - top) / 0.68), foot = low - (low - top - plate * 0.68) * sink - plate * 0.31, r = Math.max(plate * 0.8, a.width * (wide ? 0.62 : 0.84));
-      var far = Math.max(top - 8, foot - plate * 0.46);      // the horizon
-      return { x: x, top: top, low: low, sink: sink, size: most, r: r, tilt: tilt, cx: x, cy: far - M.project(0, -1.36, tilt).y * r, swing: wide ? a.width * 0.9 : a.width * 1.2, fade: wide ? a.width * 0.5 : 0 };
+      var half = r * 1.43, out = wide ? half - a.width / 2 : 0, fall = (1 - Math.sqrt(1 - Math.pow(out / half, 2))) * r * 0.73;      // next to the words, the table comes in from the side: its edge must not cross them
+      var far = Math.max(top - 8, foot - plate * 0.46) - fall;      // the horizon
+      return { x: x, top: top, low: low, sink: sink, size: most, r: r, tilt: tilt, cx: x + (root.dir === "rtl" ? -out : out), cy: far - M.project(0, -1.36, tilt).y * r, swing: wide ? a.width * 0.9 : a.width * 1.2, fade: wide ? a.width * 0.5 : 0 };
     }
     function look() { var r = M.round(); if (r) { r.frame(shoot()); r.close(1 - p); } }
 
@@ -164,10 +165,10 @@
       clean();
       var ltr = root.dir !== "rtl", bar = document.querySelector(".bar"), now = $("btn-cafe"), globe = $("btn-reading"), tools = document.querySelector(".tools"), small = document.querySelector(".cafe h1"), wide = beside.matches && innerWidth > 999;
       var b = box(bar), pad = parseFloat(getComputedStyle(bar).paddingInlineStart), n = box(now), g = box(globe);
-      var dx = ltr ? b.left + pad - n.left : b.right - pad - n.right, dy = g.top + g.height / 2 - n.top - n.height / 2;
+      var edge = ltr ? wide ? 0 : b.left : wide ? root.clientWidth : b.right, dx = ltr ? edge + pad - n.left : edge - pad - n.right, dy = g.top + g.height / 2 - n.top - n.height / 2;
       /* the line with the hours is the same one on both screens. On the main page it stands in the corner, level with the language button; it is out of sight while the name passes */
       mover(now, function (s, q) { var up = q < 0.36; if (up !== now._up) { now._up = up; fitNow(); } s.transform = up ? "translate(" + dx + "px," + dy + "px)" : ""; s.opacity = up ? 1 - part(q, 0, 0.16) : part(q, 0.58, 0.78); });
-      if (wide) { var far = (root.clientWidth - b.width) * (ltr ? 1 : -1); mover(tools, function (s, q) { var t = 1 - soft(part(q, 0.05, 0.75)); s.transform = t ? "translateX(" + far * t + "px)" : ""; }); }
+      if (wide) { var far = ltr ? root.clientWidth - b.right : -b.left; mover(tools, function (s, q) { var t = 1 - soft(part(q, 0.05, 0.75)); s.transform = t ? "translateX(" + far * t + "px)" : ""; }); }
       if (!moving) return;
 
       /* the name: every word flies to its place in the small one */
@@ -240,8 +241,14 @@
     /* What is not on the screen can't be reached by keyboard or read aloud either */
     function asleep(on) { all("#front, #round, .acts, #rail, #list, #foot, #dock, #btn-find, #btn-home").forEach(function (e) { e.inert = on; }); }
 
-    /* The main page at rest */
-    function lay() { fitMenu(); fitTwo(); fitSign(); look(); plan(); movers.forEach(function (f) { f(0); }); }
+    /* The main page at rest. If even the buttons alone are higher than the screen, the page may be scrolled */
+    function lay() {
+      var page = $("home"); root.classList.remove("low");
+      fitMenu(); fitTwo(); fitSign();
+      var over = box($("home-acts")).bottom + parseFloat(getComputedStyle(page).paddingBottom) - box(page).bottom;
+      if (over > 1) { root.style.setProperty("--low", page.clientHeight + over + "px"); root.classList.add("low"); }
+      look(); plan(); movers.forEach(function (f) { f(0); });
+    }
 
     /* First time here: the plate slides in over the table, as if someone has just put it down for you */
     function arrive() {
@@ -280,7 +287,7 @@
     var hushed = 0;
     function swipes(stage) {
       var id = null, x = 0, y = 0, on = false, trail = [];
-      stage.addEventListener("pointerdown", function (e) { if (p || moving || id !== null || e.button > 0) return; id = e.pointerId; x = e.clientX; y = e.clientY; on = false; trail = [[e.timeStamp, y]]; });
+      stage.addEventListener("pointerdown", function (e) { if (p || moving || id !== null || e.button > 0 || root.classList.contains("low")) return; id = e.pointerId; x = e.clientX; y = e.clientY; on = false; trail = [[e.timeStamp, y]]; });
       stage.addEventListener("pointermove", function (e) {
         if (e.pointerId !== id) return;
         var dx = Math.abs(e.clientX - x), up = y - e.clientY;

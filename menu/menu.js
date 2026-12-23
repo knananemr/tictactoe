@@ -163,7 +163,10 @@
     var today = ranges(d);
     for (i = 0; i < today.length; i++) { r = today[i]; if (m >= r.from && (m < r.to || r.to <= r.from)) return { open: true, text: w("openUntil", { t: r.b }) }; }
     for (i = 0; i < today.length; i++) if (today[i].from > m) return { open: false, text: w("opensAt", { t: today[i].a }) };
-    for (i = 1; i <= 7; i++) { r = ranges(d + i); if (r.length) return { open: false, text: w("opensDay", { d: dayName((d + i) % 7, "short"), t: r[0].a }) }; }
+    for (i = 1; i <= 7; i++) {
+      r = ranges(d + i); if (!r.length) continue;
+      return { open: false, text: i === 1 && r[0].from <= m ? w("opensAt", { t: r[0].a }) : w("opensDay", { d: dayName((d + i) % 7, "short"), t: r[0].a }) };      // the next time a clock shows that hour: it needs no day
+    }
     return null;
   }
 
