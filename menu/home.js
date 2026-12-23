@@ -85,7 +85,7 @@
       list.forEach(function (l) { if (big.length < 2 && big.indexOf(l) < 0 && l.kind !== "map") big.push(l); });
       var rest = list.filter(function (l) { return big.indexOf(l) < 0; }).sort(function (a, b) { return (b.kind === "map") - (a.kind === "map"); });
       return '<div class="home" id="home"><i class="home-ground" id="home-ground"></i>' +
-        '<h1 class="home-name' + (sign ? " sign" : "") + '" id="home-name" tabindex="-1">' + (sign ? '<img src="' + esc(sign) + '" alt="' + esc(name) + '">' : name.split(/\s+/).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" ")) + "</h1>" +
+        '<h1 class="home-name' + (sign ? " sign" : "") + '" id="home-name" tabindex="-1">' + (sign ? '<i role="img" aria-label="' + esc(name) + '" style="--sign:url(&quot;' + esc(sign) + '&quot;)"></i>' : name.split(/\s+/).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" ")) + "</h1>" +
         '<div class="home-pad" id="home-pad" data-do="to-menu"></div><i class="home-ghost" id="home-ghost"></i>' +
         '<div class="home-acts" id="home-acts"><button class="home-menu" id="btn-menu" type="button" data-do="to-menu"><span class="home-minis" id="home-minis" aria-hidden="true"></span><b id="home-word">' + esc(own("menu")) + "</b></button>" +
         (big.length ? '<div class="home-two">' + big.map(function (l) { return button(l, true); }).join("") + "</div>" : "") +
@@ -120,7 +120,7 @@
       var room = beside.matches ? page.clientHeight - parseFloat(look.paddingTop) - parseFloat(look.paddingBottom) - $("home-acts").offsetHeight - 3 * parseFloat(look.rowGap) : el.offsetHeight + pad.offsetHeight;
       var dish = Math.min(pad.clientWidth * 1.06, 640) * 0.68 + 26, most = !M.round() ? room * 0.6 : beside.matches ? Math.min(room, page.clientHeight * 0.5) : Math.max(room * 0.17, Math.min(room * 0.44, room - dish));
       var low = 24, high = Math.min(most * 1.15, el.clientWidth * 0.5);
-      if (el.classList.contains("sign")) { el.style.height = most + "px"; return; }
+      if (el.classList.contains("sign")) { el.style.height = Math.min(most, el.clientWidth * 0.4) + "px"; return; }
       for (var i = 0; i < 9; i++) {
         var mid = (low + high) / 2; el.style.fontSize = mid + "px";
         if (el.scrollWidth <= el.clientWidth + 1 && el.offsetHeight <= most) low = mid; else high = mid;

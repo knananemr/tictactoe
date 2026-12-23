@@ -19,8 +19,8 @@ html.at-home .stage { touch-action: pinch-zoom; }                          /* a 
 .home-name span { display: inline-block; transform-origin: 0 0; }
 .home-name:focus-visible { outline: none; }
 html[lang="ar"] .home-name { line-height: 1.12; letter-spacing: 0; padding-block-end: .04em; }
-.home-name.sign img { height: 100%; max-width: 100%; object-fit: contain; object-position: left center; }
-[dir=rtl] .home-name.sign img { object-position: right center; }
+.home-name.sign i { --at: left; display: block; height: 100%; background: var(--ink); -webkit-mask: var(--sign) var(--at) center / contain no-repeat; mask: var(--sign) var(--at) center / contain no-repeat; }      /* the café's own logo, in the colour of the letters */
+[dir=rtl] .home-name.sign i { --at: right; }
 
 .home > .home-pad { flex: 1 1 0; min-height: 0; margin-inline: calc(var(--gut) * -1); cursor: grab; }
 .home-pad.held { cursor: grabbing; }

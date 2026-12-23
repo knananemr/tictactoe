@@ -8,6 +8,22 @@ La Layl Café is made up: its dishes, prices, allergens, hours, address and Wi-F
 
 Look at it: `python3 -m http.server` in this folder, or just open `index.html`.
 
+## The main page
+
+`home.html` is what a guest sees right after tapping the plate: one large dish, the café's name, "See the menu", Wi-Fi, "Rate us" and the café's links.
+
+It is not a page of its own. It is the menu's round table seen from very close: "See the menu" (or pushing the page up, or a tap on the dish) moves the camera back until the whole table is there. Nothing loads in between, and the phone's back button goes the same way back. A guest can already turn the table here by swiping the dish sideways.
+
+`index.html` is the menu alone, for a plate that opens the menu directly. Both use the same files; the main page adds `home.js`, `home.css` and `qr.js` (draws the Wi-Fi code on the phone itself, so the password goes nowhere).
+
+| In `config.js` | What it does |
+|---|---|
+| `tap.tiles: [{ type: "wifi" }, { type: "google", url: "https://..." }, ...]` | The buttons, in this order. Wi-Fi and Google get the two large ones, the others become small icons. Types: `wifi google waze instagram facebook tiktok whatsapp phone email website`. Links given in `info` are used too, and a button without an address does not appear. |
+| `info.sample: true` | A made-up café: buttons without an address stay, and say what they would open. |
+| `brand.sign: "images/sign.svg"` | The café's logo or lettering in place of its name in large type. One colour on a clear background (SVG or PNG): it takes the colour of the letters, light or dark, to suit the dish. |
+
+`home.html#menu` opens it at the menu.
+
 ## Make it a café's own menu
 
 Copy this folder and change only `config.js` (and the photos). The settings files we already have work as they are:
@@ -48,8 +64,12 @@ The same, shorter: `#en-night-large-t7-f01-at1330`.
 - No internet: `sw.js` keeps a copy on the phone after the first visit. New prices still show at once when there is internet. How to switch it off is written at its top.
 - Fonts: Rubik (OFL). Icons: Phosphor (MIT). Both are in this folder.
 
+## Putting it in place of today's pages
+
+Not done yet; needs knan's yes. Today `demo/index.html` is the main page and `demo/menu.html` the menu. In a folder that should keep those addresses, `home.html` becomes `index.html` and `index.html` becomes `menu.html`; in `sw.js`, put `menu.html` in the place of `home.html`.
+
 ## Before it goes live for a real café
 
 - The Arabic and Russian were written by Claude. Let a native speaker read them once.
-- Try it on a few real phones. One iPhone was tried twice on 23 December 2026 and what it showed is fixed; the last fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet.
+- Try it on a few real phones. One iPhone was tried twice on 23 December 2026 and what it showed is fixed; the last fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet. The main page is newer and has not been on a real phone at all.
 - The accessibility text is a starting point, not a legal statement.
