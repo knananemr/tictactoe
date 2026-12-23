@@ -222,7 +222,7 @@
     function begin() {
       if (moving) return;
       var note = $("toast"); if (note) note.remove();
-      M.calm(); moving = true; root.classList.add("moving"); root.classList.remove("at-home");
+      M.calm(); moving = true; root.classList.add("moving"); root.classList.toggle("homeward", p > 0.5); root.classList.remove("at-home");
       if (p > 0.5) { minis(true); fitMenu(); fitTwo(); fitSign(); }      // coming back: the language or the text size may have changed in the menu
       if (M.round()) M.round().frame(shoot());
       plan(); pose(p);
@@ -241,7 +241,7 @@
     /* Arrived: everything goes back to its own style sheet, and only one of the two screens is left */
     function land(to) {
       cancelAnimationFrame(raf); p = goal = to; moving = false; crew = []; clean();
-      root.classList.toggle("at-home", !to); root.classList.remove("moving"); asleep(!to);
+      root.classList.toggle("at-home", !to); root.classList.remove("moving", "homeward"); asleep(!to);
       var r = M.round(); if (r) r.crew(null);
       if (to) { if (r) r.close(0); fitNow(); } else { scrollTo(0, 0); lay(); }
       M.arrived(!to);
@@ -350,7 +350,7 @@
       edge: function () { return box($("home-name")).bottom; },    // the steam must not reach the name
       /* The first screen was drawn (again) */
       ready: function (first) {
-        cancelAnimationFrame(raf); if (moving) { moving = false; root.classList.remove("moving"); p = goal; root.classList.toggle("at-home", !p); }
+        cancelAnimationFrame(raf); if (moving) { moving = false; root.classList.remove("moving", "homeward"); p = goal; root.classList.toggle("at-home", !p); }
         crew = []; touched = []; movers = []; waiting = [];
         swipes($("stage")); asleep(!p);
         var r = M.round(); if (r) { r.grip($("home-pad")); r.crew(null); }

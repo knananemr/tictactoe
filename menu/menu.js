@@ -464,7 +464,7 @@
     // on a computer this colours the strip under the page's scrollbar, which is always on the right
     var rail = $("rail"), c = rail && rail.classList.contains("stuck") && !(wide.matches && root.dir === "rtl") && !(HOME && HOME.here()) ? rail._bg : tone.goal ? css(tone.goal) : "";
     if (!c || c === bodyColor) return;
-    bodyColor = c; document.body.style.backgroundColor = c; root.style.backgroundColor = c;
+    bodyColor = c; document.body.style.backgroundColor = c; root.style.backgroundColor = c; root.style.setProperty("--strip", c);
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", c);
   }
   function toCat(id, quick) {

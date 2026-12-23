@@ -48,7 +48,7 @@ html[lang="ar"] .home-name { line-height: 1.12; letter-spacing: 0; padding-block
 
 /* ---------- which of the two screens is there ---------- */
 
-html.at-home #app { height: 100vh; height: 100dvh; overflow: hidden; }      /* the menu's list waits below, out of reach */
+html.at-home #app { height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; }      /* the menu's list waits below, out of reach */
 html.at-home.low #app, html.at-home.low .home { height: var(--low); }       /* a very low screen: the page is higher than it, and scrolls */
 html.at-home.low .stage { touch-action: auto; }
 html.at-home .round, html.moving .round { z-index: auto; }                 /* the table goes under the buttons, the dishes over them */
@@ -71,7 +71,7 @@ html.moving .rail::before, html.moving .home-menu { background: none; }
 html.moving .home-minis { visibility: hidden; }
 html.moving .home > .home-ghost { display: block; }
 html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-name span, html.moving .home-two, html.moving .home-row { will-change: transform, opacity; }
-@media (max-width: 999px) { html.moving #app { height: 100vh; height: 100dvh; overflow: hidden; } }
+@media (max-width: 999px) { html.moving #app { height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; } }
 
 .home-cut { position: fixed; inset: 0; z-index: 500; opacity: 0; }
 #btn-home { margin-inline: -.75rem; }
@@ -111,6 +111,7 @@ html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-n
   .home > .home-pad { grid-area: 1 / 2 / 5 / 3; margin: 0; margin-inline-end: max(env(safe-area-inset-left), env(safe-area-inset-right)); }      /* clear of the camera, with the phone on its side */
 }
 @media (min-width: 1000px) {
+  html.homeward { overflow: hidden; }                                      /* the scrollbar goes at the start of the way back, not at its end, where the page would jump */
   html.at-home .stage, html.moving .stage { overflow: visible; }
   .home { --gut: var(--side); width: 100vw; height: 100vh; grid-template-columns: 44vw 56vw; row-gap: 2rem; }
   html.at-home #app, html.moving #app { isolation: isolate; }

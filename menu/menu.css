@@ -13,8 +13,8 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; font-size: 100%; --ring: 3px solid currentColor; }
 html.touch { --ring: none; }                    /* the outline is for keyboards: an iPhone would also leave it on whatever was tapped last */
 html[data-size="large"] { font-size: 122%; }
-html { scrollbar-color: rgba(43, 18, 8, .5) transparent; }                       /* computers that always show scrollbars */
-html[data-light="night"] { scrollbar-color: rgba(255, 243, 228, .4) transparent; }
+html { scrollbar-color: rgba(43, 18, 8, .5) var(--strip, transparent); }         /* computers that always show scrollbars. --strip: the colour next to them (menu.js) */
+html[data-light="night"] { scrollbar-color: rgba(255, 243, 228, .4) var(--strip, transparent); }
 body, h1, h2, h3, p, ul, dl, dd, fieldset, legend, figure { margin: 0; padding: 0; border: 0; min-width: 0; }
 ul { list-style: none; }
 body {
@@ -398,7 +398,7 @@ html[data-size="large"] .field input { font-size: 1.0625rem; }
 
 @media (min-width: 600px) {
   body { --side: 2.25rem; }
-  .front, .bar, .acts, .rail-in { width: 100%; max-width: 47rem; margin-inline: auto; }
+  #front, .bar, .acts, .rail-in { width: 100%; max-width: 47rem; margin-inline: auto; }
   .cat > * , .foot > * { max-width: 42.5rem; margin-inline: auto; width: 100%; }
   .foot .btn { width: auto; margin-inline: 0; }
   .foot { justify-items: stretch; }
