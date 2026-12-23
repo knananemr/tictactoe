@@ -29,8 +29,8 @@
 
   /* Where a dish begins and ends in its picture, from the top edge (0) down: a glass begins near the edge, a plate far below it. Read from the picture itself */
   var spans = {};
-  function spanOf(stand) {
-    var id = stand.dataset.id, img = stand.querySelector(".cut img"), size = 64, i = 3, k, d;
+  function spanOf(id, img) {
+    var size = 64, i = 3, k, d;
     if (id in spans || !img || !img.naturalWidth) return spans[id];
     spans[id] = null;
     try {
@@ -89,7 +89,7 @@
     var span = tall.map(function (t) { return t ? [0.03, 0.74] : [0.24, 0.92]; });      // where each one begins and ends in its picture: close up it fills the space between the words and the buttons
     /* Once the pictures are here: how large each dish may be in front */
     function fit() {
-      stands.forEach(function (s, i) { var e = spanOf(s); if (e) { span[i] = e; lead[i] = Math.min(1, 0.49 / (FOOT - Math.floor(e[0] * 32) / 32)); } });
+      stands.forEach(function (s, i) { var e = spanOf(s.dataset.id, s.querySelector(".cut img")); if (e) { span[i] = e; lead[i] = Math.min(1, 0.49 / (FOOT - Math.floor(e[0] * 32) / 32)); } });
       draw();
     }
     var parts = { shadow: el.querySelector(".disc-shadow"), edge: el.querySelector(".disc-edge"), top: el.querySelector(".disc-top") }, names = [], cam = "";
@@ -319,5 +319,5 @@
     };
   }
 
-  window.MENU_ROUND = { Round: Round, project: project, TILT: LOW, FAR: FAR };
+  window.MENU_ROUND = { Round: Round, project: project, span: spanOf, TILT: LOW, FAR: FAR };
 })();

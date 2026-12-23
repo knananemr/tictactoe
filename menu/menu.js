@@ -206,7 +206,7 @@
     opt = opt || {};
     if (!it.pic) return "";
     return '<span class="im ' + (it.pic.cut ? it.tall ? "cut tall" : "cut" : "photo") + '"' + (opt.style ? ' style="' + opt.style + '"' : "") + ">" +
-      '<img src="' + esc(opt.big ? it.pic.l : it.pic.s) + '" alt="' + esc(opt.alt || "") + '" width="720" height="720" decoding="async" draggable="false"' + (opt.lazy ? ' loading="lazy"' : "") + "></span>";
+      '<img src="' + esc(opt.big ? it.pic.l : it.pic.s) + (opt.big ? '" data-small="' + esc(it.pic.s) : "") + '" alt="' + esc(opt.alt || "") + '" width="720" height="720" decoding="async" draggable="false"' + (opt.lazy ? ' loading="lazy"' : "") + "></span>";
   }
   /* Once the first screen is up, get the next photos ready one by one, so none pops in while scrolling */
   var SAVE = !!(navigator.connection && navigator.connection.saveData);
@@ -930,7 +930,12 @@
     dockHtml(); counters(); fitHeads(); setupRound(!keepPlace); if (HOME) HOME.ready(!keepPlace); lettered();
     if (keepPlace) scrollTo(0, y);
     onScroll();
-    all("#app .im img").forEach(function (im) { im.addEventListener("error", function () { var p = im.closest(".pic, .stand"); if (p) p.classList.add("lost"); }); });
+    all("#app .im img").forEach(function (im) {
+      im.addEventListener("error", function () {
+        var small = im.dataset.small, p = im.closest(".pic, .stand"); im.removeAttribute("data-small");
+        if (small) im.src = small; else if (p) p.classList.add("lost");      // no internet: the small picture is on the phone, the big one may not be
+      });
+    });
   }
 
   var DO = {
@@ -995,7 +1000,7 @@
   /* What the main page needs from here */
   if (window.MENU_HOME) {
     HOME = window.MENU_HOME({
-      config: C, ask: ask, still: still, KINDS: KINDS, project: T.project, esc: esc, tx: tx, w: w, icon: icon, pic: pic,
+      config: C, ask: ask, still: still, KINDS: KINDS, project: T.project, span: T.span, esc: esc, tx: tx, w: w, icon: icon, pic: pic,
       lang: function () { return S.lang; }, ring: function () { return ring; }, round: function () { return round; },
       linkTo: linkTo, safeUrl: safeUrl, placeUrl: placeUrl, wifi: wifi, toast: toast,
       headHtml: headHtml, openDialog: openDialog, sheetIn: sheetIn, sheetOut: sheetOut, slides: slides, remember: remember, stepBack: stepBack,

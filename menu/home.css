@@ -31,11 +31,11 @@ html[lang="ar"] .home-name { line-height: 1.12; letter-spacing: 0; padding-block
 .home-menu b { font-weight: 700; }
 .home-minis { position: absolute; inset-inline-start: .625rem; bottom: .375rem; display: flex; }
 .home-minis .im { width: 3.875rem; margin-inline-end: -1.75rem; }
-.home-minis .im.tall { translate: 0 11%; margin-inline: -.375rem -2rem; }   /* a glass is narrow, and ends higher in its picture than a plate does */
+.home-minis .im.tall { margin-inline: -.375rem -2rem; }                   /* a glass is narrow */
 .home-menu b { flex: 1; min-width: 0; white-space: nowrap; }
-.home-menu[data-n="1"] b { padding-inline-start: 2.25rem; }
-.home-menu[data-n="2"] b { padding-inline-start: 4.375rem; }
-.home-menu[data-n="3"] b { padding-inline-start: 6.5rem; }
+.home-menu[data-n="1"] b { padding-inline-start: 2.75rem; }
+.home-menu[data-n="2"] b { padding-inline-start: 4.875rem; }
+.home-menu[data-n="3"] b { padding-inline-start: 7rem; }
 .home-menu[data-n="0"] .im, .home-menu[data-n="1"] .im:nth-child(n + 2), .home-menu[data-n="2"] .im:nth-child(n + 3) { display: none; }
 .home-two { display: flex; gap: .625rem; }
 .home-two .btn { flex: 1 1 0; min-width: 0; min-height: 3.25rem; padding-inline: .75rem; gap: .5rem; }
@@ -57,6 +57,8 @@ html.at-home #front, html.at-home .acts, html.at-home .rail, html.at-home .cafe 
 html.at-home .round .stand, html.at-home .round .stand::before { pointer-events: none; }
 html.at-home .stage > .bar { pointer-events: none; }
 html.at-home .bar button { pointer-events: auto; }
+html.at-home .bar { height: 3.9375rem; }                                   /* also when the small name in it, out of sight here, takes two lines */
+html.at-home .cafe h1 { position: absolute; }
 html.at-home .now, html.moving .now { width: max-content; }
 .now > span { white-space: nowrap; }
 .now > span[hidden] { display: none; }

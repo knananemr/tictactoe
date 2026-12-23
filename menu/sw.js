@@ -11,12 +11,14 @@
 var HOME = self.registration.scope, NAME = "menu:" + HOME;
 var SHELL = ["./", "menu.css", "config.js", "words.js", "icons.js", "round.js", "steam.js", "menu.js", "icon.png",
   "fonts/rubik-latin.woff2", "fonts/rubik-hebrew.woff2", "fonts/rubik-arabic.woff2", "fonts/rubik-cyrillic.woff2"];
+var FRONT = ["home.html", "home.css", "home.js", "qr.js"];      // the main page. The menu also works without it
 var PHOTO = /\.(webp|png|jpe?g|avif)$/i, STEADY = /\.(webp|png|jpe?g|avif|svg|woff2)$/i;
 var PATIENCE = 3000;      // on very slow internet, show the copy on the phone after 3 seconds
 
 self.addEventListener("install", function (e) {
+  var fresh = function (u) { return new Request(u, { cache: "reload" }); };
   e.waitUntil(caches.open(NAME).then(function (c) {
-    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); }));
+    return c.addAll(SHELL.map(fresh)).then(function () { return Promise.all(FRONT.map(function (u) { return c.add(fresh(u)).catch(function () { /* this café has no main page */ }); })); });
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
@@ -42,7 +44,7 @@ function phoneFirst(e, c) {
   });
 }
 function internetFirst(e, c) {
-  var key = e.request.mode === "navigate" ? HOME : e.request;      // the same page for every table: ?t=1, ?t=2 ...
+  var u = new URL(e.request.url), key = e.request.mode === "navigate" ? u.origin + u.pathname.replace(/index\.html$/, "") : e.request;      // the same page for every table: ?t=1, ?t=2 ...
   return c.match(key).then(function (had) {
     var fresh = fetchAndKeep(e, c, key);
     if (!had) return fresh;

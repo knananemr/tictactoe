@@ -100,7 +100,13 @@
       if (next.join() === waiting.join() && box.children.length) return;
       var was = waiting; waiting = next;
       box.innerHTML = next.map(function (i) { return M.pic(ring[i]); }).join("");
+      all(".cut img", box).forEach(function (img) { if (img.complete) stand(img); else img.onload = function () { stand(img); }; });
       if (!quiet) pop(all(".im", box).filter(function (im, k) { return was[k] !== next[k]; }), 0);
+    }
+    /* They all stand on one line, though a cup ends higher in its picture than a plate does */
+    function stand(img) {
+      var im = img.parentNode, it = M.ring()[waiting[[].indexOf.call(im.parentNode.children, im)]], s = it && M.span(it.id, img);
+      if (s) im.style.translate = "0 " + (0.92 - s[1]) * 100 + "%";
     }
     function pop(list, wait) {
       if (!M.still.matches) list.forEach(function (im, k) { im.animate([{ transform: "scale(0)" }, { transform: "scale(1.14)", offset: 0.6 }, { transform: "none" }], { duration: 380, delay: wait + k * 80, easing: "cubic-bezier(.3,.7,.4,1)", fill: "backwards" }); });
@@ -165,10 +171,12 @@
       clean();
       var ltr = root.dir !== "rtl", bar = document.querySelector(".bar"), now = $("btn-cafe"), globe = $("btn-reading"), tools = document.querySelector(".tools"), small = document.querySelector(".cafe h1"), wide = beside.matches && innerWidth > 999;
       var b = box(bar), pad = parseFloat(getComputedStyle(bar).paddingInlineStart), n = box(now), g = box(globe);
-      var edge = ltr ? wide ? 0 : b.left : wide ? root.clientWidth : b.right, dx = ltr ? edge + pad - n.left : edge - pad - n.right, dy = g.top + g.height / 2 - n.top - n.height / 2;
+      var edge = ltr ? wide ? 0 : b.left : wide ? root.clientWidth : b.right, dx = ltr ? edge + pad - n.left : edge - pad - n.right;
+      var level = b.top + 2.28125 * parseFloat(getComputedStyle(root).fontSize), dy = level - n.top - n.height / 2, lift = level - g.top - g.height / 2;      // level: the middle of the bar on the main page. A long name makes the menu's bar higher
       /* the line with the hours is the same one on both screens. On the main page it stands in the corner, level with the language button; it is out of sight while the name passes */
       mover(now, function (s, q) { var up = q < 0.36; if (up !== now._up) { now._up = up; fitNow(); } s.transform = up ? "translate(" + dx + "px," + dy + "px)" : ""; s.opacity = up ? 1 - part(q, 0, 0.16) : part(q, 0.58, 0.78); });
-      if (wide) { var far = ltr ? root.clientWidth - b.right : -b.left; mover(tools, function (s, q) { var t = 1 - soft(part(q, 0.05, 0.75)); s.transform = t ? "translateX(" + far * t + "px)" : ""; }); }
+      var far = !wide ? 0 : ltr ? root.clientWidth - b.right : -b.left;
+      if (far || Math.abs(lift) > 1) mover(tools, function (s, q) { var t = 1 - soft(part(q, 0.05, 0.75)); s.transform = t ? "translate(" + far * t + "px," + lift * t + "px)" : ""; });
       if (!moving) return;
 
       /* the name: every word flies to its place in the small one */
@@ -199,7 +207,7 @@
       /* the dishes on the button fly to their places at the table; the ones behind them follow */
       var r = M.round(); crew = []; if (!r) return;
       var el = box($("round")), m = box($("home-minis"));
-      var spots = all("#home-minis .im").map(function (im) { var d = im.offsetWidth; return { x: m.left + im.offsetLeft + d / 2 - el.left, y: m.top + im.offsetTop + d * 0.61 - el.top, size: d }; });      // offsets: they may still be popping up
+      var spots = all("#home-minis .im").map(function (im) { var d = im.offsetWidth; return { x: m.left + im.offsetLeft + d / 2 - el.left, y: m.top + im.offsetTop + d * (0.61 + (parseFloat(im.style.translate.split(" ")[1]) || 0) / 100) - el.top, size: d }; });      // offsets: they may still be popping up
       if (!spots.length) return;
       var order = waiting.concat(M.ring().map(function (it, i) { return i; }).filter(function (i) { return i !== r.front() && waiting.indexOf(i) < 0; }));
       order.forEach(function (i, k) { var s = spots[Math.min(k, spots.length - 1)]; crew[i] = { x: s.x, y: s.y, size: s.size, arc: 34 + 12 * (k % 3), from: 0.03 + 0.05 * k, late: k >= spots.length, k: 0, seen: 1 }; });
@@ -213,6 +221,7 @@
 
     function begin() {
       if (moving) return;
+      var note = $("toast"); if (note) note.remove();
       M.calm(); moving = true; root.classList.add("moving"); root.classList.remove("at-home");
       if (p > 0.5) { minis(true); fitMenu(); fitTwo(); fitSign(); }      // coming back: the language or the text size may have changed in the menu
       if (M.round()) M.round().frame(shoot());
