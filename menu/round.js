@@ -60,13 +60,14 @@
     var step = TAU / n, dir = o.rtl ? -1 : 1;
     var a = 0, v = 0, target = 0, mode = "rest", raf = 0, last = 0, tween = null, front = 0, alive = true;
     var W = 0, H = 0, R = 0, cx = 0, cy = 0;
+    var small = stands.map(function (s) { return s.classList.contains("tall") ? 0.86 : 1; });      // a glass is narrow and fills its picture: next to a plate it would look like a giant
     var parts = { shadow: el.querySelector(".disc-shadow"), edge: el.querySelector(".disc-edge"), top: el.querySelector(".disc-top"), rim: el.querySelector(".disc-rim") };
 
     function layout() {
       var w = el.clientWidth, h = el.clientHeight;
       if (!w || !h || (w === W && h === H)) return;
       W = w; H = h;
-      R = Math.min(h / 1.85, w * 0.56, 420);
+      R = Math.min((h - 10) / 1.85, w * 0.56, 420);      // 10: a little air between the words above and a glass at the back
       cx = W / 2; cy = H - R * 1.12 - Math.max(0, h - R * 1.85) * 0.35;
       var d = 2 * R * RIM;
       [parts.shadow, parts.edge, parts.top, parts.rim].forEach(function (p) {
@@ -90,10 +91,10 @@
         var th = wrap(dir * i * step + a), at = Math.abs(th);
         if (at < bestAt) { second = best; secondAt = bestAt; best = i; bestAt = at; }
         else if (at < secondAt) { second = i; secondAt = at; }
-        if (at < 2 * step) th += (th < 0 ? -0.13 : 0.13) * Math.sin(Math.PI * at / (2 * step));      // neighbours make room for it
+        th += 0.26 * Math.sin(th);      // the others make room for it, and fewer of them hide behind the next one
         var near = ease(Math.max(0, 1 - at / Math.min(step, 0.95))), out = 1 - 0.12 * near;   // the front dish comes a little closer in, and up to you
         var p = project(Math.sin(th) * out, Math.cos(th) * out);
-        var k = p.s * (0.33 + 0.47 * near);            // share of the front picture size
+        var k = p.s * (0.33 * (small[i] + (1 - small[i]) * near) + 0.47 * near);            // share of the front picture size
         var s = stands[i];
         s.style.transform = "translate3d(" + (p.x * R).toFixed(2) + "px," + (p.y * R).toFixed(2) + "px,0) translate(-50%,-" + FOOT * 100 + "%) scale(" + k.toFixed(4) + ")";
         s.style.zIndex = Math.round(200 + Math.cos(th) * 100);

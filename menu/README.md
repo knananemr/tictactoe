@@ -43,7 +43,7 @@ The same, shorter: `#en-night-large-t7-f01-at1330`.
 
 ## Good to know
 
-- Light: follows the phone, otherwise dark from 19:00 to 06:00. A guest can change it.
+- Light: follows the phone, otherwise dark from 19:00 to 06:00. A guest can change it. The screen for the waiter is always white, because dark letters on white are easier to read at arm's length.
 - "My table" is forgotten after five hours, so the next visit starts clean.
 - No internet: `sw.js` keeps a copy on the phone after the first visit. New prices still show at once when there is internet. How to switch it off is written at its top.
 - Fonts: Rubik (OFL). Icons: Phosphor (MIT). Both are in this folder.
@@ -51,5 +51,5 @@ The same, shorter: `#en-night-large-t7-f01-at1330`.
 ## Before it goes live for a real café
 
 - The Arabic and Russian were written by Claude. Let a native speaker read them once.
-- Try it on a real iPhone. So far: Chrome, and WebKit (the engine inside Safari) on a computer.
+- Try it on a few real phones. One iPhone was tried on 23 December 2026 and what it showed is fixed; the fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet.
 - The accessibility text is a starting point, not a legal statement.

@@ -7,7 +7,7 @@ window.MENU_WORDS = {
     name: "עברית", dir: "rtl", locale: "he-IL",
     sections: "חלקי התפריט", skip: "דילוג לתפריט",
     table: "שולחן {n}",
-    openUntil: "פתוח עד {t}", opensAt: "סגור עכשיו, נפתח ב־{t}", opensDay: "סגור עכשיו, נפתח {d} ב־{t}", closed: "סגור",
+    openUntil: "פתוח עד {t}", opensAt: "סגור עד {t}", opensDay: "סגור עד {d}, {t}", closed: "סגור",
     reading: "שפה וגודל טקסט", cafe: "שעות, Wi-Fi והגעה", find: "חיפוש וסינון", close: "סגירה", back: "חזרה",
     ring: "שולחן עם מנות נבחרות. אפשר לסובב אותו", prev: "המנה הקודמת", next: "המנה הבאה",
     choose: "הפתיעו אותי", add: "לשולחן שלי", addName: "לשולחן שלי: {x}", added: "על השולחן שלכם: {x}", save: "עדכון",
@@ -31,10 +31,10 @@ window.MENU_WORDS = {
   },
 
   ar: {
-    name: "العربية", dir: "rtl", locale: "ar-IL",
+    name: "العربية", dir: "rtl", locale: "ar-IL", comma: "، ",
     sections: "أقسام القائمة", skip: "الانتقال إلى القائمة",
     table: "طاولة {n}",
-    openUntil: "مفتوح حتى {t}", opensAt: "مغلق الآن، يفتح {t}", opensDay: "مغلق الآن، يفتح {d} {t}", closed: "مغلق",
+    openUntil: "مفتوح حتى {t}", opensAt: "مغلق حتى {t}", opensDay: "مغلق حتى {d}، {t}", closed: "مغلق",
     reading: "اللغة وحجم الخط", cafe: "الساعات والواي فاي والموقع", find: "بحث وتصفية", close: "إغلاق", back: "رجوع",
     ring: "طاولة عليها أطباق مختارة. يمكن تدويرها", prev: "الطبق السابق", next: "الطبق التالي",
     choose: "فاجئوني", add: "إلى طاولتي", addName: "إضافة إلى طاولتي: {x}", added: "على طاولتك: {x}", save: "تحديث",
@@ -58,10 +58,10 @@ window.MENU_WORDS = {
   },
 
   en: {
-    name: "English", dir: "ltr", locale: "en-GB",
+    name: "English", dir: "ltr", locale: "en-GB", comma: ", ",
     sections: "Parts of the menu", skip: "Skip to the menu",
     table: "Table {n}",
-    openUntil: "Open until {t}", opensAt: "Closed now, opens at {t}", opensDay: "Closed now, opens {d} at {t}", closed: "Closed",
+    openUntil: "Open until {t}", opensAt: "Closed until {t}", opensDay: "Closed until {d}, {t}", closed: "Closed",
     reading: "Language and text size", cafe: "Hours, Wi-Fi and directions", find: "Search and filter", close: "Close", back: "Back",
     ring: "A table with a few chosen dishes. You can spin it", prev: "Previous dish", next: "Next dish",
     choose: "Surprise me", add: "Put on my table", addName: "Put on my table: {x}", added: "On your table: {x}", save: "Update",
@@ -88,7 +88,7 @@ window.MENU_WORDS = {
     name: "Русский", dir: "ltr", locale: "ru-RU",
     sections: "Разделы меню", skip: "Перейти к меню",
     table: "Стол {n}",
-    openUntil: "Открыто до {t}", opensAt: "Сейчас закрыто, откроется в {t}", opensDay: "Сейчас закрыто, откроется: {d}, {t}", closed: "Закрыто",
+    openUntil: "Открыто до {t}", opensAt: "Закрыто до {t}", opensDay: "Закрыто до {d}, {t}", closed: "Закрыто",
     reading: "Язык и размер текста", cafe: "Часы, Wi-Fi и адрес", find: "Поиск и фильтр", close: "Закрыть", back: "Назад",
     ring: "Стол с избранными блюдами. Его можно крутить", prev: "Предыдущее блюдо", next: "Следующее блюдо",
     choose: "Удивите меня", add: "На мой стол", addName: "На мой стол: {x}", added: "На вашем столе: {x}", save: "Обновить",
