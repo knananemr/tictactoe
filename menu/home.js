@@ -15,25 +15,25 @@
   var WORDS = {
     he: {
       menu: "לתפריט", rate: "דרגו אותנו", home: "לעמוד הראשי", by: "עמוד של nfc.mk", sample: "עמוד לדוגמה של nfc.mk",
-      how: "מעתיקים את הסיסמה ובוחרים את {x} בהגדרות ה־Wi-Fi בטלפון.", copied: "הסיסמה הועתקה. עכשיו בוחרים את {x} בהגדרות ה־Wi-Fi.",
+      how: "מעתיקים את הסיסמה ובוחרים את {x} בהגדרות ה־Wi-Fi בטלפון.", next: "עכשיו בוחרים את {x} בהגדרות ה־Wi-Fi בטלפון ומדביקים.",
       free: "הרשת פתוחה, בלי סיסמה. בוחרים את {x} בהגדרות ה־Wi-Fi בטלפון.", scan: "עוד מישהו בשולחן? שיסרוק את זה עם המצלמה.", code: "קוד QR לרשת {x}",
       reviews: "זה עמוד לדוגמה. בבית קפה אמיתי הכפתור פותח את הביקורות שלו ב־Google.", way: "זה עמוד לדוגמה. בבית קפה אמיתי הכפתור פותח ניווט.", other: "זה עמוד לדוגמה. בבית קפה אמיתי הכפתור פותח את ה־{x} שלו."
     },
     ar: {
       menu: "إلى القائمة", rate: "قيّمونا", home: "إلى الصفحة الرئيسية", by: "صفحة من nfc.mk", sample: "صفحة نموذجية من nfc.mk",
-      how: "انسخوا كلمة المرور، ثم اختاروا {x} في إعدادات الواي فاي في الهاتف.", copied: "نُسخت كلمة المرور. اختاروا الآن {x} في إعدادات الواي فاي.",
+      how: "انسخوا كلمة المرور، ثم اختاروا {x} في إعدادات الواي فاي في الهاتف.", next: "اختاروا الآن {x} في إعدادات الواي فاي في الهاتف والصقوها هناك.",
       free: "الشبكة مفتوحة بلا كلمة مرور. اختاروا {x} في إعدادات الواي فاي في الهاتف.", scan: "شخص آخر على الطاولة؟ يمكنه مسح هذا بالكاميرا.", code: "رمز QR للشبكة {x}",
       reviews: "هذه صفحة نموذجية. في مقهى حقيقي يفتح هذا الزر تقييماته على Google.", way: "هذه صفحة نموذجية. في مقهى حقيقي يفتح هذا الزر الاتجاهات.", other: "هذه صفحة نموذجية. في مقهى حقيقي يفتح هذا الزر {x}."
     },
     en: {
       menu: "See the menu", rate: "Rate us", home: "Main page", by: "Page by nfc.mk", sample: "Sample page by nfc.mk",
-      how: "Copy the password, then choose {x} in your phone’s Wi-Fi settings.", copied: "Password copied. Now choose {x} in your Wi-Fi settings.",
+      how: "Copy the password, then choose {x} in your phone’s Wi-Fi settings.", next: "Now choose {x} in your phone’s Wi-Fi settings and paste it there.",
       free: "No password needed. Choose {x} in your phone’s Wi-Fi settings.", scan: "Someone else at the table? They can scan this with their camera.", code: "QR code for {x}",
       reviews: "This is a sample page. At a real café, this opens its Google reviews.", way: "This is a sample page. At a real café, this opens directions.", other: "This is a sample page. At a real café, this opens its {x}."
     },
     ru: {
-      menu: "Открыть меню", rate: "Оцените нас", home: "На главную", by: "Страница от nfc.mk", sample: "Образец страницы, nfc.mk",
-      how: "Скопируйте пароль и выберите {x} в настройках Wi-Fi телефона.", copied: "Пароль скопирован. Теперь выберите {x} в настройках Wi-Fi.",
+      menu: "Открыть меню", rate: "Оцените нас", home: "На главную", by: "Страница от nfc.mk", sample: "Образец от nfc.mk",
+      how: "Скопируйте пароль и выберите {x} в настройках Wi-Fi телефона.", next: "Теперь выберите {x} в настройках Wi-Fi телефона и вставьте его.",
       free: "Пароль не нужен. Выберите {x} в настройках Wi-Fi телефона.", scan: "Кто-то ещё за столом? Пусть наведёт сюда камеру.", code: "QR-код сети {x}",
       reviews: "Это образец страницы. В настоящем кафе кнопка откроет отзывы в Google.", way: "Это образец страницы. В настоящем кафе кнопка построит маршрут.", other: "Это образец страницы. В настоящем кафе кнопка откроет {x}."
     }
@@ -89,27 +89,30 @@
         '<div class="home-pad" id="home-pad" data-do="to-menu"></div><i class="home-ghost" id="home-ghost"></i>' +
         '<div class="home-acts" id="home-acts"><button class="home-menu" id="btn-menu" type="button" data-do="to-menu"><span class="home-minis" id="home-minis" aria-hidden="true"></span><b id="home-word">' + esc(own("menu")) + "</b></button>" +
         (big.length ? '<div class="home-two">' + big.map(function (l) { return button(l, true); }).join("") + "</div>" : "") +
-        '<div class="home-row"><span class="home-links">' + rest.map(function (l) { return button(l); }).join("") + '</span><a class="home-by" href="' + MAKER + '" target="_blank" rel="noopener">' + esc(own(demo ? "sample" : "by")) + "</a></div></div></div>";
+        '<div class="home-row"><span class="home-links" style="--n:' + rest.length + '">' + rest.map(function (l) { return button(l); }).join("") + '</span><a class="home-by" href="' + MAKER + '" target="_blank" rel="noopener">' + esc(own(demo ? "sample" : "by")) + "</a></div></div></div>";
     }
 
     /* A few of the other dishes wait on the menu button. They are the ones that fly to the table */
     var waiting = [];
-    function minis(pop, quiet) {
+    function minis(quiet) {
       var box = $("home-minis"), ring = M.ring(), n = ring.length, r = M.round(); if (!box || !r) return;
       var f = r.front(), next = [1, n - 1, 2].map(function (k) { return (f + k) % n; }).filter(function (i, k, l) { return i !== f && l.indexOf(i) === k; });
       if (next.join() === waiting.join() && box.children.length) return;
       var was = waiting; waiting = next;
       box.innerHTML = next.map(function (i) { return M.pic(ring[i]); }).join("");
-      if (M.still.matches || quiet) return;
-      all(".im", box).forEach(function (im, k) { if (pop || was[k] !== next[k]) im.animate([{ transform: "scale(0)" }, { transform: "scale(1.14)", offset: 0.6 }, { transform: "none" }], { duration: 380, delay: (pop || 0) + k * 80, easing: "cubic-bezier(.3,.7,.4,1)", fill: "backwards" }); });
+      if (!quiet) pop(all(".im", box).filter(function (im, k) { return was[k] !== next[k]; }), 0);
+    }
+    function pop(list, wait) {
+      if (!M.still.matches) list.forEach(function (im, k) { im.animate([{ transform: "scale(0)" }, { transform: "scale(1.14)", offset: 0.6 }, { transform: "none" }], { duration: 380, delay: wait + k * 80, easing: "cubic-bezier(.3,.7,.4,1)", fill: "backwards" }); });
     }
 
     /* ---------- the close-up ---------- */
 
     /* The café's name, as large as it goes while the dish below it keeps its size. A long one takes two or three lines */
     function fitSign() {
-      var el = $("home-name"), pad = $("home-pad"), room = beside.matches ? $("home").clientHeight * 0.5 : el.offsetHeight + pad.offsetHeight;
-      var dish = Math.min(pad.clientWidth * 1.04, 640) * 0.74 + 20, most = beside.matches || !M.round() ? room * (M.round() ? 1 : 0.6) : Math.max(room * 0.17, Math.min(room * 0.44, room - dish));
+      var el = $("home-name"), pad = $("home-pad"), page = $("home"), look = getComputedStyle(page);
+      var room = beside.matches ? page.clientHeight - parseFloat(look.paddingTop) - parseFloat(look.paddingBottom) - $("home-acts").offsetHeight - 3 * parseFloat(look.rowGap) : el.offsetHeight + pad.offsetHeight;
+      var dish = Math.min(pad.clientWidth * 1.06, 640) * 0.68 + 26, most = !M.round() ? room * 0.6 : beside.matches ? Math.min(room, page.clientHeight * 0.5) : Math.max(room * 0.17, Math.min(room * 0.44, room - dish));
       var low = 24, high = Math.min(most * 1.15, el.clientWidth * 0.5);
       if (el.classList.contains("sign")) { el.style.height = most + "px"; return; }
       for (var i = 0; i < 9; i++) {
@@ -118,13 +121,29 @@
       }
       el.style.fontSize = low + "px";
     }
+    /* The words on the menu button stay in one line: a narrow phone or large letters leave room for fewer dishes next to them */
+    function fitMenu() {
+      var pill = $("btn-menu"), word = $("home-word"), n = $("home-minis").children.length; word.style.fontSize = "";
+      for (var k = n; k >= 0; k--) { pill.dataset.n = k; if (word.scrollWidth <= word.clientWidth) return; }
+      word.style.fontSize = Math.max(0.6, word.clientWidth / word.scrollWidth * 0.98) + "em";
+    }
+    function fitTwo() {
+      var two = document.querySelector(".home-two"); if (!two) return; two.classList.remove("tight");
+      if (all(".btn span", two).some(function (s) { return s.getClientRects().length && s.offsetHeight > parseFloat(getComputedStyle(s).fontSize) * 1.8; })) two.classList.add("tight");
+    }
+    /* The line with the table and the hours is one line. When the menu's bar, which has more in it, is too narrow for both, it keeps the hours */
+    function fitNow() {
+      var full = $("now-full"), short = $("now-short"); if (!full) return;
+      full.hidden = false; short.hidden = true;
+      if (p > 0.36 && full.offsetWidth > document.querySelector(".cafe").clientWidth) { full.hidden = true; short.hidden = false; }
+    }
     /* Where the camera stands: the plate as large as the space between the name and the buttons allows, the far edge of the table behind it */
     function shoot() {
       var a = $("home-pad").getBoundingClientRect(), b = $("round").getBoundingClientRect(), wide = beside.matches;
-      var size = Math.min(a.width * (wide ? 1.02 : 1.06), (a.height - 14) / 0.74, 720), spare = a.height - 14 - size * 0.74, tilt = 52 * Math.PI / 180;
-      var x = a.left + a.width / 2 - b.left, y = a.bottom - 14 - spare * (wide ? 0.5 : 0.4) - size * 0.335 - b.top, r = Math.max(size * 0.8, a.width * (wide ? 0.62 : 0.84));
-      var far = Math.max(a.top - b.top + 2, y - size * 0.46);      // the horizon
-      return { x: x, y: y, size: size, r: r, tilt: tilt, cx: x, cy: far - M.project(0, -1.36, tilt).y * r, swing: wide ? a.width * 0.9 : a.width * 1.2, fade: wide ? a.width * 0.5 : 0 };
+      var x = a.left + a.width / 2 - b.left, top = a.top - b.top + 10, low = a.bottom - b.top - 16, most = Math.min(a.width * (wide ? 1.02 : 1.06), 720), sink = 0.45, tilt = 52 * Math.PI / 180;
+      var plate = Math.min(most, (low - top) / 0.68), foot = low - (low - top - plate * 0.68) * sink - plate * 0.31, r = Math.max(plate * 0.8, a.width * (wide ? 0.62 : 0.84));
+      var far = Math.max(top - 8, foot - plate * 0.46);      // the horizon
+      return { x: x, top: top, low: low, sink: sink, size: most, r: r, tilt: tilt, cx: x, cy: far - M.project(0, -1.36, tilt).y * r, swing: wide ? a.width * 0.9 : a.width * 1.2, fade: wide ? a.width * 0.5 : 0 };
     }
     function look() { var r = M.round(); if (r) { r.frame(shoot()); r.close(1 - p); } }
 
@@ -147,7 +166,7 @@
       var b = box(bar), pad = parseFloat(getComputedStyle(bar).paddingInlineStart), n = box(now), g = box(globe);
       var dx = ltr ? b.left + pad - n.left : b.right - pad - n.right, dy = g.top + g.height / 2 - n.top - n.height / 2;
       /* the line with the hours is the same one on both screens. On the main page it stands in the corner, level with the language button; it is out of sight while the name passes */
-      mover(now, function (s, q) { var up = q < 0.36; s.transform = up ? "translate(" + dx + "px," + dy + "px)" : ""; s.opacity = up ? 1 - part(q, 0, 0.16) : part(q, 0.58, 0.78); });
+      mover(now, function (s, q) { var up = q < 0.36; if (up !== now._up) { now._up = up; fitNow(); } s.transform = up ? "translate(" + dx + "px," + dy + "px)" : ""; s.opacity = up ? 1 - part(q, 0, 0.16) : part(q, 0.58, 0.78); });
       if (wide) { var far = (root.clientWidth - b.width) * (ltr ? 1 : -1); mover(tools, function (s, q) { var t = 1 - soft(part(q, 0.05, 0.75)); s.transform = t ? "translateX(" + far * t + "px)" : ""; }); }
       if (!moving) return;
 
@@ -194,7 +213,7 @@
     function begin() {
       if (moving) return;
       M.calm(); moving = true; root.classList.add("moving"); root.classList.remove("at-home");
-      if (p > 0.5) { fitSign(); minis(0, true); }      // coming back: the language or the text size may have changed in the menu
+      if (p > 0.5) { minis(true); fitMenu(); fitTwo(); fitSign(); }      // coming back: the language or the text size may have changed in the menu
       if (M.round()) M.round().frame(shoot());
       plan(); pose(p);
     }
@@ -214,7 +233,7 @@
       cancelAnimationFrame(raf); p = goal = to; moving = false; crew = []; clean();
       root.classList.toggle("at-home", !to); root.classList.remove("moving"); asleep(!to);
       var r = M.round(); if (r) r.crew(null);
-      if (to) { if (r) r.close(0); } else { scrollTo(0, 0); lay(); }
+      if (to) { if (r) r.close(0); fitNow(); } else { scrollTo(0, 0); lay(); }
       M.arrived(!to);
       var focus = to ? document.querySelector(".cafe h1") : $("btn-menu"); if (focus && !M.busy()) focus.focus({ preventScroll: true });
     }
@@ -222,15 +241,15 @@
     function asleep(on) { all("#front, #round, .acts, #rail, #list, #foot, #dock, #btn-find, #btn-home").forEach(function (e) { e.inert = on; }); }
 
     /* The main page at rest */
-    function lay() { fitSign(); look(); plan(); movers.forEach(function (f) { f(0); }); }
+    function lay() { fitMenu(); fitTwo(); fitSign(); look(); plan(); movers.forEach(function (f) { f(0); }); }
 
     /* First time here: the plate slides in over the table, as if someone has just put it down for you */
     function arrive() {
-      var r = M.round(); if (!r || M.still.matches) { minis(); return; }
+      var r = M.round(), few = $("home-minis"); if (!r || M.still.matches) return;
       var img = r.stand(r.front()).querySelector("img"), side = root.dir === "rtl" ? -1 : 1, begun = false;
-      r.slip(side * 1.1);
+      r.slip(side * 1.1); few.style.opacity = 0;
       var go = function () {
-        if (begun || M.round() !== r) return; begun = true; minis(620);
+        if (begun || M.round() !== r) return; begun = true; few.style.opacity = ""; pop(all(".im", few), 620);
         var t0 = performance.now();
         (function step(now) { var t = clamp((now - t0) / 1250); if (M.round() !== r) return; r.slip(side * 1.1 * Math.pow(1 - t, 3.6)); if (t < 1) requestAnimationFrame(step); })(t0);
       };
@@ -286,19 +305,21 @@
 
     /* ---------- Wi-Fi ---------- */
 
+    function how(k) { return esc(own(k)).replace(/(ה־)?Wi-Fi/, '<span class="nb">$&</span>').replace("{x}", '<b dir="ltr">' + esc(M.wifi().name) + "</b>"); }
     function openNet() {
-      var net = M.wifi(), d = $("net"), name = '<bdi dir="ltr">' + esc(net.name) + "</bdi>", safe = function (s) { return String(s).replace(/([\\;,:"])/g, "\\$1"); };
+      var net = M.wifi(), d = $("net"), safe = function (s) { return String(s).replace(/([\\;,:"])/g, "\\$1"); };
       var qr = window.MENU_QR && window.MENU_QR("WIFI:T:" + (net.password ? "WPA" : "nopass") + ";S:" + safe(net.name) + ";" + (net.password ? "P:" + safe(net.password) + ";" : "") + ";");
       d.innerHTML = M.headHtml("net-title", w("wifi")) +
         '<dl class="net"><div><dt>' + esc(w("network")) + '</dt><dd dir="ltr">' + esc(net.name) + "</dd></div>" + (net.password ? "<div><dt>" + esc(w("password")) + '</dt><dd dir="ltr">' + esc(net.password) + "</dd></div>" : "") + "</dl>" +
         (net.password ? '<button class="btn solid" type="button" id="btn-net" data-do="net-copy">' + icon("copy") + "<span>" + esc(w("copy")) + "</span></button>" : "") +
-        '<p class="net-how">' + esc(own(net.password ? "how" : "free")).replace("{x}", "<b>" + name + "</b>") + "</p>" +
+        '<p class="net-how" id="net-how" aria-live="polite">' + how(net.password ? "how" : "free") + "</p>" +
         (qr ? '<div class="net-qr"><svg viewBox="-4 -4 ' + (qr.size + 8) + " " + (qr.size + 8) + '" role="img" aria-label="' + esc(own("code", net.name)) + '" shape-rendering="crispEdges"><path d="' + qr.path + '"/></svg><p>' + esc(own("scan")) + "</p></div>" : "");
       M.openDialog(d, M.sheetOut(d)); M.sheetIn(d); M.slides(d, d.firstChild);
     }
     function copyNet() {
-      var net = M.wifi(), ok = function () { M.toast(own("copied", net.name)); }, no = function () { var s = getSelection(), dd = all("#net dd"), r = document.createRange(); r.selectNodeContents(dd[dd.length - 1]); s.removeAllRanges(); s.addRange(r); };      // not allowed to copy: the password is marked, ready to copy by hand
-      try { navigator.clipboard.writeText(net.password).then(ok, no); } catch (e) { no(); }
+      var ok = function () { var b = $("btn-net"); if (!b) return; b.innerHTML = icon("check") + "<span>" + esc(w("copied")) + "</span>"; $("net-how").innerHTML = how("next"); };
+      var no = function () { var s = getSelection(), dd = all("#net dd"), r = document.createRange(); r.selectNodeContents(dd[dd.length - 1]); s.removeAllRanges(); s.addRange(r); };      // not allowed to copy: the password is marked, ready to copy by hand
+      try { navigator.clipboard.writeText(M.wifi().password).then(ok, no); } catch (e) { no(); }
     }
 
     /* ---------- what menu.js needs ---------- */
@@ -317,12 +338,12 @@
         crew = []; touched = []; movers = []; waiting = [];
         swipes($("stage")); asleep(!p);
         var r = M.round(); if (r) { r.grip($("home-pad")); r.crew(null); }
-        if (p) return;
-        lay(); if (first) arrive(); else minis();
+        if (p) { fitNow(); return; }
+        minis(true); lay(); if (first) arrive();
       },
       /* The letters or the screen have changed */
-      fit: function (turned) { if (moving) { if (turned) land(goal); } else if (!p) lay(); },
-      settled: function () { if (!p && !moving) minis(); },
+      fit: function (turned) { if (moving) { if (turned) land(goal); } else if (!p) lay(); else fitNow(); },
+      turned: function () { if (!p && !moving) minis(); },         // another dish is in front
       owe: owe,
       stamp: function (at) { if (goal) { at.page = "menu"; at.over = history.state && history.state.over; } return at; },
       /* The phone's back or forward button. done: the phone has already played a page turn of its own */

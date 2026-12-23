@@ -258,9 +258,10 @@
 
   function cafeWord() { return w(info.week && wifi() && placeUrl() ? "cafe" : "about"); }
   function stageHtml() {
-    var open = openNow(), tbl = S.table && PICKS ? w("table", { n: S.table }) : "", line = tbl && open ? tbl + w("comma") + open.text.charAt(0).toLowerCase() + open.text.slice(1) : tbl || (open ? open.text : cafeWord()), cut = Math.max(0, line.lastIndexOf(" "));      // the last words and the arrow stay together
+    var open = openNow(), tbl = S.table && PICKS ? w("table", { n: S.table }) : "", line = tbl && open ? tbl + w("comma") + open.text.charAt(0).toLowerCase() + open.text.slice(1) : tbl || (open ? open.text : cafeWord());
+    var arrow = function (s) { var cut = Math.max(0, s.lastIndexOf(" ")); return esc(s.slice(0, cut)) + '<span class="nb">' + esc(s.slice(cut)) + icon("down") + "</span>"; };      // the last words and the arrow stay together
     var h = '<header class="stage" id="stage"><div class="bar">' + (HOME ? '<button class="ic" id="btn-home" type="button" data-do="to-home" aria-label="' + esc(HOME.word()) + '">' + icon(start()) + "</button>" : "") + '<div class="cafe"><h1 tabindex="-1">' + esc(tx(C.brand.name)) + "</h1>" +
-      '<button class="now" id="btn-cafe" type="button" data-do="cafe">' + esc(line.slice(0, cut)) + '<span class="nb">' + esc(line.slice(cut)) + icon("down") + "</span></button></div>" +
+      '<button class="now" id="btn-cafe" type="button" data-do="cafe">' + (HOME && tbl && open ? '<span id="now-full">' + arrow(line) + '</span><span id="now-short" hidden>' + arrow(open.text) + "</span>" : arrow(line)) + "</button></div>" +
       '<div class="tools"><button class="ic" id="btn-find" type="button" data-do="find" aria-label="' + esc(w("find")) + '">' + icon("search") + "</button>" +
       '<button class="ic" id="btn-reading" type="button" data-do="reading" aria-label="' + esc(w("reading")) + '">' + icon("globe") + "</button></div></div>" + (HOME ? HOME.html() : "");
     if (!ring.length) return h + "</header>";
@@ -390,6 +391,7 @@
       onFront: function (i, mode) {
         if (steaming) { steaming(); steaming = null; }
         if (mode !== "tween") showFront(i);
+        if (HOME) HOME.turned();
         if (byHand && navigator.vibrate) try { navigator.vibrate(6); } catch (e) { /* not allowed */ }
       },
       onSettle: function (i) { if (captioned !== i) showFront(i); aim(ring[i]._rgb); settled(i); },
@@ -414,7 +416,7 @@
     if (steaming) steaming(); steaming = steam(document.querySelectorAll("#round .stand")[i].firstChild, ring[i], function () { return HOME && HOME.here() ? HOME.edge() : $("front").getBoundingClientRect().bottom; }, 12);
     all("#round .stand").forEach(function (s, k) { s.tabIndex = k === i ? 0 : -1; if (k === i) { s.removeAttribute("aria-hidden"); s.setAttribute("aria-label", tx(ring[k].name)); } else s.setAttribute("aria-hidden", "true"); });
     sharpen(document.querySelectorAll("#round .stand")[i], ring[i]);
-    tintBars(); if (HOME) HOME.settled();
+    tintBars();
   }
   function choose() {
     if (!ring.length || !round) return;

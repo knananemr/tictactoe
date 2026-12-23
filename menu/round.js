@@ -27,19 +27,20 @@
   /* The café's name stands between two dishes, a little further from the large one in front, which is widest on a table seen from above */
   function between(th, tilt) { return spread(th) + (0.045 + 0.03 * (LOW - tilt) / (LOW - HIGH)) * (Math.sin(2 * th) + Math.sin(3 * th)); }
 
-  /* Where a dish begins in its picture, from the top edge (0) down: a glass near the edge, a plate far below it. Read from the picture itself */
-  var tops = {};
-  function topOf(stand) {
-    var id = stand.dataset.id, img = stand.querySelector(".cut img"), size = 32, i = 3, d;
-    if (id in tops || !img || !img.naturalWidth) return tops[id];
-    tops[id] = null;
+  /* Where a dish begins and ends in its picture, from the top edge (0) down: a glass begins near the edge, a plate far below it. Read from the picture itself */
+  var spans = {};
+  function spanOf(stand) {
+    var id = stand.dataset.id, img = stand.querySelector(".cut img"), size = 64, i = 3, k, d;
+    if (id in spans || !img || !img.naturalWidth) return spans[id];
+    spans[id] = null;
     try {
       var c = document.createElement("canvas"), g; c.width = c.height = size; g = c.getContext("2d", { willReadFrequently: true });
-      g.drawImage(img, 0, 0, size, size); d = g.getImageData(0, 0, size, size).data;
+      g.drawImage(img, 0, 0, size, size); d = g.getImageData(0, 0, size, size).data; k = d.length - 1;
       while (i < d.length && d[i] < 100) i += 4;
-      if (i < d.length) tops[id] = Math.floor(i / 4 / size) / size;
+      while (k > i && d[k] < 200) k -= 4;      // 200: not its shadow
+      if (i < k) spans[id] = [Math.floor(i / 4 / size) / size, (Math.floor(k / 4 / size) + 1) / size];
     } catch (e) { /* opened as a file: a browser does not let the page read pictures then */ }
-    return tops[id];
+    return spans[id];
   }
 
   /* A point on the table, x to the right and y towards you, both in table radiuses */
@@ -85,10 +86,10 @@
     var tall = stands.map(function (s) { return s.classList.contains("tall"); });
     var small = tall.map(function (t) { return t ? 0.86 : 1; });      // a glass is narrow and fills its picture: next to a plate it would look like a giant
     var lead = small.slice();      // and in front, so high that it would hide the dishes at the back
-    var near = tall.map(function (t) { return t ? 0.65 : 1; });      // and close up, no higher than a plate, or it would reach the words above
+    var span = tall.map(function (t) { return t ? [0.03, 0.74] : [0.24, 0.92]; });      // where each one begins and ends in its picture: close up it fills the space between the words and the buttons
     /* Once the pictures are here: how large each dish may be in front */
     function fit() {
-      stands.forEach(function (s, i) { var t = topOf(s); if (t != null) { lead[i] = Math.min(1, 0.49 / (FOOT - t)); near[i] = Math.min(1, 0.385 / (FOOT - t)); } });
+      stands.forEach(function (s, i) { var e = spanOf(s); if (e) { span[i] = e; lead[i] = Math.min(1, 0.49 / (FOOT - Math.floor(e[0] * 32) / 32)); } });
       draw();
     }
     var parts = { shadow: el.querySelector(".disc-shadow"), edge: el.querySelector(".disc-edge"), top: el.querySelector(".disc-top") }, names = [], cam = "";
@@ -151,8 +152,9 @@
       draw();
     }
     /*
-     * The close-up, in pixels inside el: where the dish in front stands (x, y) and its picture's size, the disc behind it
-     * (cx, cy, r, tilt), how far a turn of one radian takes a dish sideways (swing), and how far from the middle it melts away (fade, if at all)
+     * The close-up, in pixels inside el: the space for the dish in front (its middle x, from top down to low, sink: how much of the air that is left
+     * goes below it) and the largest its picture may be (size), the disc behind it (cx, cy, r, tilt), how far a turn of one radian takes a dish
+     * sideways (swing), and how far from the middle it melts away (fade, if at all)
      */
     function frame(s) { shot = s; if (R) { dress(); film(); } }
     function close(z) { zoom = z; if (R) { if (z === 1) dress(); film(); } }
@@ -206,8 +208,9 @@
     }
     /* And close up, where one dish fills the screen and the next one waits outside it */
     function closeSeat(i, th) {
-      var at = Math.abs(th), t = spread(th) + slip, x = shot.swing * Math.sin(t), far = at > 0.88 ? 0 : 1;
-      return { x: shot.x + x, y: shot.y - shot.swing * (1 - Math.cos(t)) * 0.45, size: shot.size * near[i], seen: shot.fade ? far * clamp(1.25 - Math.abs(x) / shot.fade) : far };
+      var t = spread(th) + slip, x = shot.swing * Math.sin(t), far = Math.abs(th) > 0.88 ? 0 : 1, room = shot.low - shot.top, high = span[i][1] - span[i][0], size = Math.min(shot.size, room / high);
+      var y = shot.low - (room - size * high) * shot.sink - (span[i][1] - FOOT) * size - shot.swing * (1 - Math.cos(t)) * 0.45;
+      return { x: shot.x + x, y: y, size: size, seen: shot.fade ? far * clamp(1.25 - Math.abs(x) / shot.fade) : far };
     }
 
     function mark() { stands.forEach(function (s, i) { s.classList.toggle("front", i === front); }); }

@@ -25,31 +25,40 @@ html[lang="ar"] .home-name { line-height: 1.12; letter-spacing: 0; padding-block
 .home > .home-pad { flex: 1 1 0; min-height: 0; margin-inline: calc(var(--gut) * -1); cursor: grab; }
 .home-pad.held { cursor: grabbing; }
 
-.home-acts { display: grid; gap: .625rem; }
+.home-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
 .home-menu { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 4rem; padding-inline: 1.5rem; border-radius: 99px; background: var(--paper); color: var(--on-paper); font-size: 1.375rem; line-height: 1.1; text-align: center; transition: scale .14s; }
 .home-menu:active { scale: .97; }
 .home-menu b { font-weight: 700; }
 .home-minis { position: absolute; inset-inline-start: .625rem; bottom: .375rem; display: flex; }
 .home-minis .im { width: 3.875rem; margin-inline-end: -1.75rem; }
 .home-minis .im.tall { translate: 0 11%; margin-inline: -.375rem -2rem; }   /* a glass is narrow, and ends higher in its picture than a plate does */
-.home-minis:not(:empty) + b { padding-inline-start: 6.25rem; }
+.home-menu b { flex: 1; min-width: 0; white-space: nowrap; }
+.home-menu[data-n="1"] b { padding-inline-start: 2.25rem; }
+.home-menu[data-n="2"] b { padding-inline-start: 4.375rem; }
+.home-menu[data-n="3"] b { padding-inline-start: 6.5rem; }
+.home-menu[data-n="0"] .im, .home-menu[data-n="1"] .im:nth-child(n + 2), .home-menu[data-n="2"] .im:nth-child(n + 3) { display: none; }
 .home-two { display: flex; gap: .625rem; }
 .home-two .btn { flex: 1 1 0; min-width: 0; min-height: 3.25rem; padding-inline: .75rem; gap: .5rem; }
-.home-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-inline: -.625rem; }
-.home-links { display: flex; }
-.home-links .ic { width: 2.75rem; height: 2.75rem; }
-.home-by { padding: .75rem .625rem; font-size: .875rem; line-height: 1.25rem; text-decoration: none; }
+.home-two.tight .btn { padding-inline: .5rem; gap: .375rem; font-size: 1rem; }
+.home-row { display: flex; flex-wrap: wrap; align-items: center; margin-inline: -.625rem; }
+.home-links { display: flex; flex: 1 1 0; min-width: calc(var(--n) * 2.125rem); }                /* many icons move closer together before the maker's name goes to a line of its own */
+.home-links .ic { flex: 0 1 2.75rem; width: auto; height: 2.75rem; }
+.home-by { padding: .75rem .625rem; font-size: .875rem; line-height: 1.25rem; text-decoration: none; white-space: nowrap; }
 .home > .home-ghost { position: absolute; top: 0; left: 0; border-radius: 99px; background: var(--paper); display: none; pointer-events: none; }
 
 /* ---------- which of the two screens is there ---------- */
 
 html.at-home #app { height: 100vh; height: 100svh; overflow: hidden; }      /* the menu's list waits below, out of reach */
 html.at-home .round, html.moving .round { z-index: auto; }                 /* the table goes under the buttons, the dishes over them */
+html.at-home .home > .home-acts { z-index: 320; }                          /* at rest over the dish too, whose shadow would make the menu button look dirty */
 html.at-home #front, html.at-home .acts, html.at-home .rail, html.at-home .cafe h1, html.at-home #btn-find, html.at-home #btn-home, html.at-home .dock, html.at-home .floor, html.at-home #list, html.at-home .foot { visibility: hidden; }
 html.at-home .round .stand, html.at-home .round .stand::before { pointer-events: none; }
 html.at-home .stage > .bar { pointer-events: none; }
 html.at-home .bar button { pointer-events: auto; touch-action: pinch-zoom; }
-html.at-home .toast { z-index: 400; }
+html.at-home .now, html.moving .now { width: max-content; }
+.now > span { white-space: nowrap; }
+.now > span[hidden] { display: none; }
+html.at-home .toast { z-index: 400; bottom: calc(12.75rem + var(--safe-b, 0px)); }      /* over the edge of the table, not over the buttons */
 
 html.moving, html.moving * { pointer-events: none !important; }
 html.moving #front, html.moving .acts .btn, html.moving .bar .ic, html.moving .stage + .rail, html.moving .round { transition: none; }
@@ -72,7 +81,7 @@ html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-n
 .net dd { font-size: 1.75rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
 [dir=rtl] .net dd { text-align: right; }
 #net .btn { width: 100%; }
-.net-how { margin-block-start: .875rem; text-wrap: pretty; }
+.net-how { margin-block-start: .875rem; min-height: 2.9em; text-wrap: pretty; }
 .net-qr { display: flex; align-items: center; gap: 1rem; margin-block-start: 1.5rem; }
 .net-qr svg { width: 8.5rem; height: 8.5rem; flex: none; background: #fff; border-radius: .75rem; fill: #1E0D05; }
 .net-qr p { font-weight: 500; text-wrap: balance; }
@@ -91,15 +100,14 @@ html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-n
 }
 @media (min-width: 1000px), (min-width: 600px) and (orientation: landscape) {
   html.at-home .home, html.moving .home { display: grid; }
-  .home { --gut: var(--side); grid-template-columns: 50% 50%; grid-template-rows: 1fr auto auto 1fr; row-gap: 1.25rem; padding-inline: 0; }
-  .home-name { grid-area: 2 / 1; padding-inline: var(--side) 0; margin-inline-start: 0; }
-  .home-acts { grid-area: 3 / 1; width: auto; margin-inline: var(--side) 0; }
+  .home { --gut: calc(max(0px, (100vw - 47rem) / 2) + var(--side)); grid-template-columns: 50vw minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; row-gap: .75rem; padding-inline: 0; }
+  .home-name { grid-area: 2 / 1; padding-inline: var(--gut) 0; margin-inline-start: 0; }
+  .home-acts { grid-area: 3 / 1; width: auto; margin-inline: var(--gut) 0; }
   .home > .home-pad { grid-area: 1 / 2 / 5 / 3; margin: 0; }
 }
 @media (min-width: 1000px) {
-  html.at-home { scrollbar-gutter: stable; }
   html.at-home .stage, html.moving .stage { overflow: visible; }
-  .home { width: 100vw; height: 100vh; grid-template-columns: 44vw 56vw; row-gap: 2rem; }
+  .home { --gut: var(--side); width: 100vw; height: 100vh; grid-template-columns: 44vw 56vw; row-gap: 2rem; }
   html.at-home #list, html.moving #list, html.at-home .foot, html.moving .foot { position: relative; z-index: -1; }      /* under the main page's ground, which draws back from them */
   html.at-home .rail, html.moving .rail { z-index: -1; }
   html.moving .rail::before { background: var(--rail); }
