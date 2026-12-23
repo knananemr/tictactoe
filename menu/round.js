@@ -3,6 +3,9 @@
  *
  * The disc is a real CSS 3D circle. The dishes stay upright photos: their place, size and depth are worked out here
  * with the same perspective, so they sit exactly on the disc while it turns.
+ *
+ * The main page (home.js) shows the same table from very close, one dish filling the screen: frame() says where
+ * the camera stands for that, and close() moves it between there (1) and the whole table (0).
  */
 (function () {
   "use strict";
@@ -16,6 +19,8 @@
 
   function wrap(a) { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; }
   function ease(t) { return t * t * (3 - 2 * t); }
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
 
   /* The dishes do not share the circle evenly: the others make a little room for the one in front */
   function spread(th) { return th + 0.14 * Math.sin(th); }
@@ -76,12 +81,14 @@
     var a = 0, v = 0, target = 0, mode = "rest", raf = 0, last = 0, tween = null, front = 0, alive = true;
     var W = 0, H = 0, R = 0, cx = 0, cy = 0, tilt = LOW, grow = 0, gliding = 0;
     var eye = null;      // what is drawn now: size and place compared with the layout, and the angle. Differs from the layout only during a glide
+    var shot = null, zoom = 0, table = null, view = null, cut = 0, own = [], crew = null, slip = 0;      // the close-up, see frame() and film()
     var tall = stands.map(function (s) { return s.classList.contains("tall"); });
     var small = tall.map(function (t) { return t ? 0.86 : 1; });      // a glass is narrow and fills its picture: next to a plate it would look like a giant
     var lead = small.slice();      // and in front, so high that it would hide the dishes at the back
+    var near = tall.map(function (t) { return t ? 0.65 : 1; });      // and close up, no higher than a plate, or it would reach the words above
     /* Once the pictures are here: how large each dish may be in front */
     function fit() {
-      stands.forEach(function (s, i) { var t = topOf(s); if (t != null) lead[i] = Math.min(1, 0.49 / (FOOT - t)); });
+      stands.forEach(function (s, i) { var t = topOf(s); if (t != null) { lead[i] = Math.min(1, 0.49 / (FOOT - t)); near[i] = Math.min(1, 0.385 / (FOOT - t)); } });
       draw();
     }
     var parts = { shadow: el.querySelector(".disc-shadow"), edge: el.querySelector(".disc-edge"), top: el.querySelector(".disc-top") }, names = [], cam = "";
@@ -96,13 +103,23 @@
       for (var lo = HIGH, i = 0; i < 12; i++) { var mid = (lo + tilt) / 2; if (tall(mid) * R > room) lo = mid; else tilt = mid; }
       grow = 0.47 + 0.1 * (LOW - tilt) / (LOW - HIGH);      // the dish in front fills the taller table too
       cx = W / 2; cy = H - R * below(tilt) - Math.max(0, h - R * tall(tilt)) * 0.35;
-      var d = 2 * R * RIM;
+      cut = 0; own = []; dress();
+      names.forEach(place); cancelAnimationFrame(gliding); look(1, 0, tilt, grow);
+    }
+    /* The disc and the pictures are laid out at the size they are looked at, so that they stay sharp close up */
+    function carve(r) {
+      if (r === cut) return;
+      var d = 2 * r * RIM; cut = r;
       [parts.shadow, parts.edge, parts.top].forEach(function (p) {
         p.style.width = p.style.height = d + "px"; p.style.left = cx - d / 2 + "px"; p.style.top = cy - d / 2 + "px";
       });
-      var big = R * 2.02;                 // picture size of the dish in front
-      stands.forEach(function (s) { s.style.width = s.style.height = big + "px"; s.style.left = cx + "px"; s.style.top = cy + "px"; });
-      names.forEach(place); cancelAnimationFrame(gliding); look(1, 0, tilt, grow);
+    }
+    function dress() {
+      stands.forEach(function (s, i) {
+        var d = zoom && shot && i === front ? shot.size : R * 2.02;      // 2.02: picture size of the dish in front
+        if (own[i] === d) return;
+        own[i] = d; s.style.width = s.style.height = d + "px"; s.style.left = cx + "px"; s.style.top = cy + "px";
+      });
     }
     /* A name is a small piece of the table: it turns around the table's middle */
     function place(e) {
@@ -120,14 +137,25 @@
       });
       if (R) { names.forEach(place); draw(); }
     }
-    function look(k, dy, t, g) {
-      eye = { k: k, dy: dy, tilt: t, grow: g };
-      cam = "translateY(" + dy + "px) scale(" + k + ") perspective(" + FAR * R + "px) rotateX(" + t + "rad) ";
-      parts.shadow.style.transform = cam + "translate3d(" + R * 0.12 + "px," + R * 0.14 + "px," + -R * 0.2 + "px) scale(1.03)";
-      parts.edge.style.transform = cam + "translateZ(" + -R * 0.055 + "px)";
+    function look(k, dy, t, g) { eye = { k: k, dy: dy, tilt: t, grow: g }; film(); }
+    /* The camera: at the table, close up, or on its way between the two */
+    function film() {
+      var z = shot ? zoom : 0;
+      view = table = { x: cx, y: cy + eye.dy, r: R * eye.k, tilt: eye.tilt };
+      if (z) view = { x: mix(view.x, shot.cx, z), y: mix(view.y, shot.cy, z), r: mix(view.r, shot.r, z), tilt: mix(view.tilt, shot.tilt, z) };
+      carve(z === 1 ? shot.r : R);
+      cam = "translate(" + (view.x - cx) + "px," + (view.y - cy) + "px) scale(" + view.r / cut + ") perspective(" + FAR * cut + "px) rotateX(" + view.tilt + "rad) ";
+      parts.shadow.style.transform = cam + "translate3d(" + cut * 0.12 + "px," + cut * 0.14 + "px," + -cut * 0.2 + "px) scale(1.03)";
+      parts.edge.style.transform = cam + "translateZ(" + -cut * 0.055 + "px)";
       parts.top.style.transform = cam;
       draw();
     }
+    /*
+     * The close-up, in pixels inside el: where the dish in front stands (x, y) and its picture's size, the disc behind it
+     * (cx, cy, r, tilt), how far a turn of one radian takes a dish sideways (swing), and how far from the middle it melts away (fade, if at all)
+     */
+    function frame(s) { shot = s; if (R) { dress(); film(); } }
+    function close(z) { zoom = z; if (R) { if (z === 1) dress(); film(); } }
     /* The layout has just changed: come to it from where the table was (place(), and how far away that is) */
     function glide(was, dy, ms) {
       var t0 = performance.now(), k = was.r / R;
@@ -141,23 +169,45 @@
 
     function draw() {
       if (!R) return;
-      names.forEach(function (e, i) { e.style.transform = cam + "rotate(" + -between(wrap(dir * (i + 0.5) * step + a), eye.tilt) + "rad)"; });
-      var best = 0, bestAt = 9, second = 0, secondAt = 9, r = R * eye.k;
-      for (var i = 0; i < n; i++) {
-        var th = wrap(dir * i * step + a), at = Math.abs(th);
-        if (at < bestAt) { second = best; secondAt = bestAt; best = i; bestAt = at; }
-        else if (at < secondAt) { second = i; secondAt = at; }
-        th = spread(th);
-        var near = ease(Math.max(0, 1 - at / Math.min(step, 0.95))), out = 1 - (tall[i] ? 0.02 : 0.12) * near;      // a wide plate in front comes a little closer in; a narrow glass stands near you
-        var p = project(Math.sin(th) * out, Math.cos(th) * out, eye.tilt);
-        var k = eye.k * p.s * (SIZE * small[i] + ((0.33 + eye.grow) * lead[i] - SIZE * small[i]) * near);
-        var s = stands[i];
-        s.style.transform = "translate3d(" + (p.x * r).toFixed(2) + "px," + (p.y * r + eye.dy).toFixed(2) + "px,0) translate(-50%,-" + FOOT * 100 + "%) scale(" + k.toFixed(4) + ")";
-        s.style.zIndex = Math.round(200 + Math.cos(th) * 100);
+      var z = shot ? zoom : 0, seen = 1 - clamp(z * 2.5);      // the name on the rim is there for the whole table only
+      names.forEach(function (e, i) {
+        e.style.opacity = seen === 1 ? "" : 0.55 * seen; if (!seen) return;
+        e.style.transform = cam + "rotate(" + -between(wrap(dir * (i + 0.5) * step + a), view.tilt) + "rad)";
+      });
+      var best = 0, bestAt = 9, second = 0, secondAt = 9, i;
+      for (i = 0; i < n; i++) {
+        var away = Math.abs(wrap(dir * i * step + a));
+        if (away < bestAt) { second = best; secondAt = bestAt; best = i; bestAt = away; }
+        else if (away < secondAt) { second = i; secondAt = away; }
+      }
+      for (i = 0; i < n; i++) {
+        var th = wrap(dir * i * step + a), s = stands[i], on = 1, e;
+        if (z === 1 && !crew || z && i === best) {      // close up, or leaving it
+          var c = closeSeat(i, th); e = seat(i, th, table); on = z === 1 ? c.seen : 1;
+          e = { x: mix(e.x, c.x, z), y: mix(e.y, c.y, z), size: mix(e.size, c.size, z) };
+        } else {
+          var g = z && crew && crew[i]; e = seat(i, th, view); if (z) on = g ? g.seen : clamp(1.4 - z * 1.6);
+          if (g) e = { x: mix(g.x, e.x, g.k), y: mix(g.y, e.y, g.k) - g.arc * Math.sin(Math.PI * g.k), size: mix(g.size, e.size, g.k) };
+        }
+        s.style.transform = "translate3d(" + (e.x - cx).toFixed(2) + "px," + (e.y - cy).toFixed(2) + "px,0) translate(-50%,-" + FOOT * 100 + "%) scale(" + (e.size / own[i]).toFixed(4) + ")";
+        s.style.zIndex = Math.round(200 + Math.cos(spread(th)) * 100);
+        s.style.opacity = on < 1 ? on.toFixed(3) : ""; s.style.visibility = on > 0 ? "" : "hidden";
       }
       var share = bestAt / (bestAt + secondAt || 1);     // 0 in front, 0.5 half way to the neighbour
       if (o.onMix) o.onMix(best, second, share, mode);
       if (best !== front) { front = best; mark(); if (o.onFront) o.onFront(front, mode); }
+    }
+
+    /* Where a dish stands on the table: its foot and its picture's size, in pixels inside el */
+    function seat(i, th, v) {
+      var f = ease(Math.max(0, 1 - Math.abs(th) / Math.min(step, 0.95))), out = 1 - (tall[i] ? 0.02 : 0.12) * f;      // a wide plate in front comes a little closer in; a narrow glass stands near you
+      var t = spread(th), p = project(Math.sin(t) * out, Math.cos(t) * out, v.tilt);
+      return { x: v.x + p.x * v.r, y: v.y + p.y * v.r, size: v.r * 2.02 * p.s * (SIZE * small[i] + ((0.33 + eye.grow) * 0.86 * lead[i] - SIZE * small[i]) * f) };
+    }
+    /* And close up, where one dish fills the screen and the next one waits outside it */
+    function closeSeat(i, th) {
+      var at = Math.abs(th), t = spread(th) + slip, x = shot.swing * Math.sin(t), far = at > 0.88 ? 0 : 1;
+      return { x: shot.x + x, y: shot.y - shot.swing * (1 - Math.cos(t)) * 0.45, size: shot.size * near[i], seen: shot.fade ? far * clamp(1.25 - Math.abs(x) / shot.fade) : far };
     }
 
     function mark() { stands.forEach(function (s, i) { s.classList.toggle("front", i === front); }); }
@@ -179,7 +229,7 @@
     }
     function run() { if (!raf) raf = requestAnimationFrame(tick); }
     function start(m) { mode = m; last = performance.now(); run(); }
-    function settle() { a = wrap(a); target = a; if (o.onSettle) o.onSettle(front); }
+    function settle() { a = wrap(a); target = a; if (zoom) { dress(); draw(); } if (o.onSettle) o.onSettle(front); }
 
     function angleOf(i) { return -dir * i * step; }
     function nearest(x) { return Math.round(x / step) * step; }
@@ -201,10 +251,11 @@
     }
 
     /* Finger */
-    var pid = null, x0 = 0, y0 = 0, a0 = 0, moved = false, trail = [];
+    var pid = null, x0 = 0, y0 = 0, a0 = 0, moved = false, trail = [], held = el;
+    function reach() { return shot && zoom ? shot.swing : R * 1.02; }      // pixels under the finger for a turn of one radian
     function down(e) {
       if (pid !== null || (e.button && e.button !== 0)) return;
-      pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; moved = false; trail = [[e.timeStamp, e.clientX]];
+      held = e.currentTarget; pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; moved = false; trail = [[e.timeStamp, e.clientX]];
       if (mode === "tween" && tween.done) { var d = tween.done; tween.done = null; d(true); }
       if (mode !== "rest") { mode = "hold"; v = 0; moved = false; }
       a0 = a;
@@ -214,30 +265,31 @@
       var dx = e.clientX - x0, dy = e.clientY - y0;
       if (!moved) {
         if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy)) return;
-        moved = true; x0 = e.clientX; a0 = a; try { el.setPointerCapture(pid); } catch (err) { /* old browser */ }
-        el.classList.add("held"); start("drag");
+        moved = true; x0 = e.clientX; a0 = a; try { held.setPointerCapture(pid); } catch (err) { /* old browser */ }
+        held.classList.add("held"); start("drag");
         return;
       }
-      a = a0 + (e.clientX - x0) / (R * 1.02);
+      a = a0 + (e.clientX - x0) / reach();
       trail.push([e.timeStamp, e.clientX]); if (trail.length > 6) trail.shift();
     }
     function up(e) {
       if (e.pointerId !== pid) return;
-      pid = null; el.classList.remove("held");
+      pid = null; held.classList.remove("held");
       if (!moved) { if (mode === "hold") { target = nearest(a); start("spring"); } return; }
       var p = trail[0], q = trail[trail.length - 1], dt = Math.max(1, q[0] - p[0]);
-      v = e.timeStamp - q[0] > 80 ? 0 : (q[1] - p[1]) / dt * 1000 / (R * 1.02);
+      v = e.timeStamp - q[0] > 80 ? 0 : (q[1] - p[1]) / dt * 1000 / reach();
       v = Math.max(-14, Math.min(14, v));
       target = nearest(a + v * 0.24);
+      if (shot && zoom) { var was = nearest(a0), turn = a + v * 0.24 - was; target = was + (Math.abs(turn) < step * 0.2 ? 0 : turn < 0 ? -step : step); }      // close up a short swipe is enough, and it is always one dish
       if (o.still) { a = target; v = 0; mode = "rest"; draw(); settle(); } else start("spring");
       el._swallow = performance.now();
     }
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
+    function drop() { pid = null; if (moved) { held.classList.remove("held"); moved = false; } if (mode === "drag" || mode === "hold") { target = nearest(a); start("spring"); } }
+    function swallowed(e) { if (performance.now() - (el._swallow || -999) > 60) return false; e.stopPropagation(); e.preventDefault(); return true; }
+    function grip(e) { e.addEventListener("pointerdown", down); e.addEventListener("pointermove", move); e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up); }
+    grip(el);
     el.addEventListener("click", function (e) {
-      if (performance.now() - (el._swallow || -999) < 60) { e.stopPropagation(); e.preventDefault(); return; }
+      if (swallowed(e)) return;
       var s = e.target.closest(".stand"); if (!s) return;
       var i = stands.indexOf(s);
       if (i === front && mode !== "tween") { if (o.onTap) o.onTap(i, s); } else go(i);
@@ -256,6 +308,10 @@
       place: function () { return { x: cx, y: cy, r: R, tilt: tilt, grow: grow }; },
       set: function (i, turnBack) { mode = "tween"; a = target = angleOf(i) + (turnBack || 0); draw(); mode = "rest"; },
       stand: function (i) { return stands[i]; },
+      frame: frame, close: close,
+      crew: function (list) { crew = list; },      // on the way to the table: where each other dish comes from { x, y, size, arc }, how far it has got (k) and whether it shows (seen)
+      slip: function (rad) { slip = rad; if (R && zoom) draw(); },      // close up: pushes the dish in front aside
+      grip: function (pad) { grip(pad); pad.addEventListener("click", swallowed); }, drop: drop,      // a larger place to turn the table from
       destroy: function () { alive = false; if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); cancelAnimationFrame(gliding); }
     };
   }

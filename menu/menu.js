@@ -1,6 +1,8 @@
 /*
  * The menu itself. Reads config.js (the café), words.js (the interface in four languages) and round.js (the table).
  * No framework, no build step, no tracking. Nothing a guest picks ever leaves the phone.
+ *
+ * home.html adds the café's main page in front of it (home.js, here called HOME). index.html has the menu alone.
  */
 (function () {
   "use strict";
@@ -12,6 +14,7 @@
   var info = C.info || {}, contact = (C.tap && C.tap.contact) || {}, CUR = C.currency || "₪", PICKS = C.picks !== false;
   var LANGS = (C.languages || ["he", "en"]).filter(function (l) { return W[l]; });
   var DEFAULT = W[C.defaultLang] ? C.defaultLang : LANGS[0], STAFF = W[C.staffLang] ? C.staffLang : DEFAULT;
+  var HOME = null;
   var still = matchMedia("(prefers-reduced-motion: reduce)");
   var wide = matchMedia("(min-width: 1000px)");
 
@@ -57,16 +60,16 @@
   function load(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } }
   function keep(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 
-  /* ?lang=en&light=night&size=large&t=7&item=f01&at=13:30, or the same as one #en-night-large-t7-f01-at1330 */
+  /* ?lang=en&light=night&size=large&t=7&item=f01&at=13:30, or the same as one #en-night-large-t7-f01-at1330. #menu skips the main page */
   var ask = (function () {
     var out = {}, q = new URLSearchParams(location.search);
-    ["lang", "light", "size", "t", "item", "at"].forEach(function (k) { if (q.get(k)) out[k] = q.get(k); });
+    ["lang", "light", "size", "t", "item", "at", "page"].forEach(function (k) { if (q.get(k)) out[k] = q.get(k); });
     var hash = ""; try { hash = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not ours */ }
     hash.split("-").forEach(function (p) {
       var m;
       if (W[p]) out.lang = p; else if (p === "day" || p === "night" || p === "auto") out.light = p;
       else if (p === "large" || p === "normal") out.size = p; else if ((m = /^t(\d{1,3})$/.exec(p))) out.t = m[1];
-      else if ((m = /^at(\d\d)(\d\d)$/.exec(p))) out.at = m[1] + ":" + m[2]; else if (BY[p]) out.item = p;
+      else if ((m = /^at(\d\d)(\d\d)$/.exec(p))) out.at = m[1] + ":" + m[2]; else if (BY[p]) out.item = p; else if (p === "menu") out.page = p;
     });
     return out;
   })();
@@ -213,7 +216,7 @@
   }
   /* Show the small picture at once, then swap in the big one when it has arrived */
   function sharpen(im, it) {
-    var img = im && im.querySelector("img"); if (!img || !it.pic.cut || img.dataset.big) return;
+    var img = im && im.querySelector("img"); if (!img || !it.pic.cut || img.dataset.big || img.getAttribute("src") === it.pic.l) return;
     img.dataset.big = "1";
     var b = new Image(); b.src = it.pic.l;
     (b.decode ? b.decode() : Promise.resolve()).then(function () { if (img.isConnected) img.src = b.src; }).catch(function () { /* offline: the small one stays */ });
@@ -256,15 +259,15 @@
   function cafeWord() { return w(info.week && wifi() && placeUrl() ? "cafe" : "about"); }
   function stageHtml() {
     var open = openNow(), tbl = S.table && PICKS ? w("table", { n: S.table }) : "", line = tbl && open ? tbl + w("comma") + open.text.charAt(0).toLowerCase() + open.text.slice(1) : tbl || (open ? open.text : cafeWord()), cut = Math.max(0, line.lastIndexOf(" "));      // the last words and the arrow stay together
-    var h = '<header class="stage" id="stage"><div class="bar"><div class="cafe"><h1>' + esc(tx(C.brand.name)) + "</h1>" +
+    var h = '<header class="stage" id="stage"><div class="bar">' + (HOME ? '<button class="ic" id="btn-home" type="button" data-do="to-home" aria-label="' + esc(HOME.word()) + '">' + icon(start()) + "</button>" : "") + '<div class="cafe"><h1 tabindex="-1">' + esc(tx(C.brand.name)) + "</h1>" +
       '<button class="now" id="btn-cafe" type="button" data-do="cafe">' + esc(line.slice(0, cut)) + '<span class="nb">' + esc(line.slice(cut)) + icon("down") + "</span></button></div>" +
       '<div class="tools"><button class="ic" id="btn-find" type="button" data-do="find" aria-label="' + esc(w("find")) + '">' + icon("search") + "</button>" +
-      '<button class="ic" id="btn-reading" type="button" data-do="reading" aria-label="' + esc(w("reading")) + '">' + icon("globe") + "</button></div></div>";
+      '<button class="ic" id="btn-reading" type="button" data-do="reading" aria-label="' + esc(w("reading")) + '">' + icon("globe") + "</button></div></div>" + (HOME ? HOME.html() : "");
     if (!ring.length) return h + "</header>";
     return h +
       '<div class="front" id="front"><p class="front-name" id="front-name"></p><p class="front-line" id="front-line"></p></div>' +
       '<div class="round" id="round" role="group" aria-label="' + esc(w("ring")) + '"><i class="disc-shadow"></i><i class="disc-edge"></i><i class="disc-top"></i>' +
-      ring.map(function (it) { return '<button class="stand' + (it.tall ? " tall" : "") + '" type="button" data-id="' + esc(it.id) + '" tabindex="-1" aria-hidden="true">' + pic(it) + "</button>"; }).join("") + "</div>" +
+      ring.map(function (it, i) { return '<button class="stand' + (it.tall ? " tall" : "") + '" type="button" data-id="' + esc(it.id) + '" tabindex="-1" aria-hidden="true">' + pic(it, { big: !i && HOME && HOME.here() }) + "</button>"; }).join("") + "</div>" +
       '<div class="acts">' + (PICKS ? '<button class="btn solid" id="front-add" type="button" data-do="front-add">' + icon("plus") + "<span>" + esc(w("add")) + "</span></button>" : "") +
       '<button class="btn line" id="btn-choose" type="button" data-do="choose">' + icon("dice") + "<span>" + esc(w("choose")) + "</span></button>" +
       '<span class="turns"><button class="ic" id="btn-prev" type="button" data-do="prev" aria-label="' + esc(w("prev")) + '">' + icon(start()) + '</button><button class="ic" id="btn-next" type="button" data-do="next" aria-label="' + esc(w("next")) + '">' + icon(end()) + "</button></span></div></header>";
@@ -309,7 +312,7 @@
     var open = openNow();
     return '<footer class="foot" id="foot"><p class="foot-name">' + esc(tx(C.brand.name)) + "</p>" +
       (info.about ? "<p>" + esc(tx(info.about)) + "</p>" : "") + (info.address ? "<p>" + esc(tx(info.address)) + "</p>" : "") + (open ? "<p>" + esc(open.text) + "</p>" : "") +
-      '<button class="btn line" type="button" data-do="cafe">' + esc(cafeWord()) + "</button>" +
+      '<button class="btn line" type="button" data-do="cafe">' + esc(cafeWord()) + "</button>" + (HOME ? '<button class="btn line" type="button" data-do="to-home">' + esc(HOME.word()) + "</button>" : "") +
       '<p class="small">' + esc(w("allergy")) + "</p>" + (info.notice ? '<p class="small">' + esc(tx(info.notice)) + "</p>" : "") + '<p class="small">' + esc(w("by")) + "</p></footer>";
   }
 
@@ -392,13 +395,13 @@
       onSettle: function (i) { if (captioned !== i) showFront(i); aim(ring[i]._rgb); settled(i); },
       onTap: function (i, s) { openDish(ring[i].id, s.querySelector(".im")); }
     });
-    $("round").addEventListener("pointerdown", function () { byHand = true; });
+    [$("round"), $("home-pad")].forEach(function (e) { if (e) e.addEventListener("pointerdown", function () { byHand = true; }); });
     aim(ring[0]._rgb, true); showFront(0, true); settled(0); fitActs();
     var words = LANGS.filter(function (l) { return l !== "ru"; }).map(function (l) { return { text: tx(C.brand.name, l), rtl: W[l].dir === "rtl" }; })
       .filter(function (t, i, a) { return a.findIndex(function (x) { return x.text === t.text; }) === i; });
     var mine = round, draw = function () { if (round === mine) round.name(words); };
     if (document.fonts && document.fonts.load) Promise.all(words.map(function (t) { return document.fonts.load("700 40px Rubik", t.text); })).then(draw, draw); else draw();
-    var spin = first && !still.matches, imgs = all("#round .im img"), left = imgs.length, begun = false, go = function () {
+    var spin = first && !still.matches && !(HOME && HOME.here()), imgs = all("#round .im img"), left = imgs.length, begun = false, go = function () {
       if (begun || round !== mine) return;
       begun = true; mine.fit(); $("round").classList.add("ready"); if (spin) mine.spinTo(0, 0, 1700);
     };
@@ -408,10 +411,10 @@
   }
   var steaming = null;
   function settled(i) {
-    if (steaming) steaming(); steaming = steam(document.querySelectorAll("#round .stand")[i].firstChild, ring[i], function () { return $("front").getBoundingClientRect().bottom; }, 12);
+    if (steaming) steaming(); steaming = steam(document.querySelectorAll("#round .stand")[i].firstChild, ring[i], function () { return HOME && HOME.here() ? HOME.edge() : $("front").getBoundingClientRect().bottom; }, 12);
     all("#round .stand").forEach(function (s, k) { s.tabIndex = k === i ? 0 : -1; if (k === i) { s.removeAttribute("aria-hidden"); s.setAttribute("aria-label", tx(ring[k].name)); } else s.setAttribute("aria-hidden", "true"); });
     sharpen(document.querySelectorAll("#round .stand")[i], ring[i]);
-    tintBars();
+    tintBars(); if (HOME) HOME.settled();
   }
   function choose() {
     if (!ring.length || !round) return;
@@ -454,7 +457,7 @@
   }
   function tintBars() {
     // on a computer this colours the strip under the page's scrollbar, which is always on the right
-    var rail = $("rail"), c = rail && rail.classList.contains("stuck") && !(wide.matches && root.dir === "rtl") ? rail._bg : tone.goal ? css(tone.goal) : "";
+    var rail = $("rail"), c = rail && rail.classList.contains("stuck") && !(wide.matches && root.dir === "rtl") && !(HOME && HOME.here()) ? rail._bg : tone.goal ? css(tone.goal) : "";
     if (!c || c === bodyColor) return;
     bodyColor = c; document.body.style.backgroundColor = c; root.style.backgroundColor = c;
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", c);
@@ -560,7 +563,8 @@
    * a busy phone would mix them up and leave the menu */
   function remember() {
     if (ignorePop) return;
-    stack.forEach(function (e, i) { if (!e.pushed) try { history.pushState({ menu: i + 1 }, ""); e.pushed = true; } catch (err) { /* not allowed here */ } });
+    if (HOME) HOME.owe();
+    stack.forEach(function (e, i) { var at = { menu: i + 1 }; if (!e.pushed) try { history.pushState(HOME ? HOME.stamp(at) : at, ""); e.pushed = true; } catch (err) { /* not allowed here */ } });
   }
   function stepBack() {
     ignorePop++; clearTimeout(late); late = setTimeout(function () { ignorePop = 0; remember(); }, 3000);      // in case the browser never answers
@@ -572,8 +576,8 @@
     if (e.pushed && !viaBack) stepBack();
     if (e.leave) e.leave(end); else end();
   }
-  addEventListener("popstate", function () {
-    if (!ignorePop) { if (stack.length) closeTop(true); return; }
+  addEventListener("popstate", function (e) {
+    if (!ignorePop) { if (stack.length) closeTop(true); else if (HOME) HOME.step(e.state, e.hasUAVisualTransition); return; }
     if (!--ignorePop) { clearTimeout(late); remember(); }
   });
   all("dialog").forEach(function (d) {
@@ -908,7 +912,7 @@
   function lettered() {
     var fit = function () {
       if (round) { fitActs(); showFront(captioned, true); }      // not round.front(): the table may be turning
-      fitHeads(); fitHeads("#dish-name"); fitDish();
+      fitHeads(); fitHeads("#dish-name"); fitDish(); if (HOME) HOME.fit();
     };
     var here = function () { fit(); setTimeout(fit, 120); };      // Safari says "loaded" a moment before it draws with it
     if (document.fonts && document.fonts.load) document.fonts.load("700 20px Rubik", w("size") + w("extras") + CUR + "0a").then(here, here);
@@ -918,7 +922,7 @@
     $("app").innerHTML = stageHtml() + railHtml() + listHtml() + footHtml() + '<i class="floor" id="floor"></i>';
     $("app").className = ring.length ? "" : "no-ring";
     if (!ring.length) aim(rgb(C.tone || LOOKS[0].tone), true);
-    dockHtml(); counters(); fitHeads(); setupRound(!keepPlace); lettered();
+    dockHtml(); counters(); fitHeads(); setupRound(!keepPlace); if (HOME) HOME.ready(!keepPlace); lettered();
     if (keepPlace) scrollTo(0, y);
     onScroll();
     all("#app .im img").forEach(function (im) { im.addEventListener("error", function () { var p = im.closest(".pic, .stand"); if (p) p.classList.add("lost"); }); });
@@ -972,7 +976,7 @@
   var ticking = false;
   addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
   var lastW = innerWidth;
-  addEventListener("resize", function () { layScene(); onScroll(); if (innerWidth !== lastW) { lastW = innerWidth; homeBar(); fitHeads(); if (round) { showFront(captioned, true); fitActs(); } } fitDish(); });
+  addEventListener("resize", function () { layScene(); onScroll(); if (innerWidth !== lastW) { lastW = innerWidth; homeBar(); fitHeads(); if (round) { showFront(captioned, true); fitActs(); } } fitDish(); if (HOME) HOME.fit(true); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (S.light === "auto") redraw(true); });
   if (window.MutationObserver) new MutationObserver(function () { if (S.light === "auto" && (isNight() ? "night" : "day") !== root.dataset.light) redraw(true); }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   addEventListener("offline", function () { toast(w("offline")); });
@@ -981,6 +985,21 @@
   function homeBar() {
     var p = document.createElement("i"); p.style.cssText = "position:fixed;visibility:hidden;height:env(safe-area-inset-bottom)"; document.body.appendChild(p);
     root.style.setProperty("--safe-b", p.offsetHeight + "px"); p.remove();
+  }
+
+  /* What the main page needs from here */
+  if (window.MENU_HOME) {
+    HOME = window.MENU_HOME({
+      config: C, ask: ask, still: still, KINDS: KINDS, project: T.project, esc: esc, tx: tx, w: w, icon: icon, pic: pic,
+      lang: function () { return S.lang; }, ring: function () { return ring; }, round: function () { return round; },
+      linkTo: linkTo, safeUrl: safeUrl, placeUrl: placeUrl, wifi: wifi, toast: toast,
+      headHtml: headHtml, openDialog: openDialog, sheetIn: sheetIn, sheetOut: sheetOut, slides: slides, remember: remember, stepBack: stepBack,
+      busy: function () { return stack.length > 0; },
+      calm: function () { if (steaming) { steaming(); steaming = null; } },
+      arrived: function () { onScroll(); if (round && !round.busy()) settled(round.front()); }
+    });
+    Object.keys(HOME.DO).forEach(function (k) { DO[k] = HOME.DO[k]; });
+    $("skip").addEventListener("click", function (e) { if (HOME.here()) { e.preventDefault(); DO["to-menu"](); } });
   }
 
   homeBar(); redraw(); setTimeout(warmUp, 2200);

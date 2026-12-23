@@ -49,6 +49,12 @@
       }
     },
 
+    // The buttons on the main page (home.html), in this order; Wi-Fi and Google get the two large ones.
+    // A real café gives each one its address: { type: "instagram", url: "https://instagram.com/..." }. Here they only say what they would open
+    tap: {
+      tiles: [{ type: "wifi" }, { type: "google" }, { type: "instagram" }, { type: "tiktok" }, { type: "whatsapp" }]
+    },
+
     categories: [
       {
         id: "coffee", layout: "rows", ground: { day: "#EFC592", night: "#3B2312" },
