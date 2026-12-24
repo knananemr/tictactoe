@@ -1,0 +1,6 @@
+numpy>=1.26
+onnxruntime>=1.17
+opencv-python-headless>=4.8
+Pillow>=10.1
+pillow-heif>=0.16
+pytest>=8

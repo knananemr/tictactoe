@@ -1,0 +1,124 @@
+/*
+ * The café's main page. Not a page of its own: it lies inside the menu's first screen, which shows its round table from very close (home.js).
+ * html.at-home: the guest is on the main page. html.moving: on the way to the menu, or back.
+ * Colours come from the dish in front, as in the menu: --tone, --ink, --paper, --on-paper.
+ */
+
+.home { display: none; }
+html.at-home .home, html.moving .home { display: flex; }
+.home {
+  position: absolute; top: 0; inset-inline-start: 0; width: 100%; height: 100vh; height: 100dvh; flex-direction: column; pointer-events: none;
+  --gut: calc(max(0px, (100vw - 47rem) / 2) + var(--side));                /* the same edges as the bar on top */
+  padding: calc(env(safe-area-inset-top) + 3.75rem) var(--gut) calc(.625rem + var(--safe-b, 0px));
+}
+.home > * { position: relative; z-index: 1; pointer-events: auto; flex: none; }
+html.at-home .stage { touch-action: pinch-zoom; }                          /* a finger that goes up opens the menu, wherever it starts */
+.home > .home-ground { position: absolute; z-index: 0; top: 0; bottom: 0; inset-inline-start: 0; width: 100%; background: var(--tone); pointer-events: none; }
+
+.home-name { font-weight: 800; line-height: .88; letter-spacing: -.03em; padding-block-end: .1em; }
+.home-words { display: block; white-space: nowrap; }                       /* home.js decides where a line ends */
+.home-name b { display: inline-block; position: relative; transform-origin: 0 0; font-weight: inherit; }
+.home-name:focus-visible { outline: none; }
+.home-name.joined { line-height: 1.12; letter-spacing: 0; padding-block-end: .04em; }      /* Arabic letters */
+.home-name.sign i { --at: left; display: block; height: 100%; background: var(--ink); -webkit-mask: var(--sign) var(--at) center / contain no-repeat; mask: var(--sign) var(--at) center / contain no-repeat; }      /* the café's own logo, in the colour of the letters */
+[dir=rtl] .home-name.sign i { --at: right; }
+
+.home > .home-pad { flex: 1 1 0; min-height: 0; margin-inline: calc(var(--gut) * -1); cursor: grab; }
+.home-pad.held { cursor: grabbing; }
+
+.home-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+.home-menu { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 4rem; padding-inline: 1.5rem; border-radius: 99px; background: var(--paper); color: var(--on-paper); font-size: 1.375rem; line-height: 1.1; text-align: center; transition: scale .14s; }
+.home-menu:active { scale: .97; }
+.home-menu b { font-weight: 700; }
+.home-minis { position: absolute; inset-inline-start: .625rem; bottom: .375rem; display: flex; }
+.home-minis .im { width: 3.875rem; margin-inline-end: -1.75rem; }
+.home-minis .im.tall { margin-inline: -.375rem -2rem; }                   /* a glass is narrow */
+.home-menu b { flex: 1; min-width: 0; white-space: nowrap; }
+.home-menu[data-n="1"] b { padding-inline-start: 2.75rem; }
+.home-menu[data-n="2"] b { padding-inline-start: 4.875rem; }
+.home-menu[data-n="3"] b { padding-inline-start: 7rem; }
+.home-menu[data-n="0"] .im, .home-menu[data-n="1"] .im:nth-child(n + 2), .home-menu[data-n="2"] .im:nth-child(n + 3) { display: none; }
+.home-two { display: flex; gap: .625rem; }
+.home-two .btn { flex: 1 1 0; min-width: 0; min-height: 3.25rem; padding-inline: .75rem; gap: .5rem; }
+.home-two.tight .btn { padding-inline: .5rem; gap: .375rem; font-size: 1rem; }
+.home-row { display: flex; flex-wrap: wrap; align-items: center; margin-inline: -.625rem; }
+.home-links { display: flex; flex: 1 1 0; min-width: calc(var(--n) * 2.125rem); }                /* many icons move closer together before the maker's name goes to a line of its own */
+.home-links .ic { flex: 0 1 2.75rem; width: auto; height: 2.75rem; }
+.home-by { padding: .75rem .625rem; font-size: .875rem; line-height: 1.25rem; text-decoration: none; white-space: nowrap; }
+.home > .home-ghost { position: absolute; top: 0; left: 0; border-radius: 99px; background: var(--paper); display: none; pointer-events: none; }
+
+/* ---------- which of the two screens is there ---------- */
+
+html.at-home #app { height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; }      /* the menu's list waits below, out of reach */
+html.at-home.low #app, html.at-home.low .home { height: var(--low); }       /* a very low screen: the page is higher than it, and scrolls */
+html.at-home.low .stage { touch-action: auto; }
+html.at-home .round, html.moving .round { z-index: auto; }                 /* the table goes under the buttons, the dishes over them */
+html.at-home .home > .home-acts { z-index: 320; }                          /* at rest over the dish too, whose shadow would make the menu button look dirty */
+html.at-home #front, html.at-home .acts, html.at-home .rail, html.at-home .cafe h1, html.at-home #btn-find, html.at-home #btn-home, html.at-home .dock, html.at-home .floor, html.at-home #list, html.at-home .foot { visibility: hidden; }
+html.at-home .round .stand, html.at-home .round .stand::before { pointer-events: none; }
+html.at-home .stage > .bar { pointer-events: none; }
+html.at-home .bar button { pointer-events: auto; }
+html.at-home .bar { height: 3.9375rem; }                                   /* also when the small name in it, out of sight here, takes two lines */
+html.at-home .cafe h1 { position: absolute; }
+html.at-home .now, html.moving .now { width: max-content; }
+.now > span { white-space: nowrap; }
+.now > span[hidden] { display: none; }
+html.at-home .toast { z-index: 400; bottom: calc(12.75rem + var(--safe-b, 0px)); }      /* over the edge of the table, not over the buttons */
+
+html.moving, html.moving * { pointer-events: none !important; }
+html.moving #front, html.moving .acts .btn, html.moving .bar .ic, html.moving .stage + .rail, html.moving .round { transition: none; }
+html.moving .round { opacity: 1; }
+html.moving .rail::before, html.moving .home-menu { background: none; }
+html.moving .home-minis { visibility: hidden; }
+html.moving .home > .home-ghost { display: block; }
+html.moving #front, html.moving .tab, html.moving .acts > *, html.moving .home-name b, html.moving .home-two, html.moving .home-row { will-change: transform, opacity; }
+@media (max-width: 999px) { html.moving #app { height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; } }
+
+.home-cut { position: fixed; inset: 0; z-index: 500; opacity: 0; }
+#btn-home { margin-inline: -.75rem; }
+.cafe { flex: 1; }
+.cafe h1:focus-visible { outline: none; }
+
+/* ---------- Wi-Fi ---------- */
+
+.net { display: grid; gap: .875rem; margin-block: .5rem 1.25rem; }
+.net dt { font-size: 1rem; }
+.net dd { font-size: 1.75rem; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+[dir=rtl] .net dd { text-align: right; }
+#net .btn { width: 100%; }
+.net-how { margin-block-start: .875rem; min-height: 2.9em; text-wrap: pretty; }
+.net-qr { display: flex; align-items: center; gap: 1rem; margin-block-start: 1.5rem; }
+.net-qr svg { width: 8.5rem; height: 8.5rem; flex: none; background: #fff; border-radius: .75rem; fill: #1E0D05; }
+.net-qr p { font-weight: 500; text-wrap: balance; }
+
+/* ---------- short phones, wide screens ---------- */
+
+@media (max-height: 560px) {
+  .home-acts { gap: .5rem; }
+  .home-menu { min-height: 3.5rem; font-size: 1.25rem; }
+  .home-minis { bottom: .25rem; }
+  .home-minis .im { width: 3.75rem; }
+  .home-two .btn { min-height: 2.875rem; }
+}
+@media (min-width: 600px) {
+  .home-acts { width: 100%; max-width: 30rem; margin-inline: auto; }
+}
+@media (min-width: 1000px), (min-width: 480px) and (orientation: landscape) {
+  html.at-home .home, html.moving .home { display: grid; }
+  .home { --gut: calc(max(0px, (100vw - 47rem) / 2) + var(--side)); grid-template-columns: 50vw minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; row-gap: .75rem; padding-inline: 0; }
+  .home-name { grid-area: 2 / 1; padding-inline: var(--gut) 1rem; }
+  .home-acts { grid-area: 3 / 1; width: auto; margin-inline: var(--gut) 1rem; }
+  html.at-home .toast { inset-inline-start: 50vw; bottom: calc(1rem + var(--safe-b, 0px)); }      /* on the dish's side */
+  .home > .home-pad { grid-area: 1 / 2 / 5 / 3; margin: 0; margin-inline-end: max(env(safe-area-inset-left), env(safe-area-inset-right)); }      /* clear of the camera, with the phone on its side */
+}
+@media (min-width: 1000px) {
+  html.homeward { overflow: hidden; }                                      /* the scrollbar goes at the start of the way back, not at its end, where the page would jump */
+  html.at-home .stage, html.moving .stage { overflow: visible; }
+  .home { --gut: var(--side); width: 100vw; height: 100vh; grid-template-columns: 44vw 56vw; row-gap: 2rem; }
+  html.at-home #app, html.moving #app { isolation: isolate; }
+  html.at-home #list, html.moving #list, html.at-home .foot, html.moving .foot { position: relative; z-index: -1; }      /* under the main page's ground, which draws back from them */
+  html.at-home .rail, html.moving .rail { z-index: -1; }
+  html.moving .rail::before { background: var(--rail); }
+}
+@media (hover: hover) { .home-menu:hover { filter: brightness(1.12); } .home-by:hover { text-decoration: underline; } }
+@media (forced-colors: active) { .home-menu { border: 2px solid; } }
