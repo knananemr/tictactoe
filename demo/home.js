@@ -418,7 +418,7 @@
     /* ---------- what menu.js needs ---------- */
 
     var old = null; try { old = history.state; } catch (e) { /* not allowed here */ }
-    if (M.ask.item || M.ask.page === "menu" || old && old.page === "menu") p = goal = 1;
+    if (M.ask.item || (old && old.page || M.ask.page) === "menu") p = goal = 1;      // after a reload: where the guest was
     root.classList.toggle("at-home", !p);
 
     return {

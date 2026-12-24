@@ -1,20 +1,22 @@
-# The new menu
+# The café's page and menu
 
 What a guest sees after tapping the Menu plate: the café's table, with the dishes on it.
 No app, no build step, no tracking. Nothing a guest picks leaves their phone.
 
-**Status:** a new version next to the live one. `demo/menu.html` (live) is untouched.
+This folder is live at https://knananemr.github.io/tictactoe/demo/ and is the one to copy for a real café.
 La Layl Café is made up: its dishes, prices, allergens, hours, address and Wi-Fi are examples.
 
 Look at it: `python3 -m http.server` in this folder, or just open `index.html`.
 
 ## The main page
 
-`home.html` is what a guest sees right after tapping the plate: one large dish, the café's name, "See the menu", Wi-Fi, "Rate us" and the café's links.
+`index.html` is what a guest sees right after tapping the plate: one large dish, the café's name, "See the menu", Wi-Fi, "Rate us" and the café's links.
 
 It is not a page of its own. It is the menu's round table seen from very close: "See the menu" (or pushing the page up, or a tap on the dish) moves the camera back until the whole table is there. Nothing loads in between, and the phone's back button goes the same way back. A guest can already turn the table here by swiping the dish sideways.
 
-`index.html` is the menu alone, for a plate that opens the menu directly. Both use the same files; the main page adds `home.js`, `home.css` and `qr.js` (draws the Wi-Fi code on the phone itself, so the password goes nowhere).
+`menu.html` is the same page opened at the menu, for a plate that leads there directly. An arrow at the top goes to the main page.
+
+The main page adds three files to the menu: `home.js`, `home.css` and `qr.js` (draws the Wi-Fi code on the phone itself, so the password goes nowhere). For a café that wants the menu alone, take those three lines out of the page.
 
 | In `config.js` | What it does |
 |---|---|
@@ -23,12 +25,11 @@ It is not a page of its own. It is the menu's round table seen from very close: 
 | `brand.name: { he, ar, en, ru }` | The café's name, or one text for all languages. The page makes it as large as it can and breaks it into lines by itself. An English name on the Hebrew page keeps its own order. |
 | `brand.sign: "images/sign.svg"` | The café's logo or lettering in place of its name in large type. One colour on a clear background (SVG or PNG): it takes the colour of the letters, light or dark, to suit the dish. |
 
-`home.html#menu` opens it at the menu.
-
 ## Make it a café's own menu
 
-Copy this folder and change only `config.js` (and the photos). The settings files we already have work as they are:
-`demo/config.js` and the `config.js` that `tools/menu-import` writes. The colours in their `theme` are not used here, because every dish brings its own colour.
+Copy this folder and change `config.js` and the photos. In `index.html` and `menu.html`, change the café's name and the few words about it at the top: the title and what WhatsApp shows for the link. `share.jpg` is the picture it shows, and its address there has to be the full one.
+
+The settings files written for the older menu work here as they are. The colours in their `theme` are not used, because every dish brings its own colour.
 
 These extras are optional. Without them the menu still works, with less in it.
 
@@ -53,7 +54,7 @@ These extras are optional. Without them the menu still works, with less in it.
 
 ## One address per table
 
-Program each table's plate with its number: `.../menu/?t=7`. The menu then says "Table 7", and so does the screen for the waiter.
+Program each table's plate with its number: `.../demo/?t=7`. The menu then says "Table 7", and so does the screen for the waiter.
 
 For showing or filming, the address can also carry: `lang=en`, `light=day` or `night`, `size=large`, `item=f01` (opens a dish), `at=13:30` (pretends it is that time).
 The same, shorter: `#en-night-large-t7-f01-at1330`.
@@ -65,12 +66,13 @@ The same, shorter: `#en-night-large-t7-f01-at1330`.
 - No internet: `sw.js` keeps a copy on the phone after the first visit. New prices still show at once when there is internet. How to switch it off is written at its top.
 - Fonts: Rubik (OFL). Icons: Phosphor (MIT). Both are in this folder.
 
-## Putting it in place of today's pages
+## Changing it while it is live
 
-Not done yet; needs knan's yes. Today `demo/index.html` is the main page and `demo/menu.html` the menu. In a folder that should keep those addresses, `home.html` becomes `index.html` and `index.html` becomes `menu.html`; in `sw.js`, put `menu.html` in the place of `home.html`.
+- A new price or dish: change `config.js`. Guests see it within about ten minutes, which is how long phones and the web host keep a file.
+- Any other file: also raise the number after every `?` in `index.html` and `menu.html`, so that a phone which was here a moment ago does not mix old files with new ones.
 
 ## Before it goes live for a real café
 
 - The Arabic and Russian were written by Claude. Let a native speaker read them once.
-- Try it on a few real phones. One iPhone was tried twice on 23 December 2026 and what it showed is fixed; the last fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet. The main page is newer and has not been on a real phone at all.
+- Try it on a few real phones. One iPhone was tried twice on 23 December 2026 and what it showed is fixed; the last fixes were checked in Chrome and WebKit (the engine inside Safari) on a computer. No Android phone yet.
 - The accessibility text is a starting point, not a legal statement.

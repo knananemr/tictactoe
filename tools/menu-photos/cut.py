@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cut the dishes out of a café's photos, for the menu in menu/.
+"""Cut the dishes out of a café's photos, for the menu in demo/.
 
-    python3 tools/menu-photos/cut.py photos/ menu/dishes/ --config menu/config.js
+    python3 tools/menu-photos/cut.py photos/ demo/dishes/ --config demo/config.js
 
 photos/001.jpg becomes dishes/001-s.webp and dishes/001-l.webp: the dish alone, with a soft shadow, standing where the
 round table expects it. Every dish also gets a screen colour. A photo that can't be cut well stays an ordinary photo.
@@ -34,7 +34,7 @@ MODEL_SHA = "5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333"
 MODEL_FILE = Path.home() / ".cache/nfc-mk/birefnet-small.onnx"
 
 SIZE = 1200                 # the large picture; the small one is 720
-WIDTH, FOOT = 0.80, 0.61    # a dish is up to 80% as wide as its picture and stands 61% from the top (menu/round.js)
+WIDTH, FOOT = 0.80, 0.61    # a dish is up to 80% as wide as its picture and stands 61% from the top (demo/round.js)
 
 # Screen colours that carry dark or pale lettering well (contrast 5.3 or more)
 TONES = ["#BE3820", "#35509A", "#F29A2E", "#38754F", "#EE9FB2", "#2A6878", "#F3D25A", "#7B3F2C", "#C6D84E", "#7FA6CC",
@@ -244,7 +244,7 @@ def check_sheet(done, path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Cut the dishes out of a café's photos for the menu in menu/.")
+    ap = argparse.ArgumentParser(description="Cut the dishes out of a café's photos for the menu in demo/.")
     ap.add_argument("photos", type=Path, help="folder with 001.jpg, 002.jpg ... named by item code")
     ap.add_argument("out", type=Path, help="the menu's dishes/ folder")
     ap.add_argument("--config", type=Path, help="config.js to fill in: dish, tone and tall for every cut photo")

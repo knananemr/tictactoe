@@ -1,10 +1,10 @@
 # Menu photo tool
 
-Cuts each dish out of its photo, so it can stand on the round table of the new menu (`menu/`).
+Cuts each dish out of its photo, so it can stand on the round table of the menu (`demo/`).
 
 ```
 pip install -r tools/menu-photos/requirements.txt
-python3 tools/menu-photos/cut.py photos/ menu/dishes/ --config menu/config.js
+python3 tools/menu-photos/cut.py photos/ demo/dishes/ --config demo/config.js
 ```
 
 - `photos/` holds `001.jpg`, `002.jpg` ... named by item code, like for the import tool. JPG, PNG, WebP and iPhone HEIC work.
@@ -23,8 +23,8 @@ The first run fetches a 224 MB model (BiRefNet, MIT licence) into `~/.cache/nfc-
 
 ## What it does not do
 
-- The shadow is drawn, not the real one from the photo. The 18 sample dishes in `menu/dishes/` were finished more carefully by hand.
+- The shadow is drawn, not the real one from the photo. The 18 sample dishes in `demo/dishes/` were finished more carefully by hand.
 - The empty part of a glass keeps the colour of the table it was photographed on.
-- Steam is not added. For a hot dish, add `steam` in `config.js` (see `menu/README.md`).
+- Steam is not added. For a hot dish, add `steam` in `config.js` (see `demo/README.md`).
 
 Tests: `python3 -m pytest tools/menu-photos`

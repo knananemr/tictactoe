@@ -1,573 +1,190 @@
 /*
- * PUBLIC DEMO (nfc.mk) — copy of qr-menu/clients/demo-cafe/config.js for the GitHub Pages demo.
- * Sample prices are labelled, placeholder social links are removed, and Home is index.html in this folder.
+ * Everything a café changes is in this file: names, prices, colours, hours, links.
  *
- * CLIENT CONFIG — La Layl Café, a made-up sample business that shows the menu look.
- * Not a real client: names, prices, address and hours are examples.
- * Same café as the sample main page. Every item has a photo. Food, snacks and desserts show as photo cards; categories with  "layout": "rows"
- * (coffee and drinks) show as compact rows with a small round photo. Items without a photo always show as plain rows.
+ * La Layl Café is a made-up sample business. Its dishes, prices, allergens, hours, address and Wi-Fi are examples.
+ *
+ * What else can stand here, all of it optional, is explained in README.md.
  */
-window.MENU_CONFIG = {
-  "brand": {
-    "name": {
-      "en": "La Layl Café",
-      "he": "לה לייל קפה"
+(function () {
+  var oat = { name: { he: "חלב שיבולת שועל", ar: "حليب الشوفان", en: "Oat milk", ru: "Овсяное молоко" }, price: 2, without: ["milk"], contains: ["gluten"] };
+  var shot = { name: { he: "שוט נוסף", ar: "شوت إضافي", en: "Extra shot", ru: "Дополнительный шот" }, price: 3 };
+  var small = { he: "קטן", ar: "صغير", en: "Small", ru: "Маленький" };
+  var large = { he: "גדול", ar: "كبير", en: "Large", ru: "Большой" };
+
+  window.MENU_CONFIG = {
+    brand: { name: { he: "לה לייל קפה", ar: "لاليل كافيه", en: "La Layl Café", ru: "La Layl Café" } },
+    languages: ["he", "ar", "en", "ru"],
+    defaultLang: "he",
+    staffLang: "he",
+    currency: "₪",
+    table: "7",
+
+    // What stands on the round table when the menu opens, by time of day. Seven dishes look best; the first one is in front
+    ring: {
+      morning: ["f01", "n03", "s01", "f02", "c03", "s02", "c02"],
+      day: ["f01", "n04", "d01", "f03", "n02", "s02", "f02"],
+      evening: ["d01", "n04", "d02", "c01", "d03", "c06", "f01"]
     },
-    "logo": "images/logo.jpg"
-  },
-  "theme": {
-    "menu": {
-      "bg": "#ECDFCE",
-      "card": "#F7F0E6",
-      "soft": "#CEBCAB",
-      "ink": "#3F2B12",
-      "primary": "#4D3417",
-      "accent": "#C0803A"
-    }
-  },
-  "languages": [
-    "he",
-    "en"
-  ],
-  "defaultLang": "he",
-  "currency": "₪",
-  "tap": {
-    "menuUrl": "index.html",
-    "socials": [],
-    "contact": {
-      "lat": null,
-      "lon": null,
-      "place": ""
-    }
-  },
-  "home": {
-    "headline": {
-      "en": "Good coffee, made slowly.",
-      "he": "קפה טוב, בלי למהר."
-    },
-    "subtitle": {
-      "en": "Coffee, breakfast and desserts.",
-      "he": "קפה, ארוחות בוקר וקינוחים."
-    }
-  },
-  "info": {
-    "notice": {
-      "en": "An nfc.mk demo · sample prices",
-      "he": "הדגמה של nfc.mk · המחירים לדוגמה"
-    },
-    "about": {
-      "en": "A made-up café that shows how the menu looks.",
-      "he": "בית קפה לדוגמה שמראה איך התפריט נראה."
-    },
-    "phone": "",
-    "week": {
-      "sun": "07:30-22:00",
-      "mon": "07:30-22:00",
-      "tue": "07:30-22:00",
-      "wed": "07:30-22:00",
-      "thu": "07:30-23:00",
-      "fri": "07:30-15:00",
-      "sat": "closed"
-    }
-  },
-  "categories": [
-    {
-      "id": "coffee",
-      "emoji": "☕",
-      "name": {
-        "en": "Coffee",
-        "he": "קפה"
+
+    info: {
+      sample: true,      // a made-up café: no "Directions" button
+      notice: {
+        he: "בית קפה לדוגמה של nfc.mk. המנות, המחירים והאלרגנים הם דוגמה.",
+        ar: "مقهى تجريبي من nfc.mk. الأطباق والأسعار ومسببات الحساسية أمثلة فقط.",
+        en: "A sample café by nfc.mk. The dishes, prices and allergens are examples.",
+        ru: "Кафе-пример от nfc.mk. Блюда, цены и аллергены показаны для примера."
       },
-      "items": [
-        {
-          "id": "c01",
-          "emoji": "☕",
-          "price": 9,
-          "name": {
-            "en": "Espresso",
-            "he": "אספרסו"
-          },
-          "desc": {
-            "en": "A short, rich shot of our house blend.",
-            "he": "שוט קצר ועשיר מתערובת הבית."
-          },
-          "tags": [
-            {
-              "en": "Dairy free",
-              "he": "ללא חלב"
-            }
-          ],
-          "image": "images/c01.jpg"
-        },
-        {
-          "id": "c02",
-          "emoji": "☕",
-          "price": 15,
-          "name": {
-            "en": "Cappuccino",
-            "he": "קפוצ׳ינו"
-          },
-          "desc": {
-            "en": "Espresso with steamed milk and a smooth layer of foam.",
-            "he": "אספרסו עם חלב מוקצף ושכבת קצף חלקה."
-          },
-          "sizes": [
-            {
-              "name": {
-                "en": "Small",
-                "he": "קטן"
-              },
-              "price": 15
-            },
-            {
-              "name": {
-                "en": "Large",
-                "he": "גדול"
-              },
-              "price": 18
-            }
-          ],
-          "extras": [
-            {
-              "name": {
-                "en": "Oat milk",
-                "he": "חלב שיבולת שועל"
-              },
-              "price": 2
-            },
-            {
-              "name": {
-                "en": "Extra shot",
-                "he": "שוט נוסף"
-              },
-              "price": 3
-            }
-          ],
-          "featured": true,
-          "image": "images/c02.jpg"
-        },
-        {
-          "id": "c03",
-          "emoji": "☕",
-          "price": 16,
-          "name": {
-            "en": "Caffè Latte",
-            "he": "קפה לאטה"
-          },
-          "desc": {
-            "en": "Espresso with plenty of silky steamed milk.",
-            "he": "אספרסו עם הרבה חלב מוקצף וקטיפתי."
-          },
-          "sizes": [
-            {
-              "name": {
-                "en": "Small",
-                "he": "קטן"
-              },
-              "price": 16
-            },
-            {
-              "name": {
-                "en": "Large",
-                "he": "גדול"
-              },
-              "price": 19
-            }
-          ],
-          "extras": [
-            {
-              "name": {
-                "en": "Oat milk",
-                "he": "חלב שיבולת שועל"
-              },
-              "price": 2
-            },
-            {
-              "name": {
-                "en": "Extra shot",
-                "he": "שוט נוסף"
-              },
-              "price": 3
-            }
-          ],
-          "image": "images/c03.jpg"
-        },
-        {
-          "id": "c04",
-          "emoji": "☕",
-          "price": 12,
-          "name": {
-            "en": "Americano",
-            "he": "אמריקנו"
-          },
-          "desc": {
-            "en": "Espresso topped with hot water.",
-            "he": "אספרסו בתוספת מים חמים."
-          },
-          "tags": [
-            {
-              "en": "Dairy free",
-              "he": "ללא חלב"
-            }
-          ],
-          "image": "images/c04.jpg"
-        },
-        {
-          "id": "c05",
-          "emoji": "☕",
-          "price": 17,
-          "name": {
-            "en": "Flat White",
-            "he": "פלאט וייט"
-          },
-          "desc": {
-            "en": "A double shot with a thin layer of velvety milk.",
-            "he": "שוט כפול עם שכבה דקה של חלב קטיפתי."
-          },
-          "image": "images/c05.jpg"
-        },
-        {
-          "id": "c06",
-          "emoji": "🧋",
-          "price": 18,
-          "name": {
-            "en": "Iced Latte",
-            "he": "אייס לאטה"
-          },
-          "desc": {
-            "en": "Espresso and cold milk over ice.",
-            "he": "אספרסו וחלב קר על קרח."
-          },
-          "tags": [
-            "new"
-          ],
-          "extras": [
-            {
-              "name": {
-                "en": "Oat milk",
-                "he": "חלב שיבולת שועל"
-              },
-              "price": 2
-            },
-            {
-              "name": {
-                "en": "Extra shot",
-                "he": "שוט נוסף"
-              },
-              "price": 3
-            }
-          ],
-          "image": "images/c06.jpg"
-        }
-      ],
-      "layout": "rows"
-    },
-    {
-      "id": "noncoffee",
-      "emoji": "🥛",
-      "name": {
-        "en": "Non Coffee",
-        "he": "בלי קפה"
+      about: {
+        he: "קפה, ארוחות בוקר וקינוחים.",
+        ar: "قهوة وفطور وحلويات.",
+        en: "Coffee, breakfast and desserts.",
+        ru: "Кофе, завтраки и десерты."
       },
-      "items": [
-        {
-          "id": "n01",
-          "emoji": "🍫",
-          "price": 16,
-          "name": {
-            "en": "Hot Chocolate",
-            "he": "שוקו חם"
-          },
-          "desc": {
-            "en": "Real melted chocolate with steamed milk.",
-            "he": "שוקולד אמיתי מומס עם חלב חם."
-          },
-          "image": "images/n01.jpg"
-        },
-        {
-          "id": "n02",
-          "emoji": "🍵",
-          "price": 19,
-          "name": {
-            "en": "Matcha Latte",
-            "he": "מאצ׳ה לאטה"
-          },
-          "desc": {
-            "en": "Japanese matcha whisked with steamed milk.",
-            "he": "מאצ׳ה יפנית מוקצפת עם חלב חם."
-          },
-          "extras": [
-            {
-              "name": {
-                "en": "Oat milk",
-                "he": "חלב שיבולת שועל"
-              },
-              "price": 2
-            }
-          ],
-          "image": "images/n02.jpg"
-        },
-        {
-          "id": "n03",
-          "emoji": "🍋",
-          "price": 14,
-          "name": {
-            "en": "Fresh Orange Juice",
-            "he": "מיץ תפוזים סחוט"
-          },
-          "desc": {
-            "en": "Squeezed to order.",
-            "he": "נסחט במקום."
-          },
-          "sizes": [
-            {
-              "name": {
-                "en": "Small",
-                "he": "קטן"
-              },
-              "price": 14
-            },
-            {
-              "name": {
-                "en": "Large",
-                "he": "גדול"
-              },
-              "price": 18
-            }
-          ],
-          "tags": [
-            {
-              "en": "Vegan",
-              "he": "טבעוני"
-            }
-          ],
-          "image": "images/n03.jpg"
-        },
-        {
-          "id": "n04",
-          "emoji": "🍋",
-          "price": 14,
-          "name": {
-            "en": "Mint Lemonade",
-            "he": "לימונענע"
-          },
-          "desc": {
-            "en": "Fresh lemon, mint and ice, blended.",
-            "he": "לימון טרי, נענע וקרח, גרוס."
-          },
-          "tags": [
-            {
-              "en": "Vegan",
-              "he": "טבעוני"
-            }
-          ],
-          "image": "images/n04.jpg"
-        }
-      ],
-      "layout": "rows"
+      address: { he: "רחוב לדוגמה 1", ar: "شارع المثال 1", en: "1 Example Street", ru: "ул. Примерная, 1" },
+      wifi: { name: "LaLayl-Guest", password: "layla2026" },
+      week: {
+        sun: "07:30-22:00", mon: "07:30-22:00", tue: "07:30-22:00", wed: "07:30-22:00",
+        thu: "07:30-23:00", fri: "07:30-15:00", sat: "closed"
+      }
     },
-    {
-      "id": "food",
-      "emoji": "🥪",
-      "name": {
-        "en": "Food",
-        "he": "אוכל"
-      },
-      "items": [
-        {
-          "id": "f01",
-          "emoji": "🍳",
-          "price": 46,
-          "name": {
-            "en": "Shakshuka",
-            "he": "שקשוקה"
-          },
-          "desc": {
-            "en": "Eggs in a spiced tomato sauce, served with fresh bread.",
-            "he": "ביצים ברוטב עגבניות מתובל, מוגשת עם לחם טרי."
-          },
-          "ingredients": {
-            "en": [
-              "Eggs",
-              "Tomatoes",
-              "Peppers",
-              "Bread"
-            ],
-            "he": [
-              "ביצים",
-              "עגבניות",
-              "פלפלים",
-              "לחם"
-            ]
-          },
-          "tags": [
-            "popular"
-          ],
-          "image": "images/f01.jpg"
-        },
-        {
-          "id": "f02",
-          "emoji": "🥑",
-          "price": 38,
-          "name": {
-            "en": "Avocado Toast",
-            "he": "טוסט אבוקדו"
-          },
-          "desc": {
-            "en": "Sourdough with smashed avocado, lemon and chilli flakes.",
-            "he": "לחם מחמצת עם אבוקדו מעוך, לימון ופתיתי צ׳ילי."
-          },
-          "ingredients": {
-            "en": [
-              "Sourdough",
-              "Avocado",
-              "Lemon",
-              "Chilli"
-            ],
-            "he": [
-              "מחמצת",
-              "אבוקדו",
-              "לימון",
-              "צ׳ילי"
-            ]
-          },
-          "tags": [
-            {
-              "en": "Vegan",
-              "he": "טבעוני"
-            }
-          ],
-          "image": "images/f02.jpg"
-        },
-        {
-          "id": "f03",
-          "emoji": "🥐",
-          "price": 32,
-          "name": {
-            "en": "Croissant Sandwich",
-            "he": "כריך קרואסון"
-          },
-          "desc": {
-            "en": "Butter croissant with cheese, tomato and greens.",
-            "he": "קרואסון חמאה עם גבינה, עגבנייה וירוקים."
-          },
-          "ingredients": {
-            "en": [
-              "Croissant",
-              "Cheese",
-              "Tomato",
-              "Greens"
-            ],
-            "he": [
-              "קרואסון",
-              "גבינה",
-              "עגבנייה",
-              "ירוקים"
-            ]
-          },
-          "image": "images/f03.jpg"
-        }
-      ]
+
+    // The buttons on the main page, in this order; Wi-Fi and Google get the two large ones.
+    // A real café gives each one its address: { type: "instagram", url: "https://instagram.com/..." }. Here they only say what they would open
+    tap: {
+      tiles: [{ type: "wifi" }, { type: "google" }, { type: "instagram" }, { type: "tiktok" }, { type: "whatsapp" }]
     },
-    {
-      "id": "snack",
-      "emoji": "🥐",
-      "name": {
-        "en": "Snacks",
-        "he": "נשנושים"
+
+    categories: [
+      {
+        id: "coffee", layout: "rows", ground: { day: "#EFC592", night: "#3B2312" },
+        name: { he: "קפה", ar: "قهوة", en: "Coffee", ru: "Кофе" },
+        items: [
+          {
+            id: "c01", price: 9, dish: "dishes/c01", steam: [0.5, 0.36, 0.3], scale: 0.78, tone: "#5A3420", contains: [], vegan: true, goesWith: ["s01", "d01"],
+            name: { he: "אספרסו", ar: "إسبريسو", en: "Espresso", ru: "Эспрессо" },
+            desc: { he: "שוט קצר ועשיר מתערובת הבית.", ar: "شوت قصير وغني من خلطة البيت.", en: "A short, rich shot of our house blend.", ru: "Короткий насыщенный шот из нашей смеси." }
+          },
+          {
+            id: "c02", price: 15, dish: "dishes/c02", steam: [0.5, 0.32, 0.42], scale: 0.95, tone: "#96521F", contains: ["milk"], goesWith: ["s01", "s02"],
+            name: { he: "קפוצ׳ינו", ar: "كابتشينو", en: "Cappuccino", ru: "Капучино" },
+            desc: { he: "אספרסו עם חלב מוקצף ושכבת קצף חלקה.", ar: "إسبريسو مع حليب مبخّر وطبقة رغوة ناعمة.", en: "Espresso with steamed milk and a smooth layer of foam.", ru: "Эспрессо с горячим молоком и гладкой пенкой." },
+            sizes: [{ name: small, price: 15 }, { name: large, price: 18 }], extras: [oat, shot], featured: true
+          },
+          {
+            id: "c03", price: 16, dish: "dishes/c03", tall: true, steam: [0.5, 0.08, 0.3], scale: 1.12, tone: "#DDA36A", contains: ["milk"], goesWith: ["s02", "f03"],
+            name: { he: "קפה לאטה", ar: "كافيه لاتيه", en: "Caffè Latte", ru: "Латте" },
+            desc: { he: "אספרסו עם הרבה חלב מוקצף וקטיפתי.", ar: "إسبريسو مع الكثير من الحليب المبخّر المخملي.", en: "Espresso with plenty of silky steamed milk.", ru: "Эспрессо с большим количеством нежного молока." },
+            sizes: [{ name: small, price: 16 }, { name: large, price: 19 }], extras: [oat, shot]
+          },
+          {
+            id: "c04", price: 12, dish: "dishes/c04", steam: [0.42, 0.29, 0.38], scale: 0.82, tone: "#2C5A4D", contains: [], vegan: true, goesWith: ["f03", "s02"],
+            name: { he: "אמריקנו", ar: "أمريكانو", en: "Americano", ru: "Американо" },
+            desc: { he: "אספרסו בתוספת מים חמים.", ar: "إسبريسو مع ماء ساخن.", en: "Espresso topped with hot water.", ru: "Эспрессо с горячей водой." }
+          },
+          {
+            id: "c05", price: 17, dish: "dishes/c05", steam: [0.5, 0.32, 0.4], scale: 0.9, tone: "#4C6E5F", contains: ["milk"], goesWith: ["s01", "d02"],
+            name: { he: "פלאט וייט", ar: "فلات وايت", en: "Flat White", ru: "Флэт уайт" },
+            desc: { he: "שוט כפול עם שכבה דקה של חלב קטיפתי.", ar: "شوت مزدوج مع طبقة رقيقة من الحليب المخملي.", en: "A double shot with a thin layer of velvety milk.", ru: "Двойной шот с тонким слоем бархатистого молока." }
+          },
+          {
+            id: "c06", price: 18, dish: "dishes/c06", tall: true, scale: 1, tone: "#2A6878", contains: ["milk"], goesWith: ["d03", "s02"],
+            name: { he: "אייס לאטה", ar: "آيس لاتيه", en: "Iced Latte", ru: "Айс-латте" },
+            desc: { he: "אספרסו וחלב קר על קרח.", ar: "إسبريسو وحليب بارد على الثلج.", en: "Espresso and cold milk over ice.", ru: "Эспрессо и холодное молоко со льдом." },
+            tags: ["new"], extras: [oat, shot]
+          }
+        ]
       },
-      "items": [
-        {
-          "id": "s01",
-          "emoji": "🥐",
-          "price": 12,
-          "name": {
-            "en": "Butter Croissant",
-            "he": "קרואסון חמאה"
+      {
+        id: "drinks", layout: "rows", ground: { day: "#CBDD9A", night: "#20341A" },
+        name: { he: "שתייה", ar: "مشروبات", en: "Drinks", ru: "Напитки" },
+        items: [
+          {
+            id: "n01", price: 16, dish: "dishes/n01", steam: [0.41, 0.3, 0.42], scale: 0.88, tone: "#7B3F2C", contains: ["milk"], goesWith: ["s01", "d02"],
+            name: { he: "שוקו חם", ar: "شوكولاتة ساخنة", en: "Hot Chocolate", ru: "Горячий шоколад" },
+            desc: { he: "שוקולד אמיתי מומס עם חלב חם.", ar: "شوكولاتة حقيقية ذائبة مع حليب ساخن.", en: "Real melted chocolate with steamed milk.", ru: "Настоящий растопленный шоколад с горячим молоком." }
           },
-          "desc": {
-            "en": "Flaky and baked fresh every morning.",
-            "he": "פריך ונאפה טרי כל בוקר."
+          {
+            id: "n02", price: 19, dish: "dishes/n02", tall: true, scale: 1, tone: "#EBB2BF", contains: ["milk"], goesWith: ["d01", "s02"],
+            name: { he: "מאצ׳ה לאטה", ar: "ماتشا لاتيه", en: "Matcha Latte", ru: "Матча-латте" },
+            desc: { he: "מאצ׳ה יפנית מוקצפת עם חלב.", ar: "ماتشا يابانية مخفوقة مع الحليب.", en: "Japanese matcha whisked with milk.", ru: "Японская матча, взбитая с молоком." },
+            extras: [oat]
           },
-          "image": "images/s01.jpg"
-        },
-        {
-          "id": "s02",
-          "emoji": "🍰",
-          "price": 16,
-          "name": {
-            "en": "Banana Bread",
-            "he": "עוגת בננה"
+          {
+            id: "n03", price: 14, dish: "dishes/n03", scale: 0.86, tone: "#F29A2E", contains: [], vegan: true, goesWith: ["f01", "f02"],
+            name: { he: "מיץ תפוזים סחוט", ar: "عصير برتقال طازج", en: "Fresh Orange Juice", ru: "Свежий апельсиновый сок" },
+            desc: { he: "נסחט במקום.", ar: "يُعصر عند الطلب.", en: "Squeezed to order.", ru: "Выжимаем при заказе." },
+            sizes: [{ name: small, price: 14 }, { name: large, price: 18 }]
           },
-          "desc": {
-            "en": "A thick slice, lightly toasted.",
-            "he": "פרוסה עבה, קלויה קלות."
-          },
-          "image": "images/s02.jpg"
-        }
-      ]
-    },
-    {
-      "id": "dessert",
-      "emoji": "🍰",
-      "name": {
-        "en": "Desserts",
-        "he": "קינוחים"
+          {
+            id: "n04", price: 14, dish: "dishes/n04", tall: true, scale: 1.1, tone: "#C6D84E", contains: [], vegan: true, goesWith: ["f01", "f03"],
+            name: { he: "לימונענע", ar: "ليموناضة بالنعناع", en: "Mint Lemonade", ru: "Лимонад с мятой" },
+            desc: { he: "לימון טרי, נענע וקרח, גרוס.", ar: "ليمون طازج ونعناع وثلج مجروش.", en: "Fresh lemon, mint and ice, blended.", ru: "Свежий лимон, мята и лёд, всё взбито." }
+          }
+        ]
       },
-      "items": [
-        {
-          "id": "d01",
-          "emoji": "🍰",
-          "price": 26,
-          "name": {
-            "en": "Cheesecake",
-            "he": "עוגת גבינה"
+      {
+        id: "food", ground: { day: "#F4AE90", night: "#47180F" },
+        name: { he: "אוכל", ar: "طعام", en: "Food", ru: "Еда" },
+        items: [
+          {
+            id: "f01", price: 46, dish: "dishes/f01", steam: [0.42, 0.46, 0.42], tone: "#BE3820", contains: ["eggs", "gluten"], vegetarian: true, goesWith: ["n03", "n04"],
+            name: { he: "שקשוקה", ar: "شكشوكة", en: "Shakshuka", ru: "Шакшука" },
+            desc: { he: "ביצים ברוטב עגבניות מתובל, מוגשת עם לחם טרי.", ar: "بيض في صلصة طماطم متبّلة، مع خبز طازج.", en: "Eggs in a spiced tomato sauce, served with fresh bread.", ru: "Яйца в пряном томатном соусе, со свежим хлебом." },
+            ingredients: { he: ["ביצים", "עגבניות", "פלפלים", "לחם"], ar: ["بيض", "طماطم", "فلفل", "خبز"], en: ["Eggs", "Tomatoes", "Peppers", "Bread"], ru: ["Яйца", "Помидоры", "Перец", "Хлеб"] },
+            tags: ["popular"]
           },
-          "desc": {
-            "en": "Creamy baked cheesecake on a biscuit base.",
-            "he": "עוגת גבינה אפויה וקרמית על בסיס ביסקוויט."
+          {
+            id: "f02", price: 38, dish: "dishes/f02", tone: "#A9C24B", contains: ["gluten"], vegan: true, goesWith: ["c04", "n03"],
+            name: { he: "טוסט אבוקדו", ar: "توست أفوكادو", en: "Avocado Toast", ru: "Тост с авокадо" },
+            desc: { he: "לחם מחמצת עם אבוקדו מעוך, לימון ופתיתי צ׳ילי.", ar: "خبز العجين المخمّر مع أفوكادو مهروس وليمون ورقائق الفلفل الحار.", en: "Sourdough with smashed avocado, lemon and chilli flakes.", ru: "Хлеб на закваске с авокадо, лимоном и хлопьями чили." },
+            ingredients: { he: ["מחמצת", "אבוקדו", "לימון", "צ׳ילי"], ar: ["خبز مخمّر", "أفوكادو", "ليمون", "فلفل حار"], en: ["Sourdough", "Avocado", "Lemon", "Chilli"], ru: ["Хлеб на закваске", "Авокадо", "Лимон", "Чили"] }
           },
-          "image": "images/d01.jpg"
-        },
-        {
-          "id": "d02",
-          "emoji": "🍫",
-          "price": 22,
-          "name": {
-            "en": "Chocolate Brownie",
-            "he": "בראוניז שוקולד"
+          {
+            id: "f03", price: 32, dish: "dishes/f03", tone: "#38754F", contains: ["milk", "eggs", "gluten"], vegetarian: true, goesWith: ["c02", "n04"],
+            name: { he: "כריך קרואסון", ar: "ساندويش كرواسون", en: "Croissant Sandwich", ru: "Сэндвич на круассане" },
+            desc: { he: "קרואסון חמאה עם גבינה, עגבנייה וירוקים.", ar: "كرواسون بالزبدة مع جبن وطماطم وأوراق خضراء.", en: "Butter croissant with cheese, tomato and greens.", ru: "Масляный круассан с сыром, помидором и зеленью." },
+            ingredients: { he: ["קרואסון", "גבינה", "עגבנייה", "ירוקים"], ar: ["كرواسون", "جبن", "طماطم", "أوراق خضراء"], en: ["Croissant", "Cheese", "Tomato", "Greens"], ru: ["Круассан", "Сыр", "Помидор", "Зелень"] }
+          }
+        ]
+      },
+      {
+        id: "bakery", ground: { day: "#F6D273", night: "#42300C" },
+        name: { he: "מאפים", ar: "مخبوزات", en: "Bakery", ru: "Выпечка" },
+        items: [
+          {
+            id: "s01", price: 12, dish: "dishes/s01", tone: "#7FA6CC", contains: ["milk", "eggs", "gluten"], vegetarian: true, goesWith: ["c02", "n01"],
+            name: { he: "קרואסון חמאה", ar: "كرواسون بالزبدة", en: "Butter Croissant", ru: "Масляный круассан" },
+            desc: { he: "פריך ונאפה טרי כל בוקר.", ar: "هشّ ويُخبز طازجًا كل صباح.", en: "Flaky and baked fresh every morning.", ru: "Слоёный, печём каждое утро." }
           },
-          "desc": {
-            "en": "Warm, fudgy and served with a scoop of ice cream if you like.",
-            "he": "חם ועשיר, אפשר עם כדור גלידה."
+          {
+            id: "s02", price: 16, dish: "dishes/s02", tone: "#F3D25A", contains: ["milk", "eggs", "gluten"], vegetarian: true, goesWith: ["c03", "c04"],
+            name: { he: "עוגת בננה", ar: "كعكة الموز", en: "Banana Bread", ru: "Банановый хлеб" },
+            desc: { he: "פרוסה עבה, קלויה קלות.", ar: "شريحة سميكة محمّصة قليلًا.", en: "A thick slice, lightly toasted.", ru: "Толстый ломоть, слегка поджаренный." }
+          }
+        ]
+      },
+      {
+        id: "dessert", ground: { day: "#F2B9C4", night: "#431727" },
+        name: { he: "קינוחים", ar: "حلويات", en: "Desserts", ru: "Десерты" },
+        items: [
+          {
+            id: "d01", price: 26, dish: "dishes/d01", tone: "#35509A", contains: ["milk", "eggs", "gluten"], vegetarian: true, goesWith: ["c01", "n02"],
+            name: { he: "עוגת גבינה", ar: "تشيز كيك", en: "Cheesecake", ru: "Чизкейк" },
+            desc: { he: "עוגת גבינה אפויה וקרמית על בסיס ביסקוויט.", ar: "تشيز كيك مخبوزة وكريمية على قاعدة بسكويت.", en: "Creamy baked cheesecake on a biscuit base.", ru: "Нежный запечённый чизкейк на песочной основе." }
           },
-          "extras": [
-            {
-              "name": {
-                "en": "Vanilla ice cream",
-                "he": "גלידת וניל"
-              },
-              "price": 6
-            }
-          ],
-          "image": "images/d02.jpg"
-        },
-        {
-          "id": "d03",
-          "emoji": "🧇",
-          "price": 34,
-          "name": {
-            "en": "Belgian Waffle",
-            "he": "וופל בלגי"
+          {
+            id: "d02", price: 22, dish: "dishes/d02", tone: "#EE9FB2", contains: ["milk", "eggs", "gluten"], vegetarian: true, goesWith: ["c05", "c01"],
+            name: { he: "בראוניז שוקולד", ar: "براوني بالشوكولاتة", en: "Chocolate Brownie", ru: "Шоколадный брауни" },
+            desc: { he: "חם ועשיר, אפשר עם כדור גלידה.", ar: "دافئ وغني، ويمكن إضافة كرة آيس كريم.", en: "Warm and fudgy, with a scoop of ice cream if you like.", ru: "Тёплый и насыщенный, можно с шариком мороженого." },
+            extras: [{ name: { he: "גלידת וניל", ar: "آيس كريم فانيليا", en: "Vanilla ice cream", ru: "Ванильное мороженое" }, price: 6 }]
           },
-          "desc": {
-            "en": "With your choice of Nutella, Lotus or pistachio.",
-            "he": "עם נוטלה, לוטוס או פיסטוק לבחירה."
-          },
-          "image": "images/d03.jpg"
-        }
-      ]
-    }
-  ]
-};
-window.MENU_CONFIG.homeUrl = "index.html";
+          {
+            id: "d03", price: 34, dish: "dishes/d03", tone: "#DDA83F", contains: ["milk", "eggs", "gluten", "nuts"], vegetarian: true, goesWith: ["c06", "n01"],
+            name: { he: "וופל בלגי", ar: "وافل بلجيكي", en: "Belgian Waffle", ru: "Бельгийская вафля" },
+            desc: { he: "עם נוטלה, לוטוס או פיסטוק לבחירה.", ar: "مع نوتيلا أو لوتس أو فستق حسب اختياركم.", en: "With your choice of Nutella, Lotus or pistachio.", ru: "С «Нутеллой», «Лотусом» или фисташкой на выбор." }
+          }
+        ]
+      }
+    ]
+  };
+})();

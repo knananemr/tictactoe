@@ -79,7 +79,7 @@ def test_every_colour_carries_lettering():
     def light(rgb):
         r, g, b = (v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in (int(c) / 255 for c in rgb))
         return r * 0.2126 + g * 0.7152 + b * 0.0722
-    js = (Path(cut.__file__).parents[2] / "menu/menu.js").read_text("utf-8")
+    js = (Path(cut.__file__).parents[2] / "demo/menu.js").read_text("utf-8")
     inks = [light(re.search(rf"{n} = \[(\d+), (\d+), (\d+)\]", js).groups()) for n in ("DARK", "PALE")]
     for t in cut.TONES:
         ground = light(int(t[i:i + 2], 16) for i in (1, 3, 5))
