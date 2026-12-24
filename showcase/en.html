@@ -39,9 +39,9 @@
 <link rel="apple-touch-icon" href="img/icon-180.png?91a83e">
 <link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?f7f32f">
+<link rel="stylesheet" href="page.css?d29b0e">
 <script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") ? "js walks" : "js"</script>
-<script src="page.js?07a29a" defer onerror="document.documentElement.className = ''"></script>
+<script src="page.js?ed332f" defer onerror="document.documentElement.className = ''"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -180,10 +180,10 @@
       <p>Put the right plate at each spot your customers pass, from the moment they sit down to the moment they leave.</p>
       <fieldset class="count">
         <legend>How many plates do you need?</legend>
-        <label><input type="radio" name="count" value="1"><span><b>1</b> ₪200</span></label>
-        <label><input type="radio" name="count" value="2"><span><b>2</b> ₪300</span></label>
-        <label><input type="radio" name="count" value="5" checked><span><b>5</b> ₪500 <em>Recommended</em></span></label>
-        <label><input type="radio" name="count" value="10"><span><b>10</b> ₪800</span></label>
+        <label><input id="set-1" type="radio" name="count" value="1"><span><b>1</b> ₪200</span></label>
+        <label><input id="set-2" type="radio" name="count" value="2"><span><b>2</b> ₪300</span></label>
+        <label><input id="set-5" type="radio" name="count" value="5" checked><span><b>5</b> ₪500 <em>Recommended</em></span></label>
+        <label><input id="set-10" type="radio" name="count" value="10"><span><b>10</b> ₪800</span></label>
       </fieldset>
     </div>
 
@@ -326,12 +326,12 @@
       <p class="field"><label for="f-place">Business name</label><input id="f-place" name="place" autocomplete="organization" required aria-describedby="e-place"><span class="error" id="e-place" hidden>Please add your business name</span></p>
       </div>
       <fieldset class="chips"><legend>Which plates are you interested in?</legend>
-        <label><input type="checkbox" name="plates" value="Bit"><span>Bit</span></label>
-        <label><input type="checkbox" name="plates" value="Instagram"><span>Instagram</span></label>
-        <label><input type="checkbox" name="plates" value="Google review"><span>Google review</span></label>
-        <label><input type="checkbox" name="plates" value="Wi-Fi"><span><span class="nb">Wi-Fi</span></span></label>
-        <label><input type="checkbox" name="plates" value="Menu"><span>Menu</span></label>
-        <label><input type="checkbox" name="plates" value="Not sure yet"><span>Not sure yet</span></label>
+        <label><input id="want-bit" type="checkbox" name="plates" value="Bit"><span>Bit</span></label>
+        <label><input id="want-instagram" type="checkbox" name="plates" value="Instagram"><span>Instagram</span></label>
+        <label><input id="want-google" type="checkbox" name="plates" value="Google review"><span>Google review</span></label>
+        <label><input id="want-wifi" type="checkbox" name="plates" value="Wi-Fi"><span><span class="nb">Wi-Fi</span></span></label>
+        <label><input id="want-menu" type="checkbox" name="plates" value="Menu"><span>Menu</span></label>
+        <label><input id="want-unsure" type="checkbox" name="plates" value="Not sure yet"><span>Not sure yet</span></label>
       </fieldset>
       <p class="field"><label for="f-more">Anything else? (optional)</label><textarea id="f-more" name="more" rows="2"></textarea></p>
       <button class="btn" type="submit"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>Send on WhatsApp</button>

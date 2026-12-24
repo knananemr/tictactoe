@@ -186,10 +186,10 @@
       <p>[[שימו את הלוחית הנכונה בכל מקום שהלקוחות עוברים בו, מהרגע שהם מתיישבים ועד שהם יוצאים.||Put the right plate at each spot your customers pass, from the moment they sit down to the moment they leave.]]</p>
       <fieldset class="count">
         <legend>[[כמה לוחיות אתם צריכים?||How many plates do you need?]]</legend>
-        <label><input type="radio" name="count" value="1"><span><b>1</b> ₪200</span></label>
-        <label><input type="radio" name="count" value="2"><span><b>2</b> ₪300</span></label>
-        <label><input type="radio" name="count" value="5" checked><span><b>5</b> ₪500 <em>[[מומלץ||Recommended]]</em></span></label>
-        <label><input type="radio" name="count" value="10"><span><b>10</b> ₪800</span></label>
+        <label><input id="set-1" type="radio" name="count" value="1"><span><b>1</b> ₪200</span></label>
+        <label><input id="set-2" type="radio" name="count" value="2"><span><b>2</b> ₪300</span></label>
+        <label><input id="set-5" type="radio" name="count" value="5" checked><span><b>5</b> ₪500 <em>[[מומלץ||Recommended]]</em></span></label>
+        <label><input id="set-10" type="radio" name="count" value="10"><span><b>10</b> ₪800</span></label>
       </fieldset>
     </div>
 
@@ -335,12 +335,12 @@
       <p class="field"><label for="f-place">[[שם העסק||Business name]]</label><input id="f-place" name="place" autocomplete="organization" required aria-describedby="e-place"><span class="error" id="e-place" hidden>[[חסר שם העסק||Please add your business name]]</span></p>
       </div>
       <fieldset class="chips"><legend>[[אילו לוחיות מעניינות אתכם?||Which plates are you interested in?]]</legend>
-        <label><input type="checkbox" name="plates" value="[[ביט||Bit]]"><span>[[ביט||Bit]]</span></label>
-        <label><input type="checkbox" name="plates" value="[[אינסטגרם||Instagram]]"><span>[[אינסטגרם||Instagram]]</span></label>
-        <label><input type="checkbox" name="plates" value="[[ביקורות בגוגל||Google review]]"><span>[[ביקורות בגוגל||Google review]]</span></label>
-        <label><input type="checkbox" name="plates" value="Wi-Fi"><span>Wi-Fi</span></label>
-        <label><input type="checkbox" name="plates" value="[[תפריט||Menu]]"><span>[[תפריט||Menu]]</span></label>
-        <label><input type="checkbox" name="plates" value="[[עוד לא בטוחים||Not sure yet]]"><span>[[עוד לא בטוחים||Not sure yet]]</span></label>
+        <label><input id="want-bit" type="checkbox" name="plates" value="[[ביט||Bit]]"><span>[[ביט||Bit]]</span></label>
+        <label><input id="want-instagram" type="checkbox" name="plates" value="[[אינסטגרם||Instagram]]"><span>[[אינסטגרם||Instagram]]</span></label>
+        <label><input id="want-google" type="checkbox" name="plates" value="[[ביקורות בגוגל||Google review]]"><span>[[ביקורות בגוגל||Google review]]</span></label>
+        <label><input id="want-wifi" type="checkbox" name="plates" value="Wi-Fi"><span>Wi-Fi</span></label>
+        <label><input id="want-menu" type="checkbox" name="plates" value="[[תפריט||Menu]]"><span>[[תפריט||Menu]]</span></label>
+        <label><input id="want-unsure" type="checkbox" name="plates" value="[[עוד לא בטוחים||Not sure yet]]"><span>[[עוד לא בטוחים||Not sure yet]]</span></label>
       </fieldset>
       <p class="field"><label for="f-more">[[עוד משהו? (לא חובה)||Anything else? (optional)]]</label><textarea id="f-more" name="more" rows="2"></textarea></p>
       <button class="btn" type="submit"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>[[שליחה בוואטסאפ||Send on WhatsApp]]</button>

@@ -222,8 +222,9 @@
     var lines = [words.ask, words.askName + ": " + field.name.value.trim(), words.askPlace + ": " + field.place.value.trim()];
     if (plates.length) lines.push(words.askPlates + ": " + plates.join(", "));
     if (more) lines.push(words.askMore + ": " + more);
-    var url = wa + encodeURIComponent(lines.join("\n"));
-    if (matchMedia("(hover: hover)").matches) open(url, "_blank", "noopener"); else location.href = url;
+    var a = document.createElement("a"); a.href = wa + encodeURIComponent(lines.join("\n"));
+    if (matchMedia("(hover: hover)").matches) { a.target = "_blank"; a.rel = "noopener"; }
+    document.body.appendChild(a); a.click(); a.remove();
     $("#f-note").textContent = words.sent;
   });
 })();
