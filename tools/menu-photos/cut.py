@@ -6,9 +6,12 @@
 photos/001.jpg becomes dishes/001-s.webp and dishes/001-l.webp: the dish alone, with a soft shadow, standing where the
 round table expects it. Every dish also gets a screen colour. A photo that can't be cut well stays an ordinary photo.
 Look at check.jpg before anyone else sees the menu.
+
+tools/menu-import uses this file too, so a whole client site comes out of one command.
 """
 import argparse
 import hashlib
+import io
 import os
 import re
 import sys
@@ -17,7 +20,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageCms, ImageDraw, ImageFont, ImageOps
 
 try:  # iPhone photos (HEIC)
     from pillow_heif import register_heif_opener
@@ -31,8 +34,9 @@ NOT_DISHES = {"logo", "banner"}
 # BiRefNet, small version, MIT licence
 MODEL = "https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx"
 MODEL_SHA = "5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333"
-MODEL_FILE = Path.home() / ".cache/nfc-mk/birefnet-small.onnx"
+CACHE = Path.home() / ".cache/nfc-mk"
 
+MOST = 3000                 # larger photos are shrunk to this first
 SIZE = 1200                 # the large picture; the small one is 720
 WIDTH, FOOT = 0.80, 0.61    # a dish is up to 80% as wide as its picture and stands 61% from the top (demo/round.js)
 
@@ -42,34 +46,90 @@ TONES = ["#BE3820", "#35509A", "#F29A2E", "#38754F", "#EE9FB2", "#2A6878", "#F3D
 
 
 class Skip(Exception):
-    """This photo stays an ordinary photo, and why."""
+    """This photo stays an ordinary photo, and why. `box`: where the dish is in it, when that is known."""
+    def __init__(self, why, box=None):
+        super().__init__(why)
+        self.box = box
+
+
+# ---------- the photo ----------
+def open_photo(file):
+    """The photo the way a phone shows it: upright, in its true colours. And a mask, when its background is already see-through."""
+    im = ImageOps.exif_transpose(Image.open(file))
+    icc, own = im.info.get("icc_profile"), None
+    if "A" in im.getbands() or "transparency" in im.info:
+        im = im.convert("RGBA")
+        own = im.getchannel("A")
+        white = Image.new("RGB", im.size, "white")
+        white.paste(im, mask=own)
+        im = white
+    if icc and im.mode in ("RGB", "CMYK", "L"):     # an iPhone saves more colours than a web page expects: without this they come out dull
+        try:
+            im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"), outputMode="RGB")
+        except (ImageCms.PyCMSError, OSError):
+            pass
+    im = im.convert("RGB")
+    for i in (im, own):
+        if i:
+            i.thumbnail((MOST, MOST), Image.LANCZOS)
+    if own:
+        own = np.asarray(own)
+        if (own < 16).mean() < 0.02 or (own > 240).mean() < 0.02:
+            own = None
+    return np.asarray(im), own
+
+
+def round_photo(rgb, box=None, size=800):
+    """The square around the dish. The menu shows a photo that stays a photo as a round plate."""
+    h, w = rgb.shape[:2]
+    x0, y0, x1, y1 = box or (0, 0, w, h)
+    side = int(min(w, h, max(x1 - x0, y1 - y0) * 1.15))
+    x, y = (int(np.clip((a + b - side) / 2, 0, n - side)) for a, b, n in ((x0, x1, w), (y0, y1, h)))
+    part = rgb[y:y + side, x:x + side]
+    return cv2.resize(part, (size, size), interpolation=cv2.INTER_AREA) if side > size else part
 
 
 # ---------- finding the dish ----------
 def load_model():
-    """Returns see(photo): for every pixel, how surely it belongs to the dish (0 to 255)."""
-    import onnxruntime
-    if not MODEL_FILE.exists():
-        print("First run: fetching the model that finds the dish (224 MB).", flush=True)
-        MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
-        part = MODEL_FILE.with_suffix(".part")
-        urllib.request.urlretrieve(MODEL, part)
-        if hashlib.sha256(part.read_bytes()).hexdigest() != MODEL_SHA:
-            part.unlink()
-            sys.exit("The model did not arrive whole. Run the command again.")
-        part.rename(MODEL_FILE)
-    options = onnxruntime.SessionOptions()
-    options.enable_cpu_mem_arena = options.enable_mem_pattern = False      # a little slower, but 7 GB of memory instead of 12
-    net = onnxruntime.InferenceSession(str(MODEL_FILE), options, providers=["CPUExecutionProvider"])
-    name = net.get_inputs()[0].name
+    """
+    Returns see(photo): for every pixel, how surely it belongs to the dish (0 to 255).
+    What it saw is kept, so a second run over the same photos takes seconds. The model is only loaded for a photo it hasn't seen.
+    """
+    net, seen = [], CACHE / "seen"
     mean, std = np.float32([0.485, 0.456, 0.406]), np.float32([0.229, 0.224, 0.225])
 
+    def wake():
+        import onnxruntime
+        file = CACHE / "birefnet-small.onnx"
+        if not file.exists():
+            print("First run: fetching the model that finds the dish (224 MB).", flush=True)
+            CACHE.mkdir(parents=True, exist_ok=True)
+            part = file.with_suffix(".part")
+            urllib.request.urlretrieve(MODEL, part)
+            if hashlib.sha256(part.read_bytes()).hexdigest() != MODEL_SHA:
+                part.unlink()
+                sys.exit("The model did not arrive whole. Run the command again.")
+            part.rename(file)
+        options = onnxruntime.SessionOptions()
+        options.enable_cpu_mem_arena = options.enable_mem_pattern = False      # a little slower, but 7 GB of memory instead of 12
+        return onnxruntime.InferenceSession(str(file), options, providers=["CPUExecutionProvider"])
+
     def see(rgb):
+        kept = seen / (hashlib.sha256(f"{MODEL_SHA} {rgb.shape}".encode() + rgb.tobytes()).hexdigest()[:32] + ".png")
+        if kept.exists():
+            return np.asarray(Image.open(kept))
+        if not net:
+            net.append(wake())
         x = cv2.resize(rgb, (1024, 1024), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        y = net.run([net.get_outputs()[-1].name], {name: ((x - mean) / std).transpose(2, 0, 1)[None]})[0].squeeze()
+        y = net[0].run([net[0].get_outputs()[-1].name], {net[0].get_inputs()[0].name: ((x - mean) / std).transpose(2, 0, 1)[None]})[0].squeeze()
         if y.min() < 0 or y.max() > 1:
             y = 1 / (1 + np.exp(-y))
-        return cv2.resize((y * 255).astype(np.uint8), rgb.shape[1::-1], interpolation=cv2.INTER_CUBIC)
+        m = cv2.resize((y * 255).astype(np.uint8), rgb.shape[1::-1], interpolation=cv2.INTER_CUBIC)
+        seen.mkdir(parents=True, exist_ok=True)
+        part = kept.with_suffix(".part")
+        Image.fromarray(m).save(part, "PNG")
+        part.rename(kept)
+        return m
     return see
 
 
@@ -103,9 +163,9 @@ def find_dish(rgb, see):
     x0, y0, x1, y1 = box_of(solid)
     for side, run in (("left", solid[:, :2]), ("right", solid[:, -2:]), ("top", solid[:2].T), ("bottom", solid[-2:].T)):
         if run.any(1).sum() > 0.06 * max(x1 - x0, y1 - y0):
-            raise Skip(f"the dish is cut off at the {side} edge of the photo")
+            raise Skip(f"the dish is cut off at the {side} edge of the photo", (x0, y0, x1, y1))
     if max(x1 - x0, y1 - y0) < 300:
-        raise Skip("the dish is too small in it")
+        raise Skip("the dish is too small in it", (x0, y0, x1, y1))
     return m
 
 
@@ -177,6 +237,11 @@ def small(rgba, size=720):
     pm = cv2.resize(pm, (size, size), interpolation=cv2.INTER_AREA)
     pm[..., :3] *= 255 / np.maximum(pm[..., 3:], 1)
     return (pm + 0.5).clip(0, 255).astype(np.uint8)
+
+
+def save(rgba, out, key):
+    Image.fromarray(rgba, "RGBA").save(out / f"{key}-l.webp", quality=84, method=6, alpha_quality=90)
+    Image.fromarray(small(rgba), "RGBA").save(out / f"{key}-s.webp", quality=82, method=6, alpha_quality=88)
 
 
 # ---------- the colour of the screen ----------
@@ -257,18 +322,14 @@ def main():
     see, done, used, left = load_model(), {}, [], []
     for f in files:
         try:
-            rgb = np.asarray(ImageOps.exif_transpose(Image.open(f)).convert("RGB"))
-            if max(rgb.shape) > 3000:
-                k = 3000 / max(rgb.shape)
-                rgb = cv2.resize(rgb, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-            rgba, tall = cut(rgb, find_dish(rgb, see))
+            rgb, own = open_photo(f)
+            rgba, tall = cut(rgb, find_dish(rgb, see) if own is None else own)
         except (Skip, OSError) as e:
             left.append(f"{f.name}: {e if isinstance(e, Skip) else 'the file could not be read'}. It stays an ordinary photo.")
             print(left[-1], flush=True)
             continue
         done[f.stem] = {"rgba": small(rgba, 520), "tone": pick_tone(rgba, used), "tall": tall}
-        Image.fromarray(rgba, "RGBA").save(a.out / f"{f.stem}-l.webp", quality=84, method=6, alpha_quality=90)
-        Image.fromarray(small(rgba), "RGBA").save(a.out / f"{f.stem}-s.webp", quality=82, method=6, alpha_quality=88)
+        save(rgba, a.out, f.stem)
         print(f'{f.stem}: tone {done[f.stem]["tone"]}{", tall" if tall else ""}', flush=True)
     if done:
         check_sheet(done, a.check)

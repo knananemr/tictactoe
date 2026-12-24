@@ -5,13 +5,15 @@
     python3 tools/menu-import/import_menu.py --out DIR everything.zip
 
 Inputs can be the sheet, zips, photos and folders, in any mix. The look comes from
-demo/, so a design change there reaches the next import too.
+demo/, so a design change there reaches the next import too. The dishes are cut out of
+their photos by tools/menu-photos.
 
 Nothing is guessed. A row with something missing is left out and listed in report.md.
 Exit code: 0 = complete, 1 = built, but something must be fixed, 2 = could not build.
 """
 import argparse
 import datetime as dt
+import hashlib
 import html
 import io
 import json
@@ -19,19 +21,20 @@ import re
 import shutil
 import sys
 import zipfile
+from itertools import permutations
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 from openpyxl import load_workbook
-from PIL import Image, ImageOps
+from PIL import Image
 
-try:  # iPhone photos (HEIC)
-    from pillow_heif import register_heif_opener
-    register_heif_opener()
-except ImportError:
-    pass
+sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "menu-photos"))
+import cut  # noqa: E402
+import pictures  # noqa: E402
 
 DESIGN = Path(__file__).resolve().parents[2] / "demo"
+PLAIN = "#A9683A"       # the screen's colour when no dish has a photo, as in demo/menu.js
+SAMPLE = {"README.md", "config.js", "index.html", "menu.html", "icon.png", "share.jpg", "dishes"}      # what belongs to the made-up café in it
 PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
 MAX_FILE = 60 * 1024 * 1024
 MAX_TOTAL = 1024 * 1024 * 1024
@@ -55,7 +58,10 @@ BIZ_LABELS = {
 DAYS = {"ראשון": "sun", "שני": "mon", "שלישי": "tue", "רביעי": "wed", "חמישי": "thu", "שישי": "fri", "שבת": "sat"}
 DAY_EN = {"sun": "Sunday", "mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday", "sat": "Saturday"}
 BADGES = {"חדש": "new", "הכי נמכר": "popular", "מומלץ": "featured"}
-DIETS = {"טבעוני": "Vegan", "צמחוני": "Vegetarian", "חריף": "Spicy", "ללא גלוטן": "Gluten free", "ללא חלב": "Dairy free"}
+# The menu writes "vegan" and "spicy" next to a dish by itself, but uses "vegetarian" only to filter by. It reads the English word
+# "Vegetarian" as that same mark and shows nothing, so the label for it has another word.
+MARKS = {"טבעוני": "vegan", "צמחוני": "vegetarian", "חריף": "spicy"}
+LABELS = {"צמחוני": "Veggie", "ללא גלוטן": "Gluten free", "ללא חלב": "Dairy free"}
 STATUSES = {"זמין": None, "לא זמין היום": "soldOut", "מוסתר": "hidden"}
 LAYOUTS = {"תמונות גדולות": None, "רשימה קצרה": "rows"}
 LINK_HOSTS = {
@@ -71,13 +77,17 @@ class CannotBuild(Exception):
 
 class Report:
     def __init__(self):
-        self.fix, self.check = [], []
+        self.fix, self.check, self.lists = [], [], {}
 
     def must(self, msg):
         self.fix.append(msg)
 
     def note(self, msg):
         self.check.append(msg)
+
+    def add(self, what, who):
+        """For a remark that fits many items: they share one line."""
+        self.lists.setdefault(what, []).append(who)
 
 
 # ---------- reading cells ----------
@@ -154,23 +164,25 @@ def link(kind, raw, rep):
 
 
 def phone(raw, kind, rep):
-    """Digits with the country code (Israel when it starts with 0)."""
+    """The number with its country code (Israel when it starts with 0). A toll-free 1-800 number stays as it is."""
     d = re.sub(r"\D", "", raw)
+    if kind == "phone" and re.fullmatch(r"1[78]00\d{6}", d):
+        return d
+    if kind == "phone" and re.fullmatch(r"\*?\d{4,5}", re.sub(r"[\s-]", "", raw)):
+        rep.must(f'Business: "{raw}" is a short number. An iPhone does not call those from a web page, so the button was left out. Is there a full number?')
+        return ""
     if raw.strip().startswith("+") or d.startswith("972"):
         d = re.sub(r"^9720", "972", d)
     elif d.startswith("00"):
         d = d[2:]
     elif d.startswith("0"):
         d = "972" + d[1:]
-    elif kind == "phone" and re.fullmatch(r"\*?\d{4,5}|1[78]00\d{6}", raw.replace("-", "").replace(" ", "")):
-        rep.must(f'Business: "{raw}" is a short or toll-free number, which the page cannot dial yet. The button was left out.')
-        return ""
     else:
         d = ""
     if not 10 <= len(d) <= 15:
         rep.must(f'Business: the {kind} number "{raw}" does not look complete. The button was left out.')
         return ""
-    return d
+    return "+" + d
 
 
 # ---------- collecting files ----------
@@ -239,7 +251,13 @@ def read_business(ws, rep):
             rep.note(f"Business: no English {what}. The Hebrew one shows instead.")
 
     tiles = []
-    for k in ("instagram", "google", "tiktok", "whatsapp", "facebook", "phone", "website"):
+    if he["wifi"]:
+        tiles.append({"type": "wifi", "network": he["wifi"], "password": he["wifipw"]})
+        if not he["wifipw"]:
+            rep.note("Business: the Wi-Fi has no password. Is it an open network?")
+    elif he["wifipw"]:
+        rep.must("Business: there is a Wi-Fi password but no network name. The button was left out.")
+    for k in ("google", "instagram", "tiktok", "whatsapp", "facebook", "phone", "website"):
         if not he[k]:
             continue
         if k in ("whatsapp", "phone"):
@@ -250,17 +268,9 @@ def read_business(ws, rep):
             u = link(k, he[k], rep)
             if u:
                 tiles.append({"type": k, "url": u})
-    if he["wifi"]:
-        tiles.append({"type": "wifi", "network": he["wifi"], "password": he["wifipw"]})
-        if not he["wifipw"]:
-            rep.note("Business: the Wi-Fi has no password. Is it an open network?")
-    elif he["wifipw"]:
-        rep.must("Business: there is a Wi-Fi password but no network name. The button was left out.")
-    if len(tiles) > 5:
-        rep.must("Business: the page fits 5 buttons. Left out: " + ", ".join(t["type"] for t in tiles[5:]) + ".")
-        tiles = tiles[:5]
-    elif len(tiles) < 2:
-        rep.note(f"Business: only {len(tiles)} button(s) on the main page. 2 to 5 looks best.")
+    for k, what in (("wifi", "guest Wi-Fi"), ("google", "Google review link")):
+        if not he[k]:
+            rep.note(f"Business: no {what}. It would get one of the two large buttons on the main page.")
 
     week, bad = {}, []
     for label, key in DAYS.items():
@@ -283,7 +293,7 @@ def read_business(ws, rep):
         week = {}
     biz = {"name": both(he["name"], en["name"]), "hint": both(he["hint"], en["hint"]),
            "address": both(he["address"], en["address"]), "map": link("map", he["map"], rep) if he["map"] else "",
-           "phone": he["phone"] if any(t["type"] == "phone" for t in tiles) else "", "tiles": tiles, "week": week}
+           "tiles": tiles, "week": week}
     return biz
 
 
@@ -305,7 +315,7 @@ def read_categories(ws, rep):
         elif LAYOUTS.get(look):
             c["layout"] = LAYOUTS[look]
         if not en:
-            rep.note(f'Categories: "{he}" has no English name.')
+            rep.add("Categories without an English name (the Hebrew one shows instead)", he)
         cats[he] = c
     return cats
 
@@ -373,7 +383,7 @@ def read_menu(ws, cats, sizes, extras, rep):
                 got.append({"name": sizes[s], "price": p})
         if main is None and not got and not probs:
             probs.append("no price")
-        for k, allowed in (("status", STATUSES), ("badge", BADGES), ("diet1", DIETS), ("diet2", DIETS)):
+        for k, allowed in (("status", STATUSES), ("badge", BADGES), ("diet1", {**MARKS, **LABELS}), ("diet2", {**MARKS, **LABELS})):
             if v[k] and v[k] not in allowed:
                 probs.append(f'"{v[k]}" is not one of the options')
         picked = [v["extra" + n] for n in "1234" if v["extra" + n]]
@@ -390,9 +400,9 @@ def read_menu(ws, cats, sizes, extras, rep):
             rep.note(f'{who}: the same name is also item {seen_names[v["name_he"]]}.')
         seen_names.setdefault(v["name_he"], code)
         if not v["name_en"]:
-            rep.note(f"{who}: no English name. The Hebrew one shows instead.")
-        if bool(v["ing_he"]) != bool(v["ing_en"]) or bool(v["desc_he"]) != bool(v["desc_en"]):
-            rep.note(f"{who}: the description or ingredients are filled in one language only.")
+            rep.add("Items without an English name (the Hebrew one shows instead)", code)
+        elif bool(v["ing_he"]) != bool(v["ing_en"]) or bool(v["desc_he"]) != bool(v["desc_en"]):
+            rep.add("Items with a description or ingredients in one language only", code)
 
         it = {"id": code, "price": min(s["price"] for s in got) if got else main, "name": both(v["name_he"], v["name_en"])}
         if v["desc_he"] or v["desc_en"]:
@@ -405,12 +415,19 @@ def read_menu(ws, cats, sizes, extras, rep):
         ing = {k: split_list(v["ing_" + k]) for k in ("he", "en") if v["ing_" + k]}
         if ing:
             it["ingredients"] = ing
-        tags = [BADGES[v["badge"]]] if v["badge"] and BADGES[v["badge"]] != "featured" else []
-        tags += [{"he": d, "en": DIETS[d]} for d in dict.fromkeys((v["diet1"], v["diet2"])) if d]
+        tags = []
+        if v["badge"] == "מומלץ":
+            it["featured"] = True
+            tags.append({"he": "מומלץ", "en": "Recommended"})
+        elif v["badge"]:
+            tags.append(BADGES[v["badge"]])
+        for d in dict.fromkeys((v["diet1"], v["diet2"])):
+            if d in MARKS:
+                it[MARKS[d]] = True
+            if d in LABELS:
+                tags.append({"he": d, "en": LABELS[d]})
         if tags:
             it["tags"] = tags
-        if BADGES.get(v["badge"]) == "featured":
-            it["featured"] = True
         if STATUSES.get(v["status"]):
             it[STATUSES[v["status"]]] = True
         cats[v["cat"]]["items"].append(it)
@@ -422,25 +439,9 @@ def read_menu(ws, cats, sizes, extras, rep):
 
 
 # ---------- photos ----------
-def save_photo(data, dest, box):
-    with Image.open(io.BytesIO(data)) as im:
-        im = ImageOps.exif_transpose(im)
-        if im.mode in ("RGBA", "LA", "P"):
-            im = im.convert("RGBA")
-            flat = Image.new("RGB", im.size, "white")
-            flat.paste(im, mask=im.getchannel("A"))
-            im = flat
-        im = im.convert("RGB")
-        size = im.size
-        im.thumbnail(box, Image.LANCZOS)
-        # Saved fresh, so the phone's location data is not published with the photo.
-        im.save(dest, "JPEG", quality=82, optimize=True, progressive=True)
-    return size
-
-
-def place_photos(photos, others, cats, codes_known, img_dir, rep):
-    items = {i["id"]: i for c in cats.values() for i in c["items"]}
-    brand, used = {}, {}
+def place_photos(photos, others, items, codes_known, stay_round, see, site, rep):
+    """Gives every item its picture. Returns what each dish looks like (to choose its colour by), and the logo and banner."""
+    looks, brand, used = {}, {}, {}
     for name, data in sorted(photos):
         stem = Path(name).stem.strip().lower()
         key = stem.zfill(3) if stem.isdigit() else stem
@@ -451,111 +452,169 @@ def place_photos(photos, others, cats, codes_known, img_dir, rep):
         if key in used:
             rep.must(f'Photos "{used[key]}" and "{name}" are both for {key}. The first one was used.')
             continue
-        box = {"logo": (480, 480), "banner": (1600, 1600)}.get(key, (1000, 1000))
         try:
-            w, h = save_photo(data, img_dir / f"{key}.jpg", box)
+            rgb, own = cut.open_photo(io.BytesIO(data))
         except Exception as e:  # any unreadable picture must not stop the import
-            (img_dir / f"{key}.jpg").unlink(missing_ok=True)
             rep.must(f'Photo "{name}" could not be opened ({type(e).__name__}). Please send it again.')
             continue
         used[key] = name
-        if max(w, h) < (200 if key == "logo" else 600):
-            rep.note(f'Photo "{name}" is small ({w}x{h}) and may look blurry.')
+        h, w = rgb.shape[:2]
+        if max(w, h) < {"logo": 200, "banner": 1200}.get(key, 600):
+            rep.add("Small photos, which may look blurry", f"{name} ({w}x{h})")
         if key in ("logo", "banner"):
-            brand[key] = f"images/{key}.jpg"
-        else:
-            items[key]["image"] = f"images/{key}.jpg"
-    if others:
-        rep.note("Files that were not used: " + ", ".join(sorted(others)) + ".")
-    bare = [i for i in items if "image" not in items[i]]
-    if bare:
-        rep.note(f"{len(bare)} item(s) have no photo: " + ", ".join(bare) + ".")
-    if "logo" not in brand:
-        rep.note("No logo.jpg. The page shows the first letters of the name instead.")
-    return brand, len([k for k in used if k in items])
+            brand[key] = rgb
+            continue
+        # Pictures are always saved fresh, so the phone's location data is not published with them.
+        try:
+            if stay_round & {key, "all"}:
+                raise cut.Skip("")
+            rgba, tall = cut.cut(rgb, cut.find_dish(rgb, see) if own is None else own)
+            cut.save(rgba, site / "dishes", key)
+            items[key].update({"dish": f"dishes/{key}", **({"tall": True} if tall else {})})
+            looks[key] = cut.small(rgba, 520)
+        except cut.Skip as e:
+            square = cut.round_photo(rgb, e.box)
+            Image.fromarray(square).save(site / "images" / f"{key}.webp", quality=82, method=6)
+            items[key]["image"] = f"images/{key}.webp"
+            looks[key] = pictures.as_plate(square)
+            if str(e):
+                rep.add("Shown as round photos", f"{name} ({e})")
+        print(f'{name}: {"cut out" if "dish" in items[key] else "a round photo"}', flush=True)
+    for name in sorted(others):
+        rep.add("Files that were not used", name)
+    for i in items:
+        if i not in looks:
+            rep.add("Items without a photo", i)
+    return looks, brand
+
+
+def set_table(cats):
+    """
+    The dishes for the round table, the front one first. Seven is what fits.
+    What the café recommends comes first, then what is new, then the rest: always from the category that has the fewest there, so it is never a table of coffees.
+    A dish that was cut out of its photo stands better than a round photo.
+    """
+    kind = {i["id"]: c for c in cats.values() for i in c["items"]}
+    there = [i for c in sorted(cats.values(), key=lambda c: "layout" in c) for i in c["items"] if "dish" in i or "image" in i]      # plates before cups
+    there = [i for i in there if "soldOut" not in i and "hidden" not in i]
+    liked = lambda i: "featured" in i or "popular" in i.get("tags", [])
+    picks = []
+    for wanted in (liked, lambda i: "new" in i.get("tags", []), lambda i: "dish" in i, lambda i: True):
+        while len(picks) < 7 and (rest := [i for i in there if wanted(i) and i not in picks]):
+            picks.append(min(rest, key=lambda i: sum(kind[p["id"]] is kind[i["id"]] for p in picks)))
+    if len(picks) < 3:      # the menu then opens without a table
+        return []
+    front = max(picks, key=lambda i: ("layout" not in kind[i["id"]], liked(i), "dish" in i))      # a large plate, not a cup
+
+    def same(order):
+        """How many dishes stand next to one of their own kind."""
+        return sum((kind[a["id"]] is kind[b["id"]]) + 0.5 * ("tall" in a and "tall" in b) for a, b in zip(order, order[1:] + order[:1]))
+    return min(([front, *p] for p in permutations([i for i in picks if i is not front])), key=same)
+
+
+def tidy_lists(cats, rep):
+    """A short list stands three next to each other, each under its photo. With many photos missing it looks torn, so it becomes the ordinary list."""
+    for he, c in cats.items():
+        shown = [i for i in c["items"] if "hidden" not in i]
+        with_photo = sum("dish" in i or "image" in i for i in shown)
+        if "layout" in c and 0 < with_photo < 0.75 * len(shown):
+            del c["layout"]
+            rep.add("Short lists shown as an ordinary list until more of their items have a photo", he)
+
+
+def colour(ring, items, looks):
+    """A screen colour for every dish with a photo. The table comes first, so that neighbours on it get different ones."""
+    used = []
+    for i in dict.fromkeys([i["id"] for i in ring] + [i for i in items if i in looks]):
+        items[i]["tone"] = cut.pick_tone(looks[i], used)
 
 
 # ---------- writing the site ----------
-def theme_block(src):
-    """The `theme: {...}` part of a demo config, copied as it is."""
-    m = re.search(r'"?theme"?\s*:\s*\{', src)
-    if not m:
-        raise CannotBuild("The design in demo/ has changed: its theme settings were not found.")
-    depth = 0
-    for i in range(m.end() - 1, len(src)):
-        depth += {"{": 1, "}": -1}.get(src[i], 0)
-        if not depth:
-            return src[m.end() - 1:i + 1]
-    raise CannotBuild("The design in demo/ has changed: its theme settings could not be read.")
-
-
-def config_js(data, theme):
-    # "<" is escaped so no text from the sheet can end the script or add HTML.
-    body = json.dumps(data, ensure_ascii=False, indent=2).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    return "window.MENU_CONFIG = " + body[:-2] + ',\n  "theme": ' + theme + "\n};\n"
-
-
 def swap(src, pattern, new, what):
-    out, n = re.subn(pattern, lambda _: new, src, count=1, flags=re.S)
+    out, n = re.subn(pattern, lambda _: new, src, flags=re.S)
     if n != 1:
         raise CannotBuild(f"The design in demo/ has changed: {what} was not found.")
     return out
 
 
-def write_site(out, biz, cats, brand, live):
-    main_src = (DESIGN / "index.html").read_text("utf-8")
-    menu_src = (DESIGN / "menu.html").read_text("utf-8")
-    conf_src = (DESIGN / "config.js").read_text("utf-8")
-    block = r"/\*\s*\* CLIENT CONFIG.*?\*/\s*window\.MENU_CONFIG = \{.*?\n\};\n"
-    found = re.search(block, main_src, re.S)
-    if not found:
-        raise CannotBuild("The design in demo/ has changed: the main page settings were not found.")
-
-    b = {"name": biz["name"], **brand}
-    base = {"brand": b, "languages": ["he", "en"], "defaultLang": "he"}
-    contact = {"map": biz["map"]}
-    info = {"address": biz["address"], **({"week": biz["week"]} if biz["week"] else {})}
-    main = {**base, "tap": {"demo": False, "menuUrl": "menu.html", **({"menuHint": biz["hint"]} if biz["hint"] else {}),
-                            "tiles": biz["tiles"], "contact": contact}, "info": info}
-    menu = {**base, "currency": "₪", "tap": {"demo": False, "menuUrl": "index.html", "socials": [], "contact": contact},
-            "info": {**info, "phone": biz["phone"]}, "categories": [c for c in cats.values() if c["items"]]}
-
+def page(file, biz, tone, live, version):
+    """index.html or menu.html of the demo, with this business in it instead of the made-up café."""
     e = lambda s: html.escape(s, quote=True)
-    he, en = biz["name"].get("he", ""), biz["name"].get("en", "")
-    title = e(he or en)
-    pair = e(" · ".join(x for x in (he, en) if x))
-    sub = e(biz["hint"].get("he", "") or "התפריט המלא שלנו")
-    og = f'<meta name="description" content="{sub}">\n<meta property="og:type" content="website">\n<meta property="og:title" content="{pair}">\n<meta property="og:description" content="{sub}">\n'
-
-    page = swap(main_src, block, config_js(main, theme_block(found[0])), "the main page settings")
-    page = swap(page, r"<!-- PUBLIC DEMO.*?-->\n", og, "the demo note")
-    page = swap(page, r"<title>.*?</title>", f"<title>{title}</title>", "the main page title")
-    m = swap(menu_src, r"<title>.*?</title>", f"<title>תפריט · {title}</title>", "the menu title")
-    m = swap(m, r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{pair}">', "the menu link preview")
+    names = [n for n in (biz["name"].get("he"), biz["name"].get("en")) if n]
+    about = e(biz["hint"].get("he") or "התפריט, הקישורים ושעות הפתיחה במקום אחד")
+    out = (DESIGN / file).read_text("utf-8")
+    out = swap(out, "<title>.*?</title>", f"<title>{e(names[0]) if names else ''}</title>", "the title")
+    out = swap(out, '<meta name="description" content=".*?">', f'<meta name="description" content="{about}">', "the description")
+    out = swap(out, '<meta name="theme-color" content=".*?">', f'<meta name="theme-color" content="{tone}">', "the browser's colour")
+    out = swap(out, '<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{e(" · ".join(names))}">', "the title for shared links")
+    out = swap(out, '<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{about}">', "the text for shared links")
+    out = swap(out, '<meta property="og:image" content=".*?">\n', f'<meta property="og:image" content="{e(live)}share.jpg">\n' if live else "", "the picture for shared links")
     if live:
-        page, m = (swap(p, r'\s*<meta name="robots" content="noindex">', "", "the noindex tag") for p in (page, m))
-    (out / "index.html").write_text(page, "utf-8")
-    (out / "menu.html").write_text(m, "utf-8")
-    (out / "config.js").write_text(config_js(menu, theme_block(conf_src)), "utf-8")
-    for f in ("menu.js", "menu.css"):
-        shutil.copyfile(DESIGN / f, out / f)
+        out = swap(out, '<meta name="robots" content="noindex">\n', "", "the noindex tag")
+    out, n = re.subn(r'((?:href|src)="[\w-]+\.(?:css|js))\?\d+"', rf'\1?{version}"', out)
+    if not n:
+        raise CannotBuild('The design in demo/ has changed: the numbers after "?" were not found.')
+    return out
 
 
-def report_text(biz, stats, n_photos, n_cats, rep):
+def config_js(biz, cats, ring):
+    info = {k: biz[k] for k in ("address", "week") if biz[k]}
+    data = {
+        "brand": {"name": biz["name"]}, "languages": ["he", "en"], "defaultLang": "he", "staffLang": "he", "currency": "₪",
+        **({"ring": {"day": [i["id"] for i in ring]}} if ring else {}),
+        "info": {**({"about": biz["hint"]} if biz["hint"] else {}), **info},
+        "tap": {"tiles": biz["tiles"], **({"contact": {"map": biz["map"]}} if biz["map"] else {})},
+        "categories": [c for c in cats.values() if c["items"]],
+    }
+    # "<" is escaped so no text from the sheet can end the script or add HTML.
+    body = json.dumps(data, ensure_ascii=False, indent=2).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    return ("/* Made from the café's menu sheet by tools/menu-import. What else can stand here is explained in demo/README.md */\n"
+            f"window.MENU_CONFIG = {body};\n")
+
+
+def write_site(site, biz, cats, ring, brand, live):
+    for f in DESIGN.iterdir():
+        if f.is_dir() and f.name not in SAMPLE:
+            shutil.copytree(f, site / f.name)
+        elif f.name not in SAMPLE and not f.name.startswith("."):
+            shutil.copyfile(f, site / f.name)
+    (site / "config.js").write_text(config_js(biz, cats, ring), "utf-8")
+    front = ring[0] if ring else next((i for c in cats.values() for i in c["items"] if "tone" in i), None)
+    tone, dish = front["tone"] if front else PLAIN, pictures.dish_picture(site, front)
+    pictures.save_icon(site / "icon.png", dish, tone, brand.get("logo"))
+    pictures.save_share(site / "share.jpg", dish, tone, brand.get("banner"))
+    # Phones and web hosts keep files for a while. The mark after "?" is new whenever something changed, so old and new never mix.
+    code = b"".join(f.read_bytes() for f in sorted(site.iterdir()) if f.suffix in (".js", ".css"))
+    for f in ("index.html", "menu.html"):
+        (site / f).write_text(page(f, biz, tone, live, hashlib.sha256(code).hexdigest()[:6]), "utf-8")
+    for f in ("dishes", "images"):
+        if not any((site / f).iterdir()):
+            (site / f).rmdir()
+
+
+def report_text(biz, cats, stats, ring, looks, cuts, rep):
     name = biz["name"].get("en") or biz["name"].get("he") or "(no name)"
+    called = lambda i: i["name"].get("en") or i["name"]["he"]
     lines = [f"# {name}: import report", "",
-             f'{stats["added"]} of {stats["filled"]} items are in the menu, in {n_cats} categories, with {n_photos} photos.', "",
+             f'{stats["added"]} of {stats["filled"]} items are in the menu, in {sum(bool(c["items"]) for c in cats.values())} categories, with {len(looks)} photos.', "",
              "**Ready.**" if not rep.fix else f"**Not ready: {len(rep.fix)} thing(s) to fix.**"]
-    for title, rows in (("Must be fixed", rep.fix), ("Worth a look", rep.check)):
+    if cuts:
+        lines += ["", f"Look at check.jpg first: {cuts} dishes were cut out of their photos by a program. One that came out badly can stay a round photo: import again with `--round` and its code."]
+    if ring:
+        lines += ["", "On the round table, the front one first: " + ", ".join(called(i) for i in ring) + "."]
+    for title, rows in (("Must be fixed", rep.fix), ("Worth a look", rep.check + [f"{what}: {', '.join(who)}." for what, who in rep.lists.items()])):
         if rows:
             lines += ["", f"## {title}", *(f"- {r}" for r in rows)]
     return "\n".join(lines) + "\n"
 
 
-def build(inputs, out, live=False):
+def build(inputs, out, live="", stay_round=(), see=None):
     out = Path(out)
     if out.exists() and (not out.is_dir() or any(out.iterdir())):
         raise CannotBuild(f"{out} is not empty. Choose a new folder.")
+    if live and not re.fullmatch(r"https?://[^\s/\"'<>]+(/[^\s\"'<>]*)?", live):
+        raise CannotBuild(f"{live} is not a web address. It looks like https://example.com/cafe/")
+    live = live and re.sub(r"[^/]+\.html$", "", live).rstrip("/") + "/"
     (sheet_name, sheet), photos, others = collect(inputs)
     try:
         wb = load_workbook(io.BytesIO(sheet), data_only=True)
@@ -571,12 +630,25 @@ def build(inputs, out, live=False):
     codes, stats = read_menu(wb[T_MENU], cats, sizes, extras, rep)
     if not stats["added"]:
         raise CannotBuild("No item could be added.\n" + "\n".join(f"- {m}" for m in rep.fix or ["The Menu tab is empty."]))
+    stay_round = {c.zfill(3) if c.isdigit() else c.lower() for c in stay_round}
+    if wrong := sorted(stay_round - codes - {"all"}):
+        raise CannotBuild(f'--round: no item has the code {", ".join(wrong)}.')
+    for f in ("index.html", "menu.html"):       # a changed design shows now, not after all the photos were cut
+        page(f, biz, PLAIN, live, "")
     # The site goes in its own folder, so the report is never uploaded with it.
     site = out / "site"
-    (site / "images").mkdir(parents=True)
-    brand, n_photos = place_photos(photos, others, cats, codes, site / "images", rep)
-    write_site(site, biz, cats, brand, live)
-    txt = report_text(biz, stats, n_photos, sum(bool(c["items"]) for c in cats.values()), rep)
+    for f in ("dishes", "images"):
+        (site / f).mkdir(parents=True)
+    items = {i["id"]: i for c in cats.values() for i in c["items"]}
+    looks, brand = place_photos(photos, others, items, codes, stay_round, see or cut.load_model(), site, rep)
+    ring = set_table(cats)
+    tidy_lists(cats, rep)
+    colour(ring, items, looks)
+    write_site(site, biz, cats, ring, brand, live)
+    done = {i: {"rgba": looks[i], "tone": items[i]["tone"]} for i in sorted(looks) if "dish" in items[i]}
+    if done:
+        cut.check_sheet(done, out / "check.jpg")
+    txt = report_text(biz, cats, stats, ring, looks, len(done), rep)
     (out / "report.md").write_text(txt, "utf-8")
     return rep, txt
 
@@ -584,15 +656,16 @@ def build(inputs, out, live=False):
 def main():
     ap = argparse.ArgumentParser(description="Client menu sheet + photos -> website")
     ap.add_argument("inputs", nargs="+", help="the sheet, a zip, photos or a folder")
-    ap.add_argument("--out", required=True, help="a new folder: gets site/ and report.md")
-    ap.add_argument("--live", action="store_true", help="for the real site: let Google list it")
+    ap.add_argument("--out", required=True, help="a new folder: gets site/, report.md and check.jpg")
+    ap.add_argument("--round", default="", metavar="CODES", help="items whose photo stays a round photo, like 004,012, or: all")
+    ap.add_argument("--live", default="", metavar="ADDRESS", help="for the real site, its address: lets Google list it and gives the shared link a picture")
     a = ap.parse_args()
     try:
-        rep, txt = build(a.inputs, a.out, a.live)
+        rep, txt = build(a.inputs, a.out, a.live, split_list(a.round))
     except CannotBuild as e:
         print(f"Could not build the site: {e}", file=sys.stderr)
         return 2
-    print(txt)
+    print("\n" + txt)
     return 1 if rep.fix else 0
 
 
