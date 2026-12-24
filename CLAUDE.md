@@ -8,6 +8,7 @@ Personal projects workspace on macOS.
 - `tictactoe.py` — terminal-based Tic-Tac-Toe game
 - `qr-menu/` — QR-code digital menu template (Hebrew + English, view-only); per-client content lives in `qr-menu/config.js`
 - `demo/` — live café website (made-up La Layl Café): `index.html` is the main page (what a tap on the plate opens), `menu.html` the same page opened at the menu. Also the template for a real café: per-café content lives in `demo/config.js`, guide in `demo/README.md`. `tools/menu-photos/` cuts dishes out of a café's photos for it
+- `tools/menu-import/` — turns a client's filled menu sheet and photos into their website, using the design in `demo/`; see its README
 - `showcase/` — nfc.mk products showcase page: `index.html` (Hebrew, the default, right to left) and `en.html` (English). Edit `en.html`, then run `python3 showcase/tools/make-hebrew.py` to rebuild `index.html`. `he.html` only redirects old links to the Hebrew page
 
 ## GitHub
