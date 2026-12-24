@@ -540,7 +540,7 @@ def swap(src, pattern, new, what):
 def page(file, biz, tone, live, version):
     """index.html or menu.html of the demo, with this business in it instead of the made-up café."""
     e = lambda s: html.escape(s, quote=True)
-    names = [n for n in (biz["name"].get("he"), biz["name"].get("en")) if n]
+    names = list(dict.fromkeys(n for n in (biz["name"].get("he"), biz["name"].get("en")) if n))
     about = e(biz["hint"].get("he") or "התפריט, הקישורים ושעות הפתיחה במקום אחד")
     out = (DESIGN / file).read_text("utf-8")
     out = swap(out, "<title>.*?</title>", f"<title>{e(names[0]) if names else ''}</title>", "the title")
@@ -640,7 +640,11 @@ def build(inputs, out, live="", stay_round=(), see=None):
     for f in ("dishes", "images"):
         (site / f).mkdir(parents=True)
     items = {i["id"]: i for c in cats.values() for i in c["items"]}
-    looks, brand = place_photos(photos, others, items, codes, stay_round, see or cut.load_model(), site, rep)
+    try:
+        looks, brand = place_photos(photos, others, items, codes, stay_round, see or cut.load_model(), site, rep)
+    except cut.NoModel as e:
+        shutil.rmtree(site)
+        raise CannotBuild(f"{e} With --round all it is not needed: every photo then stays a round photo.")
     ring = set_table(cats)
     tidy_lists(cats, rep)
     colour(ring, items, looks)

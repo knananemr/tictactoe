@@ -52,6 +52,10 @@ class Skip(Exception):
         self.box = box
 
 
+class NoModel(Exception):
+    """The model that finds the dish could not be fetched."""
+
+
 # ---------- the photo ----------
 def open_photo(file):
     """The photo the way a phone shows it: upright, in its true colours. And a mask, when its background is already see-through."""
@@ -105,10 +109,13 @@ def load_model():
             print("First run: fetching the model that finds the dish (224 MB).", flush=True)
             CACHE.mkdir(parents=True, exist_ok=True)
             part = file.with_suffix(".part")
-            urllib.request.urlretrieve(MODEL, part)
+            try:
+                urllib.request.urlretrieve(MODEL, part)
+            except OSError as e:
+                raise NoModel(f"The model that finds the dish could not be fetched ({e}).")
             if hashlib.sha256(part.read_bytes()).hexdigest() != MODEL_SHA:
                 part.unlink()
-                sys.exit("The model did not arrive whole. Run the command again.")
+                raise NoModel("The model that finds the dish did not arrive whole. Run the command again.")
             part.rename(file)
         options = onnxruntime.SessionOptions()
         options.enable_cpu_mem_arena = options.enable_mem_pattern = False      # a little slower, but 7 GB of memory instead of 12
@@ -328,6 +335,8 @@ def main():
             left.append(f"{f.name}: {e if isinstance(e, Skip) else 'the file could not be read'}. It stays an ordinary photo.")
             print(left[-1], flush=True)
             continue
+        except NoModel as e:
+            sys.exit(str(e))
         done[f.stem] = {"rgba": small(rgba, 520), "tone": pick_tone(rgba, used), "tall": tall}
         save(rgba, a.out, f.stem)
         print(f'{f.stem}: tone {done[f.stem]["tone"]}{", tall" if tall else ""}', flush=True)

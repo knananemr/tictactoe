@@ -2,17 +2,19 @@
 
 Cuts each dish out of its photo, so it can stand on the round table of the menu (`demo/`).
 
+For a new client, use `tools/menu-import`: it makes the whole site from their sheet and photos, and uses this tool by itself. Use this one alone to add photos to a menu that already exists.
+
 ```
 pip install -r tools/menu-photos/requirements.txt
 python3 tools/menu-photos/cut.py photos/ demo/dishes/ --config demo/config.js
 ```
 
-- `photos/` holds `001.jpg`, `002.jpg` ... named by item code, like for the import tool. JPG, PNG, WebP and iPhone HEIC work.
+- `photos/` holds `001.jpg`, `002.jpg` ... named by item code, like for the import tool. JPG, PNG, WebP and iPhone HEIC work. A PNG whose background was already removed is used as it is.
 - `dishes/` gets two pictures per dish: small (`-s.webp`) and large (`-l.webp`), with nothing behind them and a soft shadow.
 - `--config` fills in the menu's settings: the cut-out picture, a screen colour (`tone`), and `tall` for a tall glass. A colour that is already there stays.
 - `check.jpg` shows every cut-out on its colour. **Look at it before anyone else sees the menu**, and change a `tone` by hand where another one looks better.
 
-The first run fetches a 224 MB model (BiRefNet, MIT licence) into `~/.cache/nfc-mk`. Everything runs on your own computer; no photo is sent anywhere. It needs about 7 GB of free memory and 15 to 25 seconds per photo.
+The first run fetches a 224 MB model (BiRefNet, MIT licence) into `~/.cache/nfc-mk`. Everything runs on your own computer; no photo is sent anywhere. It needs about 7 GB of free memory and up to half a minute per photo. What it saw is kept in the same place (`seen/`), so a second run over the same photos takes seconds.
 
 ## A photo that works
 

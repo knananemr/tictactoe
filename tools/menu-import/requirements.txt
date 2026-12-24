@@ -1,4 +1,2 @@
+-r ../menu-photos/requirements.txt
 openpyxl>=3.1
-Pillow>=10.1
-pillow-heif>=0.16
-pytest>=8

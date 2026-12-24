@@ -27,7 +27,9 @@ The main page adds three files to the menu: `home.js`, `home.css` and `qr.js` (d
 
 ## Make it a café's own menu
 
-Copy this folder and change `config.js` and the photos. In `index.html` and `menu.html`, change the café's name and the few words about it at the top: the title and what WhatsApp shows for the link. `share.jpg` is the picture it shows, and its address there has to be the full one.
+From a filled menu sheet and photos, `tools/menu-import` makes the whole site by itself, everything below included.
+
+By hand: copy this folder and change `config.js` and the photos. In `index.html` and `menu.html`, change the café's name and the few words about it at the top: the title and what WhatsApp shows for the link. `share.jpg` is the picture it shows, and its address there has to be the full one.
 
 The settings files written for the older menu work here as they are. The colours in their `theme` are not used, because every dish brings its own colour.
 

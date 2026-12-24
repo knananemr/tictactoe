@@ -1,10 +1,14 @@
 """Tests without the big model: the dish is drawn, and "seeing" it is faked."""
+import io
 import re
+import sys
+import types
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
+from PIL import Image, ImageCms
 
 import cut
 
@@ -73,6 +77,69 @@ def test_dish_cut_off_by_the_photo(x, side):
 def test_empty_photo():
     with pytest.raises(cut.Skip, match="no dish"):
         cut.find_dish(np.zeros((600, 800, 3), np.uint8), lambda part: np.zeros(part.shape[:2], np.uint8))
+
+
+def saved(im, kind="PNG", **more):
+    buf = io.BytesIO()
+    im.save(buf, kind, **more)
+    return buf
+
+
+def test_photo_is_upright():
+    ex = Image.Exif()
+    ex[0x0112] = 6      # the phone was held upright and says so
+    rgb, own = cut.open_photo(saved(Image.new("RGB", (4000, 3000), "red"), "JPEG", exif=ex))
+    assert rgb.shape == (3000, 2250, 3) and own is None
+
+
+def test_photo_has_its_true_colours():
+    """A colour profile in which red and green have changed places: what is saved as red has to come out green."""
+    icc = bytearray(ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes())
+    r, g = icc.index(b"rXYZ", 128) + 4, icc.index(b"gXYZ", 128) + 4
+    icc[r:r + 8], icc[g:g + 8] = icc[g:g + 8], icc[r:r + 8]
+    rgb, _ = cut.open_photo(saved(Image.new("RGB", (40, 40), (255, 0, 0)), icc_profile=bytes(icc)))
+    assert rgb[20, 20, 1] > 240 and rgb[20, 20, 0] < 40
+
+
+def test_see_through_background_is_the_mask():
+    rgb, m = photo(plate)
+    im = Image.fromarray(rgb)
+    im.putalpha(Image.fromarray(m))
+    seen, own = cut.open_photo(saved(im))
+    assert (own == m).all() and (seen[5, 5] == 255).all()
+    im.putalpha(255)        # nothing is see-through: an ordinary photo
+    assert cut.open_photo(saved(im))[1] is None
+
+
+def test_round_photo_is_the_part_with_the_dish():
+    rgb, _ = photo(plate)
+    part = cut.round_photo(rgb, (220, 223, 820, 637))
+    assert part.shape == (690, 690, 3) and (part[345, 345] == [240, 236, 230]).all()
+    assert cut.round_photo(rgb).shape == (800, 800, 3)
+
+
+def test_second_run_does_not_look_again(tmp_path, monkeypatch):
+    looks = []
+
+    class Session:
+        def __init__(self, *a, **k):
+            pass
+
+        def get_inputs(self):
+            return [types.SimpleNamespace(name="photo")]
+        get_outputs = get_inputs
+
+        def run(self, *a):
+            looks.append(1)
+            return [np.full((1, 1, 1024, 1024), 0.5, np.float32)]
+    monkeypatch.setitem(sys.modules, "onnxruntime", types.SimpleNamespace(SessionOptions=types.SimpleNamespace, InferenceSession=Session))
+    monkeypatch.setattr(cut, "CACHE", tmp_path)
+    (tmp_path / "birefnet-small.onnx").touch()
+    rgb, _ = photo(plate)
+    first, again = cut.load_model()(rgb), cut.load_model()(rgb)
+    assert len(looks) == 1 and first.shape == rgb.shape[:2] and (first == again).all()
+    cut.load_model()(rgb[10:])
+    assert len(looks) == 2
 
 
 def test_every_colour_carries_lettering():
