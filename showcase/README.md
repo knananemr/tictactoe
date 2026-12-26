@@ -16,7 +16,7 @@ Both pages are built from one file. Don't edit `index.html` or `en.html`, the ne
 |---|---|
 | `src/page.html` | All texts, links and the questions |
 | `page.css` | The looks. The colour of each plate is at the top |
-| `page.js` | The walk past the plates, the set builder, the film and the chat |
+| `page.js` | The five plates at the top, the set builder, the film and the chat |
 | `img/` | Plates, the café on the phones, the film, the logo, and what WhatsApp shows for a link (`share-he.jpg`, `share-en.jpg`) |
 | `fonts/` | Rubik, with its license |
 
@@ -30,10 +30,13 @@ Prices are written in more than one place, so search for the old number:
 ## Good to know
 
 - The reviews are the customers' own words. The short line on a bubble is cut out of them, letter for letter, and a tap opens the whole text. Don't change either, and don't add a number or a review that isn't real.
-- The walk past the plates must stay light, or it lags on a phone: scrolling only decides which plate comes next, and everything that then moves is moved by `transform` and `opacity` alone. No work for every scroll step, and no moving `clip-path`, blur or colours.
+- The five plates move in two ways. On a phone or a tablet they follow the finger sideways, and every swipe ends on the next plate, never further; a swipe up is the page's own, so the prices are one swipe away. Until somebody touches them they pass by themselves, like stories (the button next to their names stops that). With a mouse, scrolling brings them one after the other.
+- They must stay light, or they lag on a phone: everything that moves is moved by `transform` and `opacity` alone. No moving `clip-path`, blur or colours, and no work for every step of the scroll.
+- The plates are soft and don't snap, so nothing on the page says that one breaks. The warranty picture shows a worn plate with a corner that peels off.
+- The logo is black and white in itself. On a dark background it stands on a white tile, as in the footer; without it its phone disappears.
 - Each step of "How it works", the warranty and the reviews wear the colour of the plate in their picture.
 - The plates and the pictures `how-*.webp` were made in 3D from the drawings of the real plates. The drawings and the scripts are not in this repo; nfc.mk keeps them with its project files, in `showcase/`.
 - 055-263-1814 is the only phone number on the page.
-- The walk past the plates needs room for the words, a plate and the phone on one screen. In a small window, on a phone held sideways or with very large text there isn't, so `page.js` measures it and shows the plates as a plain list. Without the script, and on phones from before 2022, the page is that list too.
+- The plates need room for the words, a plate and the phone on one screen. In a small window, on a phone held sideways or with very large text there isn't, so `page.js` measures it and shows the plates as a plain list. Without the script, and on phones from before 2022, the page is that list too.
 - The film (`img/cafe-he.mp4`, `img/cafe-en.mp4`) and the café pictures show the sample café in `demo/`. When its look changes, they need to be made again. The film starts on the café's main page; `data-menu` and `data-home` in `src/page.html` are the seconds in which it enters the menu and comes back.
 - Everything on the phones about La Layl Café is made up, and the page says so.

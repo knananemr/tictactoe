@@ -65,7 +65,7 @@ p { text-wrap: pretty; }
 .say p b { font-weight: 700; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem !important; }
 .say > .acts { padding-inline: var(--edge); }
-.stage .btn { padding-inline: 1rem; font-size: clamp(.9rem, 4.1vw, 1rem); }
+.stage .btn { padding-inline: min(1rem, 4vw); font-size: clamp(.8rem, 4.1vw, 1rem); }
 
 /* The plain list of plates: without the script, in a very small window, on a phone lying on its side, with very large text */
 html:not(.walks) :is(.phone, .flood, .table) { display: none; }
@@ -262,7 +262,7 @@ html:not(.js) :is(.hint, .turn) { display: none; }
 .own { background: #000; color: #fff; }
 .own p { margin-top: .7rem; }
 .own-phone { --fw: min(62vw, 51svh, 20rem); position: relative; width: var(--fw); margin: 1.3rem auto 0; }
-.parts { display: flex; justify-content: center; gap: .4rem; margin: 0 -4rem 1rem; }
+.parts { display: flex; justify-content: center; gap: .4rem; margin: 0 max(-4rem, (var(--fw) - 100vw) / 2 + .5rem) 1rem; }
 .parts[hidden], .hold[hidden] { display: none; }
 .parts button { min-height: 2.75rem; padding: .3rem 1.2rem; border-radius: 9rem; font-weight: 600; color: #c4c4c4; transition: background-color .25s, color .25s; }
 .parts [aria-pressed="true"] { background: #fff; color: #000; }

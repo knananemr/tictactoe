@@ -194,7 +194,7 @@
     if (!swiping || !show || stage.dataset.pose !== "read") return;
     if (at === last) { stopShow(); return; }
     if (!turn) {
-      turn = at ? tabs[at - 1].firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 4400) : stage.animate(null, 5200);
+      turn = at ? tabs[at - 1].firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 5000) : stage.animate(null, { delay: 6500, duration: 1 });
       turn.onfinish = function () { turn = null; glide(at + 1, 640, EASE); };
     }
     if (near && !grip && !document.hidden) turn.play(); else turn.pause();
