@@ -84,6 +84,7 @@ html:not(.walks) .say .plate { width: min(100%, 30rem); margin: .5rem auto 0; }
   html:not(.walks) .say .plate { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin: 0; }
   html:not(.walks) .say h1 > span { font-size: calc((50vw - 3rem) / 4.95); }
   html:not(.walks)[dir="ltr"] .say h1 > span { font-size: calc((50vw - 3rem) / 4); }
+  html:not(.walks) .say h2 { font-size: clamp(2rem, 5vw, 3.2rem); }
 }
 
 /* The stage stands still while five short steps of scroll go by, one for each plate. */
@@ -177,7 +178,7 @@ html:not(.walks) .say .plate { width: min(100%, 30rem); margin: .5rem auto 0; }
 .walks .on .words { transform: none; }
 .walks .on .words, .walks .on > .acts { opacity: 1; pointer-events: auto; transition: opacity .26s .07s, transform .5s var(--out) .03s; }
 .walks .say > .acts { align-self: end; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-.walks .say > .acts .btn { flex: 1; }
+.walks .say > .acts .btn { flex: 1 1 auto; white-space: nowrap; }
 .walks .say > .acts .line { background: #fff; box-shadow: none; }
 
 .spots { position: absolute; z-index: 6; inset: var(--head) var(--edge) auto; display: flex; gap: .4rem; }
