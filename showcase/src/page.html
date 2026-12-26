@@ -43,7 +43,7 @@
 <link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="page.css?v">
-<script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") ? "js walks" : "js"</script>
+<script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") && innerHeight > 480 ? "js walks" + (matchMedia("(pointer: coarse)").matches ? " swipes" : "") : "js"</script>
 <script src="page.js?v" defer onerror="document.documentElement.className = ''"></script>
 </head>
 <body>
@@ -74,7 +74,7 @@
 
 <!--# ---------------------------------------------------------------- the walk: one visit to a café, five taps #-->
 <section class="walk" id="top" aria-label="[[חמש הלוחיות||The five plates]]">
-<div class="stage" data-at="0">
+<div class="stage" data-at="0" data-pose="away">
   <i class="flood" aria-hidden="true"></i>
 
   <header class="bar">
@@ -89,7 +89,7 @@
     <a class="lang" href="[[en.html||./]]" lang="[[en||he]]" hreflang="[[en||he]]">[[English||עברית]]</a>
   </header>
 
-  <nav class="spots" aria-label="[[מעבר בין הלוחיות||Go to a plate]]" hidden></nav>
+  <nav class="spots" aria-label="[[מעבר בין הלוחיות||Go to a plate]]" data-stop="[[עצירת המעבר בין הלוחיות||Stop moving through the plates]]" data-play="[[הפעלת המעבר בין הלוחיות||Move through the plates]]" hidden></nav>
 
   <!--# the plates are moved here from the texts below when the page can animate #-->
   <div class="table"><div class="rail"></div></div>
@@ -138,12 +138,12 @@
   </div>
 
   <div class="says">
-    <div class="say hero" data-plate="hero">
+    <div class="say hero on" data-plate="hero">
       <div class="words">
         <h1><span>[[נגיעה אחת.||One tap.]]</span> <small><span>[[יותר ביקורות.||More reviews.]]</span> <span>[[יותר עוקבים.||More followers.]]</span> <span>[[תשלום מהיר יותר.||Faster payments.]]</span></small></h1>
-        <p>[[לוחיות NFC לבתי קפה, מסעדות וחנויות. אנחנו מעצבים, מגדירים ומתקינים. בלי אפליקציה.||NFC plates for cafés, restaurants and shops. We design them, set them up and install them. No app needed.]]</p>
-        <p class="acts"><a class="btn" href="#packs">[[לוחיות ומחירים||See prices]]</a><a class="btn line" href="https://wa.me/972552631814" data-wa="[[היי, אשמח לשאול על הלוחיות של nfc.mk.||Hi, I have a question about the nfc.mk plates.]]"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>[[שאלה בוואטסאפ||Ask on WhatsApp]]</a></p>
+        <p>[[לוחיות NFC לבתי קפה, מסעדות וחנויות. אנחנו מעצבים, מגדירים ומתקינים. בלי אפליקציה.||NFC plates for cafés, restaurants and shops. We design and install them. No app needed.]]</p>
       </div>
+      <p class="acts on"><a class="btn" href="#packs">[[לוחיות ומחירים||See prices]]</a><a class="btn line" href="https://wa.me/972552631814" data-wa="[[היי, אשמח לשאול על הלוחיות של nfc.mk.||Hi, I have a question about the nfc.mk plates.]]"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>[[שאלה בוואטסאפ||Ask on WhatsApp]]</a></p>
       <img class="plate" src="img/plate-google-900.webp?v" srcset="img/plate-google-560.webp?v 560w, img/plate-google-900.webp?v 900w, img/plate-google-1400.webp?v 1400w" sizes="(min-width: 60rem) 36rem, 62vw" width="1400" height="1204" alt="[[לוחית ביקורות בגוגל של nfc.mk||nfc.mk Google review plate]]" decoding="async" fetchpriority="high">
     </div>
 
@@ -291,9 +291,9 @@
       <h2>[[משהו לא עובד? זה עלינו.||Something not working? It’s on us.]]</h2>
       <p>[[אחריות מלאה ל־3 חודשים על כל לוחית, מיום הקנייה. הכול בחינם.||A full 3-month warranty on every plate, from the day you buy. All of it free.]]</p>
     </div>
-    <img src="img/how-new.webp?v" width="1200" height="720" alt="[[לוחית שבורה, ולידה לוחית חדשה||A broken plate, and a new one next to it]]" loading="lazy" decoding="async">
+    <img src="img/how-new.webp?v" width="1200" height="720" alt="[[לוחית שחוקה שהפינה שלה מתקלפת, ולידה לוחית חדשה||A worn plate with a corner peeling off, and a new one next to it]]" loading="lazy" decoding="async">
     <ul>
-      <li><b>[[נשברה?||Broken?]]</b> [[מקבלים חדשה.||You get a new one.]]</li>
+      <li><b>[[נפגעה או התקלפה?||Damaged or peeling?]]</b> [[מקבלים חדשה.||You get a new one.]]</li>
       <li><b>[[לא נפתחת?||Won’t open?]]</b> [[מגיעים ומתקנים.||We come and fix it.]]</li>
       <li><b>[[הדף צריך עבודה?||Page needs work?]]</b> [[בונים מחדש.||We rebuild it.]]</li>
     </ul>
@@ -315,7 +315,7 @@
       <details><summary>[[יש תשלום חודשי?||Is there a monthly fee?]]</summary><p>[[לא. משלמים פעם אחת על הלוחיות, בלי תשלום חודשי.||No. You pay once for your plates, with no monthly fee.]]</p></details>
       <details><summary>[[אפשר לשנות מחירים בתפריט?||Can I change the prices on my menu?]]</summary><p>[[כן. שולחים לנו הודעה עם השינויים ואנחנו מעדכנים לכם את התפריט.||Yes. Just message us with the changes and we update your menu for you.]]</p></details>
       <details><summary>[[איפה שמים את הלוחיות?||Where do the plates go?]]</summary><p>[[הן נדבקות שטוח על משטח. Wi-Fi ואינסטגרם עובדים מצוין על השולחנות, ביט ליד הקופה וביקורות בגוגל ליד הדלת או עם החשבון. אנחנו עוזרים לבחור את המקומות ומגיעים אליכם להתקין, בכל הצפון.||They stick flat onto a surface. Wi-Fi and Instagram work well on the tables, Bit at the till and Google review by the door or with the bill. We help you choose the spots and come to you to install them, anywhere in the north.]]</p></details>
-      <details><summary>[[מה אם לוחית נשברת או מפסיקה לעבוד?||What if a plate breaks or stops working?]]</summary><p>[[זה עלינו. לכל לוחית יש אחריות מלאה ל־3 חודשים מיום הקנייה. אם משהו לא עובד או מתקלקל בתקופה הזאת, אנחנו מחליפים, מתקנים או בונים מחדש בחינם.||It’s on us. Every plate comes with a full 3-month warranty from the day you buy. If anything doesn’t work or goes wrong in that time, we replace, repair or rebuild it for free.]]</p></details>
+      <details><summary>[[מה אם לוחית נפגעת או מפסיקה לעבוד?||What if a plate gets damaged or stops working?]]</summary><p>[[זה עלינו. לכל לוחית יש אחריות מלאה ל־3 חודשים מיום הקנייה. אם משהו לא עובד או מתקלקל בתקופה הזאת, אנחנו מחליפים, מתקנים או בונים מחדש בחינם.||It’s on us. Every plate comes with a full 3-month warranty from the day you buy. If anything doesn’t work or goes wrong in that time, we replace, repair or rebuild it for free.]]</p></details>
       <details><summary>[[איך מזמינים?||How do I order?]]</summary><p>[[בוחרים סט למעלה וההזמנה נפתחת בוואטסאפ, כבר כתובה. אפשר גם לכתוב לנו כאן למטה או להתקשר. אדם אמיתי עונה, בדרך כלל תוך כמה שעות, ועוזר לכם לבחור את הלוחיות המתאימות.||Build a set above and the order opens in WhatsApp, already written. You can also write to us below, or call. A real person replies, usually within a couple of hours, and helps you pick the right plates.]]</p></details>
     </div>
   </div>

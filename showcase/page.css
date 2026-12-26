@@ -47,7 +47,7 @@ p { text-wrap: pretty; }
    What moves here moves by transform and opacity only, each on its own layer (will-change). Anything else would be drawn again for every frame, and lag on a phone. */
 
 .walk { position: relative; color: #000; }
-.stage { --pw: min(58vw, 35svh, 25rem); --fw: calc(var(--pw) * .9); --dx: 74vw; --dy: 0px; --cx: 0px; --head: calc(3.75rem + var(--roof)); --tabs: 2.35rem; background: #fff; }
+.stage { --pw: min(58vw, 35svh, 25rem); --fw: calc(var(--pw) * .9); --dx: calc(var(--pw) * 1.2); --dy: 0px; --cx: 0px; --head: calc(3.75rem + var(--roof)); --tabs: 2.35rem; background: #fff; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--head); padding: var(--roof) var(--edge) 0; }
 .brand { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; font-size: 1.3rem; letter-spacing: -.02em; text-decoration: none; min-height: 2.75rem; }
 .brand svg { width: 1.85rem; height: 1.95rem; }
@@ -87,11 +87,22 @@ html:not(.walks) .say .plate { width: min(100%, 30rem); margin: .5rem auto 0; }
   html:not(.walks) .say h2 { font-size: clamp(2rem, 5vw, 3.2rem); }
 }
 
-/* The stage stands still while five short steps of scroll go by, one for each plate. */
+/* With a mouse the stage stands still while five short steps of scroll go by, one for each plate. */
 .walks .walk { height: calc(100lvh + 5 * clamp(110px, 18svh, 150px)); }
-.walks .stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; overflow: clip; --cy: var(--low, 51svh); touch-action: pan-y pinch-zoom; }
-.walks .stage[data-at="0"] { --cy: var(--low-first, 66svh); }
+.walks .stage { position: sticky; top: 0; isolation: isolate; height: 100lvh; overflow: hidden; overflow: clip; --cy: var(--low, 51svh); }
+.walks .stage[data-at="0"] { --cy: var(--low-first, max(51svh, 25.5rem)); }
 .walks .bar { position: absolute; z-index: 5; inset: 0 0 auto; }
+/* until page.js has come and moved the plates onto the table, the first one lies there already */
+.walks .say > .plate { position: absolute; inset-inline-start: calc(50vw + var(--cx)); top: calc(var(--cy) - var(--head) - var(--tabs)); width: calc(var(--pw) * 1.42); max-width: none; transform: translate(calc(-50% * var(--dir)), -50%); }
+.walks .say:not(.hero) > .plate { display: none; }
+/* With a finger it is one screen of the page, like any other: sideways the plates follow the finger, up and down the page scrolls. The prices peek in from below, like the next plate from the side. */
+.swipes { --peek: max(1.5rem, env(safe-area-inset-bottom)); }
+.swipes .walk { height: auto; }
+.swipes .stage { position: relative; height: 100svh; touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; }
+.swipes .stage { --head: calc(min(3.75rem, 9.3svh) + var(--roof)); }          /* on a short phone everything above the plate gets a little smaller */
+.swipes .say h1 > span { font-size: min((min(100vw, 40rem) - 2.5rem) / 4.95, 10.2svh); } [dir="ltr"].swipes .say h1 > span { font-size: min((min(100vw, 40rem) - 2.5rem) / 4, 12.6svh); }
+.swipes .say h1 small { font-size: clamp(1.2rem, min(6.2vw, 3.7svh), 2.3rem); }
+.swipes .set { position: relative; z-index: 1; margin-top: calc(-1 * var(--peek)); border-radius: 1.75rem 1.75rem 0 0; }
 
 /* the colour: a disc that grows out from under the plate, until the stage itself takes it over */
 .flood { position: absolute; pointer-events: none; will-change: transform; left: calc(50% + var(--cx) * var(--dir)); top: var(--cy); width: 12rem; height: 12rem; margin: -6rem; border-radius: 50%; transform: scale(0); }
@@ -169,25 +180,31 @@ html:not(.walks) .say .plate { width: min(100%, 30rem); margin: .5rem auto 0; }
 .scr-bit .sum small { font-size: .5em; font-weight: 500; margin-inline-end: .1em; }
 .scr-bit .go { background: #48ddf0; color: #00242d; margin-top: 1.2em; }
 
-/* the texts take turns, and leave the way the plates do */
-.walks .says { position: absolute; z-index: 4; inset: calc(var(--head) + var(--tabs)) 0 auto; height: calc(100svh - var(--head) - var(--tabs)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); pointer-events: none; }
+/* the texts take turns, and leave the way the plates do; the buttons stay in their place */
+.walks .says { position: absolute; z-index: 4; inset: calc(var(--head) + var(--tabs)) 0 auto; height: calc(100svh - var(--head) - var(--tabs) - var(--peek, 0px)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); pointer-events: none; }
 .walks .say { display: contents; }
-.walks .words, .walks .say > .acts { grid-area: 1 / 1; opacity: 0; will-change: transform, opacity; transition: opacity .13s, transform .3s; }
+.walks .words, .walks .acts { grid-area: 1 / 1; opacity: 0; will-change: transform, opacity; transition: opacity .13s, transform .3s; }
 .walks .words { align-self: start; transform: translate3d(calc(2.2rem * var(--dir)), 0, 0); }
 .walks .was .words { transform: translate3d(calc(-2.2rem * var(--dir)), 0, 0); }
 .walks .on .words { transform: none; }
-.walks .on .words, .walks .on > .acts { opacity: 1; pointer-events: auto; transition: opacity .26s .07s, transform .5s var(--out) .03s; }
+.walks .on .words, .walks .acts.on { opacity: 1; pointer-events: auto; transition: opacity .26s .07s, transform .5s var(--out) .03s; }
 .walks .say > .acts { align-self: end; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.swipes .say > .acts { padding-bottom: .9rem; transition: opacity .2s linear; }
 .walks .say > .acts .btn { flex: 1 1 auto; white-space: nowrap; }
 .walks .say > .acts .line { background: #fff; box-shadow: none; }
 
 .spots { position: absolute; z-index: 6; inset: var(--head) var(--edge) auto; display: flex; gap: .4rem; }
 .spots[hidden] { display: none; }
 .spots button { position: relative; flex: 1 1 auto; height: 2.75rem; margin-top: -.55rem; padding-top: .1rem; font-size: .875rem; font-weight: 500; }
-.spots button::before, .spots button::after { content: ""; position: absolute; inset: .5rem 0 auto; height: 4px; border-radius: 4px; background: rgb(0 0 0 / .18); }
-.spots button::after { background: #000; transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--out); }
-[dir="rtl"] .spots button::after { transform-origin: 100% 50%; }
-.spots button.done::after { transform: none; }
+.spots button::before, .spots i { content: ""; position: absolute; inset: .5rem 0 auto; height: 4px; border-radius: 4px; background: rgb(0 0 0 / .18); }
+.spots i { background: #000; transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--out); }
+[dir="rtl"] .spots i { transform-origin: 100% 50%; }
+.spots .done i { transform: none; }
+.spots.passing i { transition: none; }
+.spots .knob { display: none; flex: none; width: 2.75rem; margin-inline: -.75rem -.85rem; padding: .1rem 0 0; }
+.swipes .spots .knob { display: grid; place-items: center; }
+.spots .knob::before { display: none; }
+.knob svg { width: .8rem; height: .8rem; }
 
 /* ------------------------------------------------------------------ the rest of the page */
 
@@ -353,6 +370,8 @@ html:not(.js) :is(.hint, .turn) { display: none; }
 .place svg { width: 1.35rem; height: 1.35rem; flex: none; }
 
 .foot { background: #000; color: #fff; padding-block: 2.6rem max(2.6rem, calc(1.6rem + env(safe-area-inset-bottom))); }
+.foot .brand { gap: .7rem; }
+.foot .brand svg { width: 3rem; height: 3rem; padding: .35rem; border-radius: .8rem; background: #fff; color: #000; }          /* black and white on a white tile, like the icon: on black its phone would vanish */
 .foot nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 1rem; margin-block: 1rem; }
 .foot nav a { padding: .65rem 0; text-decoration: none; font-weight: 500; } .foot nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
 .foot p { color: #b9b9b9; font-size: .95rem; max-width: 34rem; } .foot p + p { margin-top: .8rem; }
@@ -361,21 +380,22 @@ html:not(.js) :is(.hint, .turn) { display: none; }
 .dock[hidden] { display: flex; transform: translateY(160%); opacity: 0; visibility: hidden; transition: transform .25s, opacity .2s, visibility 0s .25s; }
 @media (prefers-color-scheme: dark) { .dock { box-shadow: 0 0 0 1.5px #666, 0 .5rem 1.5rem rgb(0 0 0 / .6); } }
 
-/* tablets held upright: the same scene as on a phone, larger */
-@media (min-width: 40rem) and (max-width: 59.99rem) {
-  .stage { --pw: min(58vw, 41svh, 36rem); }
-  .walks .stage { --cy: var(--low, 46svh); }
+/* tablets: the same scene as on a phone, larger */
+@media (min-width: 40rem) and (max-width: 59.99rem), (min-width: 40rem) and (pointer: coarse) {
+  .stage { --pw: min(58vw, 41svh, 36rem); --tabs: 2.8rem; }
   .say p { font-size: 1.3rem; } .say h1 small { font-size: 2.3rem; }
-  .spots button { font-size: 1.05rem; } .stage { --tabs: 2.8rem; }
+  .spots button { font-size: 1.05rem; }
   .walks .say > .acts { justify-self: center; width: min(100%, 32rem); }
+}
+@media (min-width: 40rem) and (max-width: 59.99rem) {
   .tray { --size: 24vw; } .set .btn { width: auto; }
   .proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof li { width: auto; } .proof-words p { max-width: none; } .proof-words img { width: 20rem; }
   .how li .wrap { min-height: 19rem; } .how p, .safe p, .safe ul { font-size: 1.3rem; }
   .talk .wrap { max-width: 42rem; } .ways li { flex: none; }
 }
 
-/* computers and wide tablets: the words on one side, the table on the other, and the plates come from the far end of the table */
-@media (min-width: 60rem) and (min-height: 34rem) {
+/* computers: the words on one side, the table on the other, and the plates come from the far end of the table */
+@media (min-width: 60rem) and (min-height: 34rem) and (pointer: fine) {
   .stage { --head: calc(5rem + var(--roof)); --tabs: 0rem; --pw: min(31vw, 50svh, 36rem); --fw: calc(var(--pw) * .82); --dx: calc(var(--pw) * .52); --dy: calc(var(--pw) * -1); --cx: 22vw; --edge: max(3.5vw, calc(50vw - 46rem)); }
   .walks .stage, .walks .stage[data-at="0"] { --cy: 43svh; }
   .brand { font-size: 1.6rem; } .brand svg { width: 2.3rem; height: 2.45rem; }
@@ -392,11 +412,16 @@ html:not(.js) :is(.hint, .turn) { display: none; }
   .say h1 small { font-size: min(2.7vw, 2.9rem); }
   .say h2 { font-size: min(4.5vw, 4.75rem); }
   .say p { font-size: 1.25rem; line-height: 1.5; margin-top: 1.2rem; max-width: 32rem; }
-  .acts, .stage .acts { margin-top: 1.8rem !important; }
-  .btn, .stage .btn { font-size: 1.125rem; min-height: 3.6rem; padding-inline: 1.8rem; }
+  .stage .acts { margin-top: 1.8rem !important; }
+  .stage .btn { font-size: 1.125rem; padding-inline: 1.8rem; }
   .spots { inset: auto auto calc(100lvh - 100svh + 2rem); inset-inline-start: var(--edge); width: min(38vw, 32rem); }
   .spots button { flex: 1; height: 3rem; margin: 0; padding: .9rem 0 0; font-size: 1rem; text-align: start; }
-  .spots button::before, .spots button::after { inset: 0 0 auto; }
+  .spots button::before, .spots i { inset: 0 0 auto; }
+}
+
+/* wide windows: the rest of the page in columns */
+@media (min-width: 60rem) and (min-height: 34rem) {
+  .btn { font-size: 1.125rem; min-height: 3.6rem; padding-inline: 1.8rem; }
   section:not(.walk) h2 { font-size: min(5vw, 4.75rem); }
   body { font-size: 1.125rem; }
   .set .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; column-gap: 5rem; align-items: start; }
@@ -443,5 +468,6 @@ html:not(.js) :is(.hint, .turn) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .swipes .spots .knob { display: none; }
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
 }

@@ -1,9 +1,10 @@
 /* nfc.mk sales page: past the five plates.
-   Scrolling only decides which plate comes next. Everything that then moves is moved by transform and opacity alone, which the graphics chip does by itself,
-   so nothing is redrawn on the way and a slow or busy phone doesn't make it stutter. Keep it that way: no work per scroll step, no clip-path, filter or colour animations here. */
+   With a finger, the plates follow it sideways and every swipe ends on the next plate, never further. Up and down is the phone's own scrolling, so the prices are one swipe away.
+   With a mouse, scrolling decides which plate comes next.
+   Either way everything that moves is moved by transform and opacity alone, which the graphics chip does by itself. Keep it that way: no clip-path, filter or colour animations here. */
 (function () {
   "use strict";
-  var root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)"), beside = matchMedia("(min-width: 60rem) and (min-height: 34rem)"), finger = matchMedia("(pointer: coarse)");
+  var root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)"), finger = matchMedia("(pointer: coarse)"), beside = matchMedia("(min-width: 60rem) and (min-height: 34rem) and (pointer: fine)");
   var $ = function (s, el) { return (el || document).querySelector(s); }, $$ = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
@@ -12,21 +13,19 @@
   /* on a computer WhatsApp gets its own tab; on a phone the app opens over the page */
   if (matchMedia("(hover: hover)").matches) $$('a[href*="wa.me/"], #dock').forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
 
-  var walk = $(".walk"), stage = $(".stage", walk), rail = $(".rail", stage), phone = $(".phone", stage), flood = $(".flood", stage), spots = $(".spots", stage);
-  var says = $$(".say", stage), screens = $$(".scr", phone), last = says.length - 1;
+  var walk = $(".walk"), stage = $(".stage", walk), table = $(".table", stage), rail = $(".rail", stage), phone = $(".phone", stage), flood = $(".flood", stage), spots = $(".spots", stage);
+  var says = $$(".say", stage), texts = $$(".words", stage), acts = $$(".acts", stage), screens = $$(".scr", phone), last = says.length - 1, dir = root.dir === "rtl" ? -1 : 1;
   var names = says.map(function (s, i) { return i ? s.dataset.plate : "google"; }), look = getComputedStyle(root);
   var colours = names.map(function (n) { return look.getPropertyValue("--" + n).trim(); });
   var plates = says.map(function (say, i) { var img = $(".plate", say); img.style.setProperty("--i", i); return img; });
   var themes = $$("meta[name=theme-color]"), quiet = themes.map(function (m) { return m.content; });
-  var walking = false, at = 0, tapped = -1, now = "", past = false, from = 0, way = 1, reach = 10, next = 0, spread = null;
+  var walking = false, swiping = false, at = 0, tapped = -1, now = "", past = false, atTop = true, next = 0, spread = null;
 
   function pose(p) { stage.dataset.pose = p; }
-  /* the stage stands still while the page scrolls under it, so a jump in there shows only as the next plate gliding in */
-  function go(i) { scrollTo({ top: from + way * i / last, behavior: "instant" }); }
 
-  says.slice(1).forEach(function (say, k) {
-    var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span>"; b.firstChild.textContent = say.dataset.name;
-    b.addEventListener("click", function () { go(k + 1); }); spots.appendChild(b);
+  var tabs = says.slice(1).map(function (say, k) {
+    var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<i></i><span></span>"; b.lastChild.textContent = say.dataset.name;
+    b.addEventListener("click", function () { go(k + 1); }); spots.appendChild(b); return b;
   });
 
   /* the bars of the browser wear the colour of the table */
@@ -34,21 +33,20 @@
 
   /* ------------------------------------------------------------ is there room for it? */
 
-  /* The table starts right under the words, however long they are. When words, plate and phone don't fit on one screen
-     (a small window, a phone on its side, very large text) the five plates become a plain list. */
+  /* The table starts right under the words, however long they are: the first screen says more than the others, so it lies lower there.
+     When words, plate and phone don't fit on one screen (a small window, a phone on its side, very large text) the five plates become a plain list. */
   function fits() {
     var box = $(".says", stage), room = box.offsetHeight, top = box.offsetTop, view = top + room;
-    var words = says.map(function (s) { return $(".words", s).offsetHeight; });
     if (beside.matches) return says.every(function (s) { return s.scrollHeight <= room + 1; });
-    var half = plates[1].offsetWidth * .275, gap = Math.max(10, view * .02);
-    var first = Math.max(view * .66, top + words[0] + gap + half);
-    var rest = Math.max.apply(null, words.slice(1).concat(0)) + top + gap + half; rest = Math.max(rest, view * (innerWidth < 640 ? .51 : .46));
-    if (first > view - half * .7 || rest > view - half * 1.6) return false;
-    stage.style.setProperty("--low-first", first + "px"); stage.style.setProperty("--low", rest + "px");
+    var half = plates[1].offsetWidth * .275, tall = texts.map(function (t) { return t.offsetHeight; });
+    var under = function (words) { return Math.max(top + words + Math.max(10, view * .02) + half, view * (innerWidth < 640 ? .51 : .46)); };
+    low = [under(tall[0]), under(Math.max.apply(null, tall.slice(1)))];
+    if (Math.max(low[0], low[1]) > view - half * 1.6) return false;
+    stage.style.setProperty("--low-first", low[0] + "px"); stage.style.setProperty("--low", low[1] + "px");
     return true;
   }
   function set(yes) {
-    root.classList.toggle("walks", yes); spots.hidden = !yes;
+    root.classList.toggle("walks", yes); root.classList.toggle("swipes", yes && finger.matches); spots.hidden = !yes;
     plates.forEach(function (img, i) { var home = yes ? rail : says[i]; if (img.parentNode !== home) home.appendChild(img); });
     if (yes === walking) return;
     walking = yes; clearTimeout(next); tapped = -1; now = yes ? "" : colours[0]; stage.style.backgroundColor = ""; if (spread) { spread.cancel(); spread = null; }
@@ -56,60 +54,174 @@
   }
   function layout() {
     var was = walking, can = CSS.supports("height", "1svh"); set(can); if (can && !fits()) set(false);
+    swiping = walking && finger.matches; drawn = [];
     from = walk.offsetTop; way = Math.max(1, walk.offsetHeight - stage.offsetHeight);
     reach = Math.ceil(Math.hypot(stage.offsetWidth, stage.offsetHeight) / (flood.offsetWidth / 2 || 90)) + 1;
-    if (walking && !was) { at = stop(); arrive(); }
+    step = Math.abs(plates[1].getBoundingClientRect().left - plates[0].getBoundingClientRect().left) || 1;
+    if (swiping) place(at); else { hush(); [table, phone, rail, flood].concat(texts).forEach(function (el) { ["transition", "transform", "opacity", "top"].forEach(function (p) { el.style[p] = ""; }); }); }
+    if (walking && !was) { if (!swiping) at = stop(); arrive(); } else if (walking) mark();
     wear();
   }
 
-  /* ------------------------------------------------------------ from plate to plate */
+  /* ------------------------------------------------------------ at a plate */
 
-  function share() { return clamp((scrollY - from) / way, 0, 1) * last; }
-  function stop() { return Math.round(share()); }
-  function arrive() {
-    stage.dataset.at = at; rail.style.setProperty("--at", at);
+  function mark() {
+    var passing = swiping && show;
+    stage.dataset.at = at; if (!swiping) rail.style.setProperty("--at", at); spots.classList.toggle("passing", passing);
     says.forEach(function (s, i) { s.classList.toggle("on", i === at); s.classList.toggle("was", i < at); });
-    [].forEach.call(spots.children, function (b, i) {
-      b.classList.toggle("done", i < at);
-      if (i === at - 1) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    tabs.forEach(function (b, k) {
+      b.classList.toggle("done", k + 1 < at || (k + 1 === at && !passing));
+      if (k + 1 === at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
-    clearTimeout(next);
-    if (still.matches) { tapped = at; pose("read"); open(); pour(); return; }
-    if (stage.dataset.pose === "away") { next = setTimeout(tap, 260); return; }
-    pose("lift"); next = setTimeout(at === tapped ? function () { pose("read"); } : tap, 320);
+    offer(mine || !swiping ? at : 0);
   }
-  /* a finger that rests between two stops must not make the plates jump to and fro */
-  function seek() { if (!walking) return; var s = share(); if (Math.abs(s - at) > .56) { at = Math.round(s); arrive(); } }
-
+  /* which pair of buttons shows */
+  function offer(i) { acts.forEach(function (a, k) { a.classList.toggle("on", k === i); }); offered = i; }
+  function arrive() {
+    mark(); clearTimeout(next);
+    if (still.matches) { tapped = at; open(); pour(); land(); return; }
+    if (stage.dataset.pose === "away") { next = setTimeout(tap, 260); return; }
+    pose("lift"); next = setTimeout(at === tapped ? land : tap, 320);
+  }
   /* the phone touches the plate, the plate's colour runs over the table and its page opens */
   function tap() {
-    tapped = at; pose("tap");
-    next = setTimeout(function () { open(); pour(); next = setTimeout(function () { pose("read"); }, 200); }, 140);
+    pose("tap");
+    next = setTimeout(function () { tapped = at; open(); pour(); next = setTimeout(land, 200); }, 140);
   }
+  function land() { pose("read"); wait(); }
   function open() { screens.forEach(function (s) { s.classList.toggle("on", s.dataset.for === names[at]); }); }
   function pour() {
     var c = colours[at]; if (c === now) return;
     if (spread) { stage.style.backgroundColor = now; spread.onfinish = null; spread.cancel(); spread = null; }
     now = c; wear();
-    if (still.matches) { stage.style.backgroundColor = c; return; }
-    flood.style.backgroundColor = c;
+    if (still.matches) { stage.style.backgroundColor = c; behind(); return; }
+    flood.style.backgroundColor = c; if (swiping) flood.style.top = height(at) + "px";
     spread = flood.animate([{ transform: "scale(.03)" }, { transform: "scale(" + reach + ")" }], { duration: 680, easing: "cubic-bezier(.35,.25,.2,1)", fill: "forwards" });
-    spread.onfinish = function () { stage.style.backgroundColor = c; spread.cancel(); spread = null; };
+    spread.onfinish = function () { stage.style.backgroundColor = c; spread.cancel(); spread = null; behind(); };
+  }
+  /* what shows when the page is pulled past its ends: the colour of its first screen, or of its last one */
+  function behind() { root.style.backgroundColor = !atTop ? "#000" : swiping ? now : colours[0]; }
+  function go(i) {
+    /* with a mouse the stage stands still while the page scrolls under it, so a jump in there shows only as the next plate gliding in */
+    if (!swiping) { scrollTo({ top: from + way * i / last, behavior: "instant" }); return; }
+    mine = true; if (show) stopShow();
+    if (i !== pos) glide(i, Math.abs(i - pos) > 1.5 ? 760 : 560, EASE); else offer(i);
   }
 
-  /* a swipe sideways moves on to the next plate too */
-  var x0 = null, y0 = 0, dir = root.dir === "rtl" ? -1 : 1;
-  stage.addEventListener("touchstart", function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
-  stage.addEventListener("touchend", function (e) {
-    if (x0 === null || !walking) return;
-    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > 1.6 * Math.abs(dy)) go(clamp(at + (dx < 0 ? dir : -dir), 0, last));
-  }, { passive: true });
+  /* ------------------------------------------------------------ with a mouse: scrolling */
 
+  var from = 0, way = 1, reach = 10;
+  function share() { return clamp((scrollY - from) / way, 0, 1) * last; }
+  function stop() { return Math.round(share()); }
+  /* a page that rests between two stops must not make the plates jump to and fro */
+  function seek() { if (!walking || swiping) return; var s = share(); if (Math.abs(s - at) > .56) { at = Math.round(s); arrive(); } }
+
+  /* ------------------------------------------------------------ with a finger: swiping */
+
+  var EASE = "cubic-bezier(.4,0,.15,1)", low = [0, 0], step = 1, pos = 0, drawn = [], offered = 0, grip = null, dropped = 0, zoomed = false;
+
+  /* how low the table lies: it rises on the way from the first screen to the first plate */
+  function height(s) { return low[1] + (low[0] - low[1]) * (1 - clamp(s, 0, 1)); }
+  /* Puts the table and the words where the finger has them: 2 is the second plate, 2.5 is halfway to the third. With ms they glide there. */
+  function place(s, ms, ease) {
+    var move = ms ? "transform " + ms + "ms " + ease : "none", y = height(s);
+    pos = s; rail.style.transition = move; rail.style.transform = "translate3d(" + -s * step * dir + "px,0,0)";
+    if (y !== drawn.y) { drawn.y = y; [table, phone].forEach(function (el) { el.style.transition = move; el.style.transform = "translate3d(0," + y + "px,0)"; }); }
+    texts.forEach(function (text, i) {
+      var off = clamp(i - s, -1, 1), see = clamp(1.12 - Math.abs(off) * 2, 0, 1); if (drawn[i] === off) return;
+      drawn[i] = off;
+      text.style.transition = ms ? move + ", opacity " + (see ? "260ms linear " + Math.round(ms * .3) + "ms" : "130ms linear") : "none";
+      text.style.transform = "translate3d(" + off * step * dir + "px,0,0)"; text.style.opacity = see;
+    });
+    var near = mine ? Math.round(s) : 0; if (near !== offered) offer(near);
+  }
+  function glide(to, ms, ease) {
+    clearTimeout(next); hush();
+    if (still.matches) { place(to); at = to; arrive(); return; }
+    place(to, ms, ease); at = to; mark();
+    if (stage.dataset.pose !== "away") pose("lift");
+    next = setTimeout(to === tapped ? land : tap, ms * .6);
+  }
+
+  stage.addEventListener("touchstart", function (e) {
+    if (!swiping || zoomed) return;
+    if (e.touches.length > 1) { if (grip && grip.side > 0) release(e.timeStamp); grip = null; return; }
+    var t = e.touches[0]; grip = { x: t.clientX, y: t.clientY, side: 0, from: at, marks: [[e.timeStamp, t.clientX]] }; wait();
+  }, { passive: true });
+  stage.addEventListener("touchmove", function (e) {
+    if (!grip || grip.side < 0) return;
+    var t = e.touches[0], dx = t.clientX - grip.x, dy = t.clientY - grip.y;
+    if (!grip.side) {
+      if (Math.hypot(dx, dy) < 6) return;
+      if (Math.abs(dx) <= Math.abs(dy)) { grip.side = -1; return; }          /* up and down is the page's own */
+      grip.side = 1; grip.x += dx > 0 ? 6 : -6; dx = t.clientX - grip.x;
+      grip.from = -new DOMMatrixReadOnly(getComputedStyle(rail).transform).m41 * dir / step;          /* where the table is right now, in the middle of a glide too */
+      clearTimeout(next); mine = true; if (show) stopShow(); if (stage.dataset.pose !== "away") pose("lift");
+    }
+    if (e.cancelable) e.preventDefault();          /* or the page would creep up and down meanwhile */
+    grip.marks.push([e.timeStamp, t.clientX]); if (grip.marks.length > 8) grip.marks.shift();
+    /* never further than the next plate; past the first and the last one the table gives a little, as everything on a phone does */
+    var s = clamp(grip.from - dx * dir / step, at - 1, at + 1); place(s < 0 ? s * .28 : s > last ? last + (s - last) * .28 : s);
+  }, { passive: false });
+  function release(when) {
+    var m = grip.marks, z = m[m.length - 1], y = m.filter(function (k) { return z[0] - k[0] < 90; })[0], moved = pos - grip.from;
+    var fast = z[0] > y[0] && when - z[0] < 70 ? (y[1] - z[1]) * dir / (z[0] - y[0]) : 0;          /* pixels in a millisecond, forwards */
+    var side = Math.abs(fast) > .12 ? Math.sign(fast) : Math.abs(moved) * step > 72 ? Math.sign(moved) : 0;          /* a flick, or a slow pull of about a thumb's width */
+    if (side * moved < 0 && Math.abs(moved) > .04) side = 0;          /* pulled one way and flicked back */
+    var to = clamp(at + side, 0, last), far = Math.abs(to - pos) * step || 1; fast = fast * (to - pos) > 0 ? Math.abs(fast) : 0;
+    /* the glide starts as fast as the finger was */
+    var ms = clamp(fast ? 2.2 * far / fast : 240 + far, 260, 440);
+    dropped = when; glide(to, ms, "cubic-bezier(.22," + clamp(.22 * fast * ms / far, .16, .9).toFixed(3) + ",.3,1)");
+  }
+  function lift(e) {
+    if (!grip || e.touches.length) return;
+    var g = grip, t = e.changedTouches[0]; if (g.side > 0) release(e.timeStamp); grip = null; if (g.side > 0) return;
+    wait(); if (g.side || e.type !== "touchend" || e.target.closest("a, button")) return;
+    /* a tap on the plate that peeks in from the side brings it here */
+    var box = stage.getBoundingClientRect(), off = (t.clientX - box.left - box.width / 2) / step * dir, to = at + Math.sign(off);
+    if (Math.abs(off) > .5 && to >= 0 && to <= last && Math.abs(t.clientY - box.top - height(at)) < plates[0].offsetWidth * .3) go(to);
+  }
+  stage.addEventListener("touchend", lift, { passive: true }); stage.addEventListener("touchcancel", lift, { passive: true });
+  /* a swipe that began on a button must not press it */
+  stage.addEventListener("click", function (e) { if (dropped && e.timeStamp - dropped < 400) { e.preventDefault(); e.stopPropagation(); } }, true);
+  /* whoever zoomed in moves the page around with the finger, not the plates */
+  if (window.visualViewport) visualViewport.addEventListener("resize", function () { zoomed = visualViewport.scale > 1.05; stage.style.touchAction = zoomed ? "auto" : ""; });
+
+  /* Until somebody takes over, the plates pass by themselves, like stories, and the first pair of buttons stays, so that nothing changes under a thumb.
+     The wait at a plate is an animation, because that can be paused: it fills the line above the plate's name. */
+  var show = !still.matches && !!stage.animate, mine = !show, near = true, turn = null, knob = document.createElement("button");
+  function wait() {
+    if (!swiping || !show || stage.dataset.pose !== "read") return;
+    if (at === last) { stopShow(); return; }
+    if (!turn) {
+      turn = at ? tabs[at - 1].firstChild.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 4400) : stage.animate(null, 5200);
+      turn.onfinish = function () { turn = null; glide(at + 1, 640, EASE); };
+    }
+    if (near && !grip && !document.hidden) turn.play(); else turn.pause();
+  }
+  function hush() { if (turn) { turn.onfinish = null; turn.cancel(); turn = null; } }
+  function stopShow() {
+    var half = turn && at; hush(); show = false;
+    if (half) { tabs[at - 1].classList.add("done"); void spots.offsetWidth; }          /* a line that was half full is full at once, and doesn't start again */
+    mark(); face();
+  }
+  function face() { $("use", knob).setAttribute("href", show ? "#i-stop" : "#i-play"); knob.setAttribute("aria-label", show ? spots.dataset.stop : spots.dataset.play); }
+  knob.type = "button"; knob.className = "knob"; knob.innerHTML = '<svg aria-hidden="true"><use/></svg>'; spots.appendChild(knob); face();
+  knob.addEventListener("click", function () {
+    if (show) { mine = true; stopShow(); return; }
+    show = true; mine = false; face(); mark(); if (at === last) glide(0, 760, EASE); else wait();
+  });
+  document.addEventListener("visibilitychange", wait);
+
+  /* from the first screen the prices come up like a sheet that is pulled */
+  stage.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!swiping || still.matches || !a) return;
+    root.style.scrollBehavior = "smooth"; setTimeout(function () { root.style.scrollBehavior = ""; }, 900);
+  });
   /* links to the plates, and the Tab key, reach a stop by going there */
   document.addEventListener("click", function (e) {
     if (!walking || !e.target.closest('a[href="#services"]')) return;
-    e.preventDefault(); go(1); $("a", says[1]).focus({ preventScroll: true });
+    e.preventDefault(); if (swiping) scrollTo({ top: from, behavior: "instant" }); go(1); $("a", says[1]).focus({ preventScroll: true });
   });
   stage.addEventListener("focusin", function (e) { var i = says.indexOf(e.target.closest(".say")); if (walking && i >= 0 && e.target.matches(":focus-visible")) go(i); });
 
@@ -124,10 +236,11 @@
     if (finger.matches && innerWidth === w && Math.abs(innerHeight - h) < 140) return;
     w = innerWidth; h = innerHeight; clearTimeout(soon); soon = setTimeout(layout, 80);
   });
+  if (finger.addEventListener) finger.addEventListener("change", layout);          /* a mouse was connected to a tablet, or taken away */
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (l) { past = !l[l.length - 1].isIntersecting; wear(); }, { rootMargin: "0px 0px -90% 0px" }).observe(walk);
-    /* what shows when the page is pulled past its ends: the colour of its first screen, or of its last one */
-    var ends = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) root.style.backgroundColor = x.target === walk ? colours[0] : "#000"; }); });
+    new IntersectionObserver(function (l) { near = l[l.length - 1].intersectionRatio >= .6; wait(); }, { threshold: .6 }).observe(stage);
+    var ends = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { atTop = x.target === walk; behind(); } }); });
     ends.observe(walk); ends.observe($(".foot"));
   }
 })();

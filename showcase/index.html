@@ -39,9 +39,9 @@
 <link rel="apple-touch-icon" href="img/icon-180.png?91a83e">
 <link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?586ec6">
-<script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") ? "js walks" : "js"</script>
-<script src="page.js?8168b3" defer onerror="document.documentElement.className = ''"></script>
+<link rel="stylesheet" href="page.css?5cf56b">
+<script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") && innerHeight > 480 ? "js walks" + (matchMedia("(pointer: coarse)").matches ? " swipes" : "") : "js"</script>
+<script src="page.js?612612" defer onerror="document.documentElement.className = ''"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -70,7 +70,7 @@
 <main id="main">
 
 <section class="walk" id="top" aria-label="חמש הלוחיות">
-<div class="stage" data-at="0">
+<div class="stage" data-at="0" data-pose="away">
   <i class="flood" aria-hidden="true"></i>
 
   <header class="bar">
@@ -85,7 +85,7 @@
     <a class="lang" href="en.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <nav class="spots" aria-label="מעבר בין הלוחיות" hidden></nav>
+  <nav class="spots" aria-label="מעבר בין הלוחיות" data-stop="עצירת המעבר בין הלוחיות" data-play="הפעלת המעבר בין הלוחיות" hidden></nav>
 
   <div class="table"><div class="rail"></div></div>
 
@@ -133,12 +133,12 @@
   </div>
 
   <div class="says">
-    <div class="say hero" data-plate="hero">
+    <div class="say hero on" data-plate="hero">
       <div class="words">
         <h1><span>נגיעה אחת.</span> <small><span>יותר ביקורות.</span> <span>יותר עוקבים.</span> <span>תשלום מהיר יותר.</span></small></h1>
         <p>לוחיות NFC לבתי קפה, מסעדות וחנויות. אנחנו מעצבים, מגדירים ומתקינים. בלי אפליקציה.</p>
-        <p class="acts"><a class="btn" href="#packs">לוחיות ומחירים</a><a class="btn line" href="https://wa.me/972552631814" data-wa="היי, אשמח לשאול על הלוחיות של nfc.mk."><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>שאלה בוואטסאפ</a></p>
       </div>
+      <p class="acts on"><a class="btn" href="#packs">לוחיות ומחירים</a><a class="btn line" href="https://wa.me/972552631814" data-wa="היי, אשמח לשאול על הלוחיות של nfc.mk."><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>שאלה בוואטסאפ</a></p>
       <img class="plate" src="img/plate-google-900.webp?e6ea48" srcset="img/plate-google-560.webp?28a902 560w, img/plate-google-900.webp?e6ea48 900w, img/plate-google-1400.webp?a740bd 1400w" sizes="(min-width: 60rem) 36rem, 62vw" width="1400" height="1204" alt="לוחית ביקורות בגוגל של nfc.mk" decoding="async" fetchpriority="high">
     </div>
 
@@ -282,9 +282,9 @@
       <h2>משהו לא עובד? זה עלינו.</h2>
       <p>אחריות מלאה ל־3 חודשים על כל לוחית, מיום הקנייה. הכול בחינם.</p>
     </div>
-    <img src="img/how-new.webp?50377c" width="1200" height="720" alt="לוחית שבורה, ולידה לוחית חדשה" loading="lazy" decoding="async">
+    <img src="img/how-new.webp?bc01e5" width="1200" height="720" alt="לוחית שחוקה שהפינה שלה מתקלפת, ולידה לוחית חדשה" loading="lazy" decoding="async">
     <ul>
-      <li><b>נשברה?</b> מקבלים חדשה.</li>
+      <li><b>נפגעה או התקלפה?</b> מקבלים חדשה.</li>
       <li><b>לא נפתחת?</b> מגיעים ומתקנים.</li>
       <li><b>הדף צריך עבודה?</b> בונים מחדש.</li>
     </ul>
@@ -306,7 +306,7 @@
       <details><summary>יש תשלום חודשי?</summary><p>לא. משלמים פעם אחת על הלוחיות, בלי תשלום חודשי.</p></details>
       <details><summary>אפשר לשנות מחירים בתפריט?</summary><p>כן. שולחים לנו הודעה עם השינויים ואנחנו מעדכנים לכם את התפריט.</p></details>
       <details><summary>איפה שמים את הלוחיות?</summary><p>הן נדבקות שטוח על משטח. <span class="nb">Wi-Fi</span> ואינסטגרם עובדים מצוין על השולחנות, ביט ליד הקופה וביקורות בגוגל ליד הדלת או עם החשבון. אנחנו עוזרים לבחור את המקומות ומגיעים אליכם להתקין, בכל הצפון.</p></details>
-      <details><summary>מה אם לוחית נשברת או מפסיקה לעבוד?</summary><p>זה עלינו. לכל לוחית יש אחריות מלאה ל־3 חודשים מיום הקנייה. אם משהו לא עובד או מתקלקל בתקופה הזאת, אנחנו מחליפים, מתקנים או בונים מחדש בחינם.</p></details>
+      <details><summary>מה אם לוחית נפגעת או מפסיקה לעבוד?</summary><p>זה עלינו. לכל לוחית יש אחריות מלאה ל־3 חודשים מיום הקנייה. אם משהו לא עובד או מתקלקל בתקופה הזאת, אנחנו מחליפים, מתקנים או בונים מחדש בחינם.</p></details>
       <details><summary>איך מזמינים?</summary><p>בוחרים סט למעלה וההזמנה נפתחת בוואטסאפ, כבר כתובה. אפשר גם לכתוב לנו כאן למטה או להתקשר. אדם אמיתי עונה, בדרך כלל תוך כמה שעות, ועוזר לכם לבחור את הלוחיות המתאימות.</p></details>
     </div>
   </div>

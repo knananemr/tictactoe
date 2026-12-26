@@ -39,9 +39,9 @@
 <link rel="apple-touch-icon" href="img/icon-180.png?91a83e">
 <link rel="preload" href="fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?586ec6">
-<script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") ? "js walks" : "js"</script>
-<script src="page.js?8168b3" defer onerror="document.documentElement.className = ''"></script>
+<link rel="stylesheet" href="page.css?5cf56b">
+<script>document.documentElement.className = window.CSS && CSS.supports("height", "1svh") && innerHeight > 480 ? "js walks" + (matchMedia("(pointer: coarse)").matches ? " swipes" : "") : "js"</script>
+<script src="page.js?612612" defer onerror="document.documentElement.className = ''"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -70,7 +70,7 @@
 <main id="main">
 
 <section class="walk" id="top" aria-label="The five plates">
-<div class="stage" data-at="0">
+<div class="stage" data-at="0" data-pose="away">
   <i class="flood" aria-hidden="true"></i>
 
   <header class="bar">
@@ -85,7 +85,7 @@
     <a class="lang" href="./" lang="he" hreflang="he">עברית</a>
   </header>
 
-  <nav class="spots" aria-label="Go to a plate" hidden></nav>
+  <nav class="spots" aria-label="Go to a plate" data-stop="Stop moving through the plates" data-play="Move through the plates" hidden></nav>
 
   <div class="table"><div class="rail"></div></div>
 
@@ -133,12 +133,12 @@
   </div>
 
   <div class="says">
-    <div class="say hero" data-plate="hero">
+    <div class="say hero on" data-plate="hero">
       <div class="words">
         <h1><span>One tap.</span> <small><span>More reviews.</span> <span>More followers.</span> <span>Faster payments.</span></small></h1>
-        <p>NFC plates for cafés, restaurants and shops. We design them, set them up and install them. No app needed.</p>
-        <p class="acts"><a class="btn" href="#packs">See prices</a><a class="btn line" href="https://wa.me/972552631814" data-wa="Hi, I have a question about the nfc.mk plates."><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>Ask on WhatsApp</a></p>
+        <p>NFC plates for cafés, restaurants and shops. We design and install them. No app needed.</p>
       </div>
+      <p class="acts on"><a class="btn" href="#packs">See prices</a><a class="btn line" href="https://wa.me/972552631814" data-wa="Hi, I have a question about the nfc.mk plates."><svg aria-hidden="true"><use href="#i-whatsapp"/></svg>Ask on WhatsApp</a></p>
       <img class="plate" src="img/plate-google-900.webp?e6ea48" srcset="img/plate-google-560.webp?28a902 560w, img/plate-google-900.webp?e6ea48 900w, img/plate-google-1400.webp?a740bd 1400w" sizes="(min-width: 60rem) 36rem, 62vw" width="1400" height="1204" alt="nfc.mk Google review plate" decoding="async" fetchpriority="high">
     </div>
 
@@ -282,9 +282,9 @@
       <h2>Something not working? It’s on us.</h2>
       <p>A full 3-month warranty on every plate, from the day you buy. All of it free.</p>
     </div>
-    <img src="img/how-new.webp?50377c" width="1200" height="720" alt="A broken plate, and a new one next to it" loading="lazy" decoding="async">
+    <img src="img/how-new.webp?bc01e5" width="1200" height="720" alt="A worn plate with a corner peeling off, and a new one next to it" loading="lazy" decoding="async">
     <ul>
-      <li><b>Broken?</b> You get a new one.</li>
+      <li><b>Damaged or peeling?</b> You get a new one.</li>
       <li><b>Won’t open?</b> We come and fix it.</li>
       <li><b>Page needs work?</b> We rebuild it.</li>
     </ul>
@@ -306,7 +306,7 @@
       <details><summary>Is there a monthly fee?</summary><p>No. You pay once for your plates, with no monthly fee.</p></details>
       <details><summary>Can I change the prices on my menu?</summary><p>Yes. Just message us with the changes and we update your menu for you.</p></details>
       <details><summary>Where do the plates go?</summary><p>They stick flat onto a surface. <span class="nb">Wi-Fi</span> and Instagram work well on the tables, Bit at the till and Google review by the door or with the bill. We help you choose the spots and come to you to install them, anywhere in the north.</p></details>
-      <details><summary>What if a plate breaks or stops working?</summary><p>It’s on us. Every plate comes with a full 3-month warranty from the day you buy. If anything doesn’t work or goes wrong in that time, we replace, repair or rebuild it for free.</p></details>
+      <details><summary>What if a plate gets damaged or stops working?</summary><p>It’s on us. Every plate comes with a full 3-month warranty from the day you buy. If anything doesn’t work or goes wrong in that time, we replace, repair or rebuild it for free.</p></details>
       <details><summary>How do I order?</summary><p>Build a set above and the order opens in WhatsApp, already written. You can also write to us below, or call. A real person replies, usually within a couple of hours, and helps you pick the right plates.</p></details>
     </div>
   </div>
