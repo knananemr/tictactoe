@@ -301,8 +301,9 @@ html:not(.js) :is(.hint, .turn) { display: none; }
 [dir="ltr"] .pick img { width: 142%; margin-inline-start: -4%; }
 .linked { position: relative; }
 .linked img { width: 122%; margin-inline-start: -8%; }
-.linked span { position: absolute; z-index: 1; bottom: 14%; left: 50%; display: flex; align-items: center; gap: .4rem; padding: .5rem .95rem; border-radius: 9rem; background: #000; color: #fff; font-size: 1rem; font-weight: 600; white-space: nowrap; transform: translateX(-50%) rotate(-4deg); }
+.linked span { position: absolute; z-index: 1; bottom: 14%; left: calc(50% + var(--off, .5rem)); display: flex; align-items: center; gap: .4rem; padding: .5rem .95rem; border-radius: 9rem; background: #000; color: #fff; font-size: min(1rem, 3.6vw); font-weight: 600; white-space: nowrap; transform: translateX(-50%) rotate(-4deg); }
 .linked svg { width: 1.2em; height: 1.2em; }
+[dir=rtl] .linked { --off: -.5rem; }                                          /* away from the words */
 .open img { width: 112%; margin-inline-start: 0; align-self: end; }
 
 .safe { background: var(--menu); color: #000; overflow: hidden; overflow: clip; }
