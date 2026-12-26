@@ -4,7 +4,7 @@
  */
 window.MENU_WORDS = {
   he: {
-    name: "עברית", dir: "rtl", locale: "he-IL",
+    name: "עברית", details: "לפרטים", dir: "rtl", locale: "he-IL",
     sections: "חלקי התפריט", skip: "דילוג לתפריט",
     table: "שולחן {n}",
     openUntil: "פתוח עד {t}", opensAt: "סגור עד {t}", opensDay: "סגור עד {d}, {t}", closed: "סגור",
@@ -31,7 +31,7 @@ window.MENU_WORDS = {
   },
 
   ar: {
-    name: "العربية", dir: "rtl", locale: "ar-IL", comma: "، ",
+    name: "العربية", details: "التفاصيل", dir: "rtl", locale: "ar-IL", comma: "، ",
     sections: "أقسام القائمة", skip: "الانتقال إلى القائمة",
     table: "طاولة {n}",
     openUntil: "مفتوح حتى {t}", opensAt: "مغلق حتى {t}", opensDay: "مغلق حتى {d}، {t}", closed: "مغلق",
@@ -58,7 +58,7 @@ window.MENU_WORDS = {
   },
 
   en: {
-    name: "English", dir: "ltr", locale: "en-GB", comma: ", ",
+    name: "English", details: "Details", dir: "ltr", locale: "en-GB", comma: ", ",
     sections: "Parts of the menu", skip: "Skip to the menu",
     table: "Table {n}",
     openUntil: "Open until {t}", opensAt: "Closed until {t}", opensDay: "Closed until {d}, {t}", closed: "Closed",
@@ -85,7 +85,7 @@ window.MENU_WORDS = {
   },
 
   ru: {
-    name: "Русский", dir: "ltr", locale: "ru-RU",
+    name: "Русский", details: "Подробнее", dir: "ltr", locale: "ru-RU",
     sections: "Разделы меню", skip: "Перейти к меню",
     table: "Стол {n}",
     openUntil: "Открыто до {t}", opensAt: "Закрыто до {t}", opensDay: "Закрыто до {d}, {t}", closed: "Закрыто",

@@ -167,19 +167,30 @@ html[data-light="night"] .cat { --ground: var(--night); --ink: #FFF3E4; --paper:
 .open:focus-visible::after { outline: var(--ring); outline-offset: 4px; border-radius: 1rem; }
 .tags { font-weight: 600; font-size: 1rem; margin-block-start: .25rem; }
 .swap { font-weight: 600; font-size: 1rem; margin-block-start: .25rem; }
+.see { display: inline-flex; align-items: center; justify-content: center; gap: .125rem; font-weight: 600; white-space: nowrap; pointer-events: none; }      /* says that a dish opens. The whole dish is the button (.open::after) */
+.see .i { width: .875rem; height: .875rem; margin-inline-end: -.125rem; }
+.item .im { transition: scale .16s; }
+.item:has(.open:active) .im { scale: .95; }
+.item:has(.open:active) .see { opacity: .7; }
 .item.out .im { filter: grayscale(1); opacity: .5; }
 
 /* food: the words on one side, the whole plate on the other. A picture is a tenth wider than its plate on each side, and that part may leave the screen */
 .big ul { margin-block-start: 1.5rem; }
 .big .item { display: grid; grid-template-columns: minmax(0, 1fr) 50%; align-items: center; min-height: 11.5rem; }
 .big .item + .item { margin-block-start: 1.25rem; }
-.big .pic { grid-column: 2; grid-row: 1; margin-inline: -1.25rem calc(var(--side) * -1.75); margin-block: -28% -12%; }
-.big .txt { grid-column: 1; grid-row: 1; position: relative; padding-inline-end: .5rem; }
+.big .pic { grid-column: 2; grid-row: 1; margin-inline: -1.25rem calc(var(--side) * -1.75); margin-block: -28% -12%; pointer-events: none; }      /* it reaches over the dish above, whose taps it must not take */
+.big .txt { grid-column: 1; grid-row: 1; z-index: 1; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding-inline-end: .5rem; }
 .big h3 { font-size: 1.625rem; line-height: 1.06; letter-spacing: -.01em; }
 .big .desc { font-size: 1.0625rem; line-height: 1.35; margin-block-start: .375rem; text-wrap: pretty; }
 .big .buy, .big .price { margin-block-start: .75rem; }
 html[data-size="large"] .big .item { grid-template-columns: minmax(0, 1fr) 42%; }
 html[data-size="large"] .big .pic { margin-inline: -.75rem calc(var(--side) * -1.45); }
+/* .txt must not be positioned: .open::after has to cover the picture too. This one: in line with the price, at the foot of the plate */
+.big .see { min-height: 2.25rem; padding-inline: .875rem .75rem; border-radius: 99px; background: var(--paper); color: var(--on-paper); font-size: 1rem; }
+.big .item:not(.bare) .see { position: absolute; z-index: 1; bottom: .1875rem; inset-inline-end: var(--plate, 25%); translate: 50% 0; }
+[dir=rtl] .big .item:not(.bare) .see { translate: -50% 0; }
+html[data-size="large"] .big .see { --plate: 21%; }
+.big .bare .see { margin-block-start: .5rem; }
 .big .item.bare { display: block; min-height: 0; padding-block: .5rem; }
 
 /* drinks: cups and glasses side by side, at their real size against each other */
@@ -192,6 +203,7 @@ html[data-size="large"] .big .pic { margin-inline: -.75rem calc(var(--side) * -1
 .counter .pic.flat { margin-block-end: .75rem; }
 .counter .txt { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
 .counter h3 { font-size: 1.0625rem; line-height: 1.15; max-width: 100%; }
+.counter .see { font-size: 1rem; margin-block-start: -.375rem; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .2em; }
 .counter .buy, .counter .price { margin-block-start: auto; font-size: 1.0625rem; }
 .counter.cols-2 h3 { font-size: 1.25rem; }
 
@@ -402,7 +414,8 @@ html[data-size="large"] .field input { font-size: 1.0625rem; }
   .cat > * , .foot > * { max-width: 42.5rem; margin-inline: auto; width: 100%; }
   .foot .btn { width: auto; margin-inline: 0; }
   .foot { justify-items: stretch; }
-  .big .item { grid-template-columns: minmax(0, 1fr) 19rem; }
+  .big .item { grid-template-columns: minmax(0, 1fr) 19rem; min-height: 13.5rem; }
+  .big .see, html[data-size="large"] .big .see { --plate: 9.5rem; }
   .big h3 { font-size: 2rem; }
   .big .pic, html[data-size="large"] .big .pic { margin-inline: 0; margin-block: -20% -5%; }
   .counter ul { gap: 2rem 1.5rem; }

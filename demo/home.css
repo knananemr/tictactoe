@@ -41,9 +41,14 @@ html.at-home .stage { touch-action: pinch-zoom; }                          /* a 
 .home-two { display: flex; gap: .625rem; }
 .home-two .btn { flex: 1 1 0; min-width: 0; min-height: 3.25rem; padding-inline: .75rem; gap: .5rem; }
 .home-two.tight .btn { padding-inline: .5rem; gap: .375rem; font-size: 1rem; }
-.home-row { display: flex; flex-wrap: wrap; align-items: center; margin-inline: -.625rem; }
+.home-row { display: flex; flex-wrap: wrap; align-items: center; margin-inline: -.25rem -.625rem; }
 .home-links { display: flex; flex: 1 1 0; min-width: calc(var(--n) * 2.125rem); }                /* many icons move closer together before the maker's name goes to a line of its own */
 .home-links .ic { flex: 0 1 2.75rem; width: auto; height: 2.75rem; }
+.coin { display: grid; place-items: center; flex: none; width: 2.25rem; max-width: calc(100% - .25rem); aspect-ratio: 1; border-radius: 50%; background: #FFFAF3; color: #2B1208; }      /* the cream of the menu button, on every ground */
+.coin svg { display: block; width: 64%; height: 64%; fill: currentColor; }
+.home-two .coin { width: 2rem; max-width: none; }
+.home-two .btn { padding-inline: .5rem .875rem; }
+.c-wifi { color: #1F6FEB; } .c-star { color: #F5A400; } .c-pin { color: #E5372B; } .c-whatsapp { color: #16A34E; } .c-facebook { color: #0866FF; } .c-phone { color: #14853F; } .c-mail { color: #C2410C; } .c-globe { color: #6A3FD8; }
 .home-by { padding: .75rem .625rem; font-size: .875rem; line-height: 1.25rem; text-decoration: none; white-space: nowrap; }
 .home > .home-ghost { position: absolute; top: 0; left: 0; border-radius: 99px; background: var(--paper); display: none; pointer-events: none; }
 

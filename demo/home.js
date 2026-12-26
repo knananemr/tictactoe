@@ -72,8 +72,14 @@
       ["wifi", "review", "map"].concat(Object.keys(M.KINDS)).forEach(function (k) { add(k, k === "map" && info.address ? "" : null); });
       return out;
     }
+    /* Each mark in its own colour on a small light plate, so that it reads on the ground of every dish */
+    function coin(n) {
+      var d = (window.MENU_ICONS_SOLID || {})[n] || window.MENU_ICONS[n], path = function (as) { return "<path " + as + ' d="' + d + '"/>'; };
+      return '<span class="coin c-' + n + '"><svg viewBox="0 0 256 256" aria-hidden="true">' + (n === "instagram" ? '<defs><radialGradient id="ig" gradientUnits="userSpaceOnUse" cx="80" cy="250" r="240"><stop offset="0" stop-color="#FFC83D"/><stop offset=".28" stop-color="#FB6A2C"/><stop offset=".55" stop-color="#E1306C"/><stop offset=".8" stop-color="#B02CB4"/><stop offset="1" stop-color="#6A3FD8"/></radialGradient></defs>' + path('fill="url(#ig)"') :
+        n === "tiktok" ? path('fill="#17DAD3" transform="translate(-9 -7)"') + path('fill="#FE2C55" transform="translate(9 7)"') + path('fill="#111"') : path("")) + "</svg></span>";
+    }
     function button(l, wide_) {
-      var inside = icon(l.icon) + (wide_ ? "<span>" + esc(l.label) + "</span>" : ""), as = 'class="' + (wide_ ? "btn line" : "ic") + '" id="home-' + l.kind + '"' + (wide_ ? "" : ' aria-label="' + esc(l.label) + '"');
+      var inside = coin(l.icon) + (wide_ ? "<span>" + esc(l.label) + "</span>" : ""), as = 'class="' + (wide_ ? "btn line" : "ic") + '" id="home-' + l.kind + '"' + (wide_ ? "" : ' aria-label="' + esc(l.label) + '"');
       if (l.kind === "wifi") return "<button " + as + ' type="button" data-do="net">' + inside + "</button>";
       if (!l.url) return "<button " + as + ' type="button" data-do="sample" data-kind="' + l.kind + '">' + inside + "</button>";
       return "<a " + as + ' href="' + esc(l.url) + '"' + (/^http/i.test(l.url) ? ' target="_blank" rel="noopener"' : "") + ">" + inside + "</a>";
