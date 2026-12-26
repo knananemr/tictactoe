@@ -1,7 +1,9 @@
-/* nfc.mk sales page: the walk past the five plates */
+/* nfc.mk sales page: past the five plates.
+   Scrolling only decides which plate comes next. Everything that then moves is moved by transform and opacity alone, which the graphics chip does by itself,
+   so nothing is redrawn on the way and a slow or busy phone doesn't make it stutter. Keep it that way: no work per scroll step, no clip-path, filter or colour animations here. */
 (function () {
   "use strict";
-  var root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)"), beside = matchMedia("(min-width: 60rem) and (min-height: 34rem)");
+  var root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)"), beside = matchMedia("(min-width: 60rem) and (min-height: 34rem)"), finger = matchMedia("(pointer: coarse)");
   var $ = function (s, el) { return (el || document).querySelector(s); }, $$ = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
@@ -10,46 +12,37 @@
   /* on a computer WhatsApp gets its own tab; on a phone the app opens over the page */
   if (matchMedia("(hover: hover)").matches) $$('a[href*="wa.me/"], #dock').forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
 
-  var walk = $(".walk"), stage = $(".stage", walk), phone = $(".phone", stage), wave = $(".wave", stage), spots = $(".spots", stage);
+  var walk = $(".walk"), stage = $(".stage", walk), rail = $(".rail", stage), phone = $(".phone", stage), flood = $(".flood", stage), spots = $(".spots", stage);
   var says = $$(".say", stage), screens = $$(".scr", phone), last = says.length - 1;
-  var themes = $$("meta[name=theme-color]"), quiet = themes.map(function (m) { return m.content; });
-  var rail = $(".table", stage).appendChild(document.createElement("div")); rail.className = "rail";
+  var names = says.map(function (s, i) { return i ? s.dataset.plate : "google"; }), look = getComputedStyle(root);
+  var colours = names.map(function (n) { return look.getPropertyValue("--" + n).trim(); });
   var plates = says.map(function (say, i) { var img = $(".plate", say); img.style.setProperty("--i", i); return img; });
-  var walking = false, begun = 0, tapped = -1, shown = -1, turn = 0, gapX = 0, gapY = 0, ticking = false, now = "";
+  var themes = $$("meta[name=theme-color]"), quiet = themes.map(function (m) { return m.content; });
+  var walking = false, at = 0, tapped = -1, now = "", past = false, from = 0, way = 1, reach = 10, next = 0, spread = null;
 
-  function name(i) { return i ? says[i].dataset.plate : "google"; }
-  function colour(i) { return getComputedStyle(root).getPropertyValue("--" + name(i)).trim(); }
-  function room() { return walk.offsetHeight - stage.offsetHeight; }
-  function go(i, fast) { scrollTo({ top: walk.offsetTop + room() * i / last, behavior: fast || still.matches ? "auto" : "smooth" }); }
   function pose(p) { stage.dataset.pose = p; }
+  /* the stage stands still while the page scrolls under it, so a jump in there shows only as the next plate gliding in */
+  function go(i) { scrollTo({ top: from + way * i / last, behavior: "instant" }); }
 
   says.slice(1).forEach(function (say, k) {
     var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span></span>"; b.firstChild.textContent = say.dataset.name;
     b.addEventListener("click", function () { go(k + 1); }); spots.appendChild(b);
   });
 
-  /* the bars of the browser and the space behind the page wear the colour of the table */
-  function around() {
-    var past = scrollY > walk.offsetTop + walk.offsetHeight - 80, c = past ? "" : now;
-    themes.forEach(function (m, i) { if (m.content !== (c || quiet[i])) m.content = c || quiet[i]; });
-    root.style.backgroundColor = past ? "#000" : c;
-  }
-  function paint(c) { stage.style.backgroundColor = now = c; around(); }
+  /* the bars of the browser wear the colour of the table */
+  function wear() { themes.forEach(function (m, i) { var c = past || !now ? quiet[i] : now; if (m.content !== c) m.content = c; }); }
 
-  /* ------------------------------------------------------------ is there room for the walk? */
-
-  /* where the words of a stop end, measured from the top of the screen */
-  function ends(i) { var e = $(i ? "p" : ".acts", says[i]); return says[i].offsetTop + e.offsetTop + e.offsetHeight; }
+  /* ------------------------------------------------------------ is there room for it? */
 
   /* The table starts right under the words, however long they are. When words, plate and phone don't fit on one screen
      (a small window, a phone on its side, very large text) the five plates become a plain list. */
   function fits() {
-    if (!CSS.supports("height", "1svh")) return false;
-    if (says.some(function (s) { return s.scrollHeight > s.clientHeight + 1; })) return false;
-    if (beside.matches) return true;
-    var view = says[1].offsetTop + says[1].offsetHeight, half = plates[1].offsetWidth * .275, gap = Math.max(10, view * .02);
-    var first = Math.max(view * .68, ends(0) + gap + half);
-    var rest = says.slice(1).reduce(function (low, s, k) { return Math.max(low, ends(k + 1) + gap + half); }, view * (innerWidth < 640 ? .51 : .46));
+    var box = $(".says", stage), room = box.offsetHeight, top = box.offsetTop, view = top + room;
+    var words = says.map(function (s) { return $(".words", s).offsetHeight; });
+    if (beside.matches) return says.every(function (s) { return s.scrollHeight <= room + 1; });
+    var half = plates[1].offsetWidth * .275, gap = Math.max(10, view * .02);
+    var first = Math.max(view * .66, top + words[0] + gap + half);
+    var rest = Math.max.apply(null, words.slice(1).concat(0)) + top + gap + half; rest = Math.max(rest, view * (innerWidth < 640 ? .51 : .46));
     if (first > view - half * .7 || rest > view - half * 1.6) return false;
     stage.style.setProperty("--low-first", first + "px"); stage.style.setProperty("--low", rest + "px");
     return true;
@@ -58,87 +51,92 @@
     root.classList.toggle("walks", yes); spots.hidden = !yes;
     plates.forEach(function (img, i) { var home = yes ? rail : says[i]; if (img.parentNode !== home) home.appendChild(img); });
     if (yes === walking) return;
-    walking = yes; tapped = shown = -1; turn++; now = yes ? "" : colour(0);
-    stage.style.backgroundColor = ""; wave.style.visibility = "hidden";
-    says.forEach(function (s, i) { s.classList.toggle("on", yes && !i); });
+    walking = yes; clearTimeout(next); tapped = -1; now = yes ? "" : colours[0]; stage.style.backgroundColor = ""; if (spread) { spread.cancel(); spread = null; }
     if (yes) pose("away");
   }
   function layout() {
-    set(true); if (!fits()) set(false);
-    if (walking) {
-      var a = plates[0].getBoundingClientRect(), b = plates[1].getBoundingClientRect();
-      gapX = b.left - a.left; gapY = b.top - a.top;
-    }
-    ask();
+    var was = walking, can = CSS.supports("height", "1svh"); set(can); if (can && !fits()) set(false);
+    from = walk.offsetTop; way = Math.max(1, walk.offsetHeight - stage.offsetHeight);
+    reach = Math.ceil(Math.hypot(stage.offsetWidth, stage.offsetHeight) / (flood.offsetWidth / 2 || 90)) + 1;
+    if (walking && !was) { at = stop(); arrive(); }
+    wear();
   }
 
-  /* ------------------------------------------------------------ the walk itself */
+  /* ------------------------------------------------------------ from plate to plate */
 
-  /* scrolling moves the table, but every plate gets a stretch where it lies still */
-  function where() {
-    var s = clamp((scrollY - walk.offsetTop) / room(), 0, 1) * last, i = Math.min(Math.floor(s), last - 1), f = clamp((s - i - .28) / .44, 0, 1);
-    return still.matches ? Math.round(s) : i + f * f * (3 - 2 * f);
+  function share() { return clamp((scrollY - from) / way, 0, 1) * last; }
+  function stop() { return Math.round(share()); }
+  function arrive() {
+    stage.dataset.at = at; rail.style.setProperty("--at", at);
+    says.forEach(function (s, i) { s.classList.toggle("on", i === at); s.classList.toggle("was", i < at); });
+    [].forEach.call(spots.children, function (b, i) {
+      b.classList.toggle("done", i < at);
+      if (i === at - 1) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+    clearTimeout(next);
+    if (still.matches) { tapped = at; pose("read"); open(); pour(); return; }
+    if (stage.dataset.pose === "away") { next = setTimeout(tap, 260); return; }
+    pose("lift"); next = setTimeout(at === tapped ? function () { pose("read"); } : tap, 320);
   }
-  function frame() {
-    ticking = false; around(); if (!walking) return;
-    var at = where(), near = Math.round(at), off = Math.abs(at - near);
-    rail.style.transform = "translate3d(" + (-at * gapX) + "px," + (-at * gapY) + "px,0)";
-    if (near !== shown) {
-      shown = near; stage.dataset.at = near;
-      says.forEach(function (s, i) { s.classList.toggle("on", i === near); });
-      [].forEach.call(spots.children, function (b, i) {
-        b.classList.toggle("done", i < near);
-        if (i === near - 1) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-      });
-    }
-    if (performance.now() < begun) return;
-    if (off < .02) { if (tapped !== near) tap(near); }
-    else if (off > .06 && stage.dataset.pose !== "lift") { turn++; if (tapped !== near) tapped = -1; pose("lift"); }
-  }
-  function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  /* a finger that rests between two stops must not make the plates jump to and fro */
+  function seek() { if (!walking) return; var s = share(); if (Math.abs(s - at) > .56) { at = Math.round(s); arrive(); } }
 
-  function show(i) {
-    screens.forEach(function (s) { s.classList.remove("on"); });
-    var s = $("[data-for=" + name(i) + "]", phone); void s.offsetWidth; s.classList.add("on");
+  /* the phone touches the plate, the plate's colour runs over the table and its page opens */
+  function tap() {
+    tapped = at; pose("tap");
+    next = setTimeout(function () { open(); pour(); next = setTimeout(function () { pose("read"); }, 200); }, 140);
   }
-  /* the phone touches the plate: the plate's colour runs over the table and its page opens */
-  function tap(i) {
-    var mine = ++turn, c = colour(i); tapped = i;
-    if (still.matches) { pose("read"); paint(c); show(i); return; }
-    pose("tap");
-    setTimeout(function () {
-      if (mine !== turn) return;
-      show(i); if (now === c) return;
-      var r = stage.getBoundingClientRect(), p = plates[i].getBoundingClientRect(), x = p.left + p.width / 2 - r.left, y = p.top + p.height / 2 - r.top;
-      var far = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)), from = "px at " + x + "px " + y + "px)";
-      wave.style.backgroundColor = now = c; wave.style.visibility = "visible"; around();
-      wave.animate([{ clipPath: "circle(0" + from }, { clipPath: "circle(" + far + from }], { duration: 750, easing: "cubic-bezier(.3,.1,.2,1)" }).onfinish = function () {
-        if (now === c && walking) { stage.style.backgroundColor = c; wave.style.visibility = "hidden"; }
-      };
-    }, 210);
-    setTimeout(function () { if (mine === turn) pose("read"); }, 460);
+  function open() { screens.forEach(function (s) { s.classList.toggle("on", s.dataset.for === names[at]); }); }
+  function pour() {
+    var c = colours[at]; if (c === now) return;
+    if (spread) { stage.style.backgroundColor = now; spread.onfinish = null; spread.cancel(); spread = null; }
+    now = c; wear();
+    if (still.matches) { stage.style.backgroundColor = c; return; }
+    flood.style.backgroundColor = c;
+    spread = flood.animate([{ transform: "scale(.03)" }, { transform: "scale(" + reach + ")" }], { duration: 680, easing: "cubic-bezier(.35,.25,.2,1)", fill: "forwards" });
+    spread.onfinish = function () { stage.style.backgroundColor = c; spread.cancel(); spread = null; };
   }
 
-  /* links to the plates, and the Tab key, reach a stop by walking there */
+  /* a swipe sideways moves on to the next plate too */
+  var x0 = null, y0 = 0, dir = root.dir === "rtl" ? -1 : 1;
+  stage.addEventListener("touchstart", function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    if (x0 === null || !walking) return;
+    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 44 && Math.abs(dx) > 1.6 * Math.abs(dy)) go(clamp(at + (dx < 0 ? dir : -dir), 0, last));
+  }, { passive: true });
+
+  /* links to the plates, and the Tab key, reach a stop by going there */
   document.addEventListener("click", function (e) {
     if (!walking || !e.target.closest('a[href="#services"]')) return;
-    e.preventDefault(); go(1, true); $("a", says[1]).focus({ preventScroll: true });
+    e.preventDefault(); go(1); $("a", says[1]).focus({ preventScroll: true });
   });
-  stage.addEventListener("focusin", function (e) { var i = says.indexOf(e.target.closest(".say")); if (walking && i >= 0 && i !== shown) go(i, true); });
+  stage.addEventListener("focusin", function (e) { var i = says.indexOf(e.target.closest(".say")); if (walking && i >= 0 && e.target.matches(":focus-visible")) go(i); });
 
-  if (!still.matches) { begun = performance.now() + 450; setTimeout(ask, 470); }
-  layout();
-  addEventListener("load", function () { if (walking && location.hash === "#services") go(1, true); });
+  pose("away"); layout();
+  plates.forEach(function (img) { if (img.decode) img.decode().catch(function () {}); });      // unpacked now, not in the middle of a glide
+  addEventListener("load", function () { if (walking && location.hash === "#services") go(1); });
   if (document.fonts) document.fonts.ready.then(layout);
-  addEventListener("scroll", ask, { passive: true });
-  addEventListener("resize", layout);
+  addEventListener("scroll", seek, { passive: true });
+  /* on a phone the bars of the browser slide in and out while scrolling; that changes nothing here */
+  var w = innerWidth, h = innerHeight, soon = 0;
+  addEventListener("resize", function () {
+    if (finger.matches && innerWidth === w && Math.abs(innerHeight - h) < 140) return;
+    w = innerWidth; h = innerHeight; clearTimeout(soon); soon = setTimeout(layout, 80);
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (l) { past = !l[l.length - 1].isIntersecting; wear(); }, { rootMargin: "0px 0px -90% 0px" }).observe(walk);
+    /* what shows when the page is pulled past its ends: the colour of its first screen, or of its last one */
+    var ends = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) root.style.backgroundColor = x.target === walk ? colours[0] : "#000"; }); });
+    ends.observe(walk); ends.observe($(".foot"));
+  }
 })();
 
 /* prices: build a set by tapping the plates */
 (function () {
   "use strict";
   var $ = function (s, el) { return (el || document).querySelector(s); }, $$ = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
-  var words = JSON.parse($("#words").textContent), wa = "https://wa.me/972552631814?text=";
+  var words = JSON.parse($("#words").textContent), wa = "https://wa.me/972552631814?text=", still = matchMedia("(prefers-reduced-motion: reduce)");
   var say = function (key, o) { return words[key].replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); };
   var PRICES = { 1: 200, 2: 300, 5: 500, 10: 800 }, KINDS = ["instagram", "bit", "google", "wifi"];
   /* what we suggest for each size; from there every plate can be swapped */
@@ -155,6 +153,15 @@
     img.sizes = Math.ceil(img.offsetWidth) + "px"; img.srcset = picture[kind];
     $("span", b).textContent = words.short[kind];
     b.setAttribute("aria-label", say("swap", { i: i + 1, n: count, name: words.names[kind] }));
+  }
+  /* the plate turns over, and its other side is the next kind */
+  function flip(b, i) {
+    var img = $("img", b);
+    if (still.matches || !img.animate) { dress(b, i); return; }
+    var side = function (deg) { return { transform: "perspective(40rem) rotateY(" + deg + "deg)" }; };
+    img.animate([side(0), side(90)], { duration: 120, easing: "ease-in" }).onfinish = function () {
+      dress(b, i); img.animate([side(-90), side(0)], { duration: 260, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+    };
   }
   function total() {
     var set = SETS[count], price = PRICES[count], n = {}, full = 200 * count;
@@ -183,46 +190,53 @@
   $$("input[name=count]").forEach(function (r) { r.addEventListener("change", function () { count = +r.value; deal(); }); if (r.checked) count = +r.value; });
   tray.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    var i = $$("button", tray).indexOf(b), kind = KINDS[(KINDS.indexOf(b.dataset.type) + 1) % KINDS.length];
-    SETS[count][i] = b.dataset.type = kind; dress(b, i); b.className = ""; void b.offsetWidth; b.className = "swap"; total();
+    var i = $$("button", tray).indexOf(b);
+    SETS[count][i] = b.dataset.type = KINDS[(KINDS.indexOf(b.dataset.type) + 1) % KINDS.length]; b.className = ""; flip(b, i); total();
   });
   if (count !== 5) deal(); else { $$("button", tray).forEach(dress); total(); }
+  /* all four pictures are there before the first plate turns over */
+  addEventListener("load", function () { KINDS.forEach(function (k) { var im = new Image(); im.sizes = $("img", tray).sizes; im.srcset = picture[k]; }); });
 
-  /* phones: an order button follows along wherever none is in sight */
   if ("IntersectionObserver" in window) {
+    /* phones: an order button follows along wherever none is in sight */
     var near = new Set(), see = new IntersectionObserver(function (list) {
       list.forEach(function (x) { near[x.isIntersecting ? "add" : "delete"](x.target); }); dock.hidden = near.size > 0;
-    });
-    [$(".walk"), order, $(".own .acts"), $("#contact")].forEach(function (el) { see.observe(el); });
+    }, { rootMargin: "-1px" });
+    [$(".walk"), order, $(".own"), $("#contact")].forEach(function (el) { see.observe(el); });
 
-    /* the film of the sample café plays while it is on screen, unless it was stopped */
-    var film = $(".film video"), hold = $(".hold"), inSight = false;
-    var stopped = matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData);
+    /* the bubbles and the chat pop up when they come into view, once */
+    if (!still.matches) {
+      var pop = new IntersectionObserver(function (list) {
+        list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.remove("wait"); pop.unobserve(x.target); } });
+      }, { rootMargin: "0px 0px -18% 0px" });
+      $$(".proof ul, .chat").forEach(function (el) { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("wait"); pop.observe(el); } });
+    }
+
+    /* the film of the sample café plays while it is on screen, unless it was stopped. The two names above it light up with it, and jump to their part */
+    var film = $(".film video"), hold = $(".hold"), parts = $$(".parts button"), enter = +film.dataset.menu, leave = +film.dataset.home, inSight = false;
+    var stopped = still.matches || !!(navigator.connection && navigator.connection.saveData);
     var roll = function () {
       if (inSight && !stopped) { if (!film.src) film.src = film.dataset.src; var p = film.play(); if (p) p.catch(function () {}); } else if (film.src) film.pause();
       $("use", hold).setAttribute("href", stopped ? "#i-play" : "#i-stop"); hold.setAttribute("aria-label", stopped ? hold.dataset.play : hold.dataset.stop);
     };
+    var light = function () { var menu = film.currentTime >= enter && film.currentTime < leave; parts.forEach(function (b, i) { b.setAttribute("aria-pressed", String(!!i === menu)); }); };
     hold.hidden = false; hold.addEventListener("click", function () { stopped = !stopped; roll(); });
-    new IntersectionObserver(function (list) { inSight = list[0].isIntersecting; roll(); }, { threshold: .25 }).observe(film);
+    $(".parts").hidden = false; film.addEventListener("timeupdate", light);
+    parts.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var jump = function () { film.currentTime = i ? enter - .5 : 0; };
+        stopped = false; roll(); if (film.readyState) jump(); else film.addEventListener("loadedmetadata", jump, { once: true });
+      });
+    });
+    new IntersectionObserver(function (list) { inSight = list[list.length - 1].isIntersecting; roll(); }, { threshold: .25 }).observe(film);
   }
 
-  /* the form writes a WhatsApp message; nothing is sent from here */
-  var form = $("#ask");
-  function check(el) {
-    var ok = el.value.trim() !== ""; $("#" + el.getAttribute("aria-describedby")).hidden = ok;
-    if (ok) el.removeAttribute("aria-invalid"); else el.setAttribute("aria-invalid", "true");
-    return ok;
-  }
-  $$("[required]", form).forEach(function (el) { el.addEventListener("input", function () { if (el.hasAttribute("aria-invalid")) check(el); }); });
+  /* the message box opens WhatsApp with what was written; nothing is sent from here */
+  var form = $("#ask"), box = $("#f-more");
+  box.addEventListener("input", function () { box.style.height = "auto"; box.style.height = box.scrollHeight + 2 + "px"; });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var wrong = $$("[required]", form).filter(function (el) { return !check(el); });
-    if (wrong.length) { wrong[0].focus(); return; }
-    var field = form.elements, more = field.more.value.trim(), plates = $$("[name=plates]:checked", form).map(function (c) { return c.value; });
-    var lines = [words.ask, words.askName + ": " + field.name.value.trim(), words.askPlace + ": " + field.place.value.trim()];
-    if (plates.length) lines.push(words.askPlates + ": " + plates.join(", "));
-    if (more) lines.push(words.askMore + ": " + more);
-    var a = document.createElement("a"); a.href = wa + encodeURIComponent(lines.join("\n"));
+    var a = document.createElement("a"); a.href = wa + encodeURIComponent(box.value.trim() || words.ask);
     if (matchMedia("(hover: hover)").matches) { a.target = "_blank"; a.rel = "noopener"; }
     document.body.appendChild(a); a.click(); a.remove();
     $("#f-note").textContent = words.sent;
