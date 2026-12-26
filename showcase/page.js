@@ -216,7 +216,10 @@
     var film = $(".film video"), hold = $(".hold"), parts = $$(".parts button"), enter = +film.dataset.menu, leave = +film.dataset.home, inSight = false;
     var stopped = still.matches || !!(navigator.connection && navigator.connection.saveData);
     var roll = function () {
-      if (inSight && !stopped) { if (!film.src) film.src = film.dataset.src; var p = film.play(); if (p) p.catch(function () {}); } else if (film.src) film.pause();
+      if (inSight && !stopped) {
+        if (!film.src) film.src = film.dataset.src;
+        var p = film.play(); if (p) p.catch(function (e) { if (e.name === "NotAllowedError") { stopped = true; roll(); } });          // an iPhone that saves its battery waits for a tap
+      } else if (film.src) film.pause();
       $("use", hold).setAttribute("href", stopped ? "#i-play" : "#i-stop"); hold.setAttribute("aria-label", stopped ? hold.dataset.play : hold.dataset.stop);
     };
     var light = function () { var menu = film.currentTime >= enter && film.currentTime < leave; parts.forEach(function (b, i) { b.setAttribute("aria-pressed", String(!!i === menu)); }); };
