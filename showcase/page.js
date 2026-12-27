@@ -19,7 +19,7 @@
   var colours = names.map(function (n) { return look.getPropertyValue("--" + n).trim(); });
   var plates = says.map(function (say, i) { var img = $(".plate", say); img.style.setProperty("--i", i); return img; });
   var themes = $$("meta[name=theme-color]"), quiet = themes.map(function (m) { return m.content; });
-  var walking = false, swiping = false, at = 0, tapped = -1, now = "", past = false, atTop = true, next = 0, spread = null;
+  var walking = false, swiping = false, at = 0, tapped = -1, now = "", past = false, atTop = true, next = 0, push = 0, spread = null;
 
   function pose(p) { stage.dataset.pose = p; }
 
@@ -89,7 +89,10 @@
     next = setTimeout(function () { tapped = at; open(); pour(); next = setTimeout(land, 200); }, 140);
   }
   function land() { pose("read"); wait(); }
-  function open() { screens.forEach(function (s) { s.classList.toggle("on", s.dataset.for === names[at]); }); }
+  function open() {
+    clearTimeout(push); screens.forEach(function (s) { s.classList.toggle("on", s.dataset.for === names[at]); s.classList.remove("down"); });
+    if (!still.matches) push = setTimeout(function () { screens.forEach(function (s) { s.classList.toggle("down", s.classList.contains("on")); }); }, 2300);          // the long page (Instagram) is pushed up a little later
+  }
   function pour() {
     var c = colours[at]; if (c === now) return;
     if (spread) { stage.style.backgroundColor = now; spread.onfinish = null; spread.cancel(); spread = null; }
@@ -228,14 +231,13 @@
   pose("away"); layout();
   plates.forEach(function (img) { if (img.decode) img.decode().catch(function () {}); });      // unpacked now, not in the middle of a glide
   addEventListener("load", function () { if (walking && location.hash === "#services") go(1); });
-  if (document.fonts) document.fonts.ready.then(layout);
   addEventListener("scroll", seek, { passive: true });
-  /* on a phone the bars of the browser slide in and out while scrolling; that changes nothing here */
-  var w = innerWidth, h = innerHeight, soon = 0;
-  addEventListener("resize", function () {
-    if (finger.matches && innerWidth === w && Math.abs(innerHeight - h) < 140) return;
-    w = innerWidth; h = innerHeight; clearTimeout(soon); soon = setTimeout(layout, 80);
-  });
+  /* The stage, its top bar and the words can change their size at any time: the letters arrive, somebody turns the phone, and an app may first show the page and only then
+     give it the whole screen and push it down under its own buttons (the Claude app does). Then the table moves along at once, or the words would lie on top of the plates.
+     This runs after the browser has measured and before it draws, so nobody sees it. The bars of a phone's browser, which slide in and out, change none of these sizes.
+     "border-box", because the room for an app's own bar is padding, and padding alone would not count. */
+  var sizes = new ResizeObserver(function () { layout(); });
+  [stage, $(".bar", stage)].concat(texts).forEach(function (el) { sizes.observe(el, { box: "border-box" }); });
   if (finger.addEventListener) finger.addEventListener("change", layout);          /* a mouse was connected to a tablet, or taken away */
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (l) { past = !l[l.length - 1].isIntersecting; wear(); }, { rootMargin: "0px 0px -90% 0px" }).observe(walk);
@@ -264,8 +266,8 @@
   function dress(b, i) {
     var kind = b.dataset.type, img = $("img", b);
     img.sizes = Math.ceil(img.offsetWidth) + "px"; img.srcset = picture[kind];
-    $("span", b).textContent = words.short[kind];
-    b.setAttribute("aria-label", say("swap", { i: i + 1, n: count, name: words.names[kind] }));
+    $("span", b).innerHTML = words.short[kind] + " <small>" + words.place[kind] + "</small>";
+    b.setAttribute("aria-label", say("swap", { i: i + 1, n: count, name: words.short[kind] + " " + words.place[kind] }));
   }
   /* the plate turns over, and its other side is the next kind */
   function flip(b, i) {
@@ -286,7 +288,7 @@
       return (!i ? "" : i < kinds.length - 1 ? ", " : /^\d/.test(text) ? words.andNumber : words.and) + text;
     }).join("");
     $(".price strong").textContent = "₪" + price;
-    $(".price .each").textContent = say("each", { each: price / count });
+    $(".price .each").innerHTML = say("each", { each: price / count }) + (full > price ? ' <span class="was">' + words.instead + " <s>₪200</s></span>" : "");
     $(".price .save").textContent = full > price ? say("save", { save: (full - price).toLocaleString("en") }) : "";
     $(".price .save").hidden = full === price;
     $("span", order).textContent = say(count > 1 ? "many" : "one", o);
