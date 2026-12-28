@@ -1,7 +1,7 @@
 /*
  * Everything a café changes is in this file: names, prices, colours, hours, links.
  *
- * La Layl Café is a made-up sample business. Its dishes, prices, allergens, hours, address and Wi-Fi are examples.
+ * Mishmisha Café is a made-up sample business. Its dishes, prices, allergens, hours, address and Wi-Fi are examples.
  *
  * What else can stand here, all of it optional, is explained in README.md.
  */
@@ -12,7 +12,7 @@
   var large = { he: "גדול", ar: "كبير", en: "Large", ru: "Большой" };
 
   window.MENU_CONFIG = {
-    brand: { name: { he: "לה לייל קפה", ar: "لاليل كافيه", en: "La Layl Café", ru: "La Layl Café" } },
+    brand: { name: { he: "מישמישה קפה", ar: "مشمشة كافيه", en: "Mishmisha Café", ru: "Mishmisha Café" } },
     languages: ["he", "ar", "en", "ru"],
     defaultLang: "he",
     staffLang: "he",
@@ -41,7 +41,7 @@
         ru: "Кофе, завтраки и десерты."
       },
       address: { he: "רחוב לדוגמה 1", ar: "شارع المثال 1", en: "1 Example Street", ru: "ул. Примерная, 1" },
-      wifi: { name: "LaLayl-Guest", password: "layla2026" },
+      wifi: { name: "Mishmisha-Guest", password: "mishmish2026" },
       week: {
         sun: "07:30-22:00", mon: "07:30-22:00", tue: "07:30-22:00", wed: "07:30-22:00",
         thu: "07:30-23:00", fri: "07:30-15:00", sat: "closed"
