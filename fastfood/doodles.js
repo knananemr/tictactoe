@@ -36,6 +36,15 @@ window.DOODLE = (function () {
     flame: function (c) { return svg("0 0 40 50", '<path fill="currentColor" d="M21 2C25 13 36 18 36 32C36 42 29 48 20 48S4 42 4 32C4 25 8 21 11 15C13 20 15 21 17 21C15 13 17 7 21 2Z"/><path fill="#FFF9EC" d="M21 26C22 31 27 33 27 39C27 43 24 45 20 45S13 43 13 38C13 34 17 32 21 26Z"/>', c); },
     leaf: function (c) { return svg("0 0 50 50", '<path fill="currentColor" d="M46 4C20 4 6 16 8 40L4 46L8 48L13 42C36 44 47 28 46 4Z"/><path fill="none" stroke="#FFF9EC" stroke-width="3" stroke-linecap="round" d="M12 40L34 17"/>', c); },
     dots: function (c) { return svg("0 0 60 60", '<path ' + line.replace('"5"', '"6"') + ' d="M10 18H50M10 30H38M10 42H46"/>', c); },
+    wifi: function (c) { return svg("0 0 60 60", '<path ' + line.replace('"5"', '"7"') + ' d="M7 25C20 12 40 12 53 25M17 36C25 29 35 29 43 36"/><circle cx="30" cy="47" r="5" fill="currentColor"/>', c); },
+    globe: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 7A23 23 0 1 1 29.9 7M30 7C16 20 16 40 30 53C44 40 44 20 30 7M9 22H51M9 38H51"/>', c); },
+    clock: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 7A23 23 0 1 1 29.9 7M30 17V31L40 37"/>', c); },
+    pin: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 54C18 40 12 32 12 24A18 18 0 0 1 48 24C48 32 42 40 30 54Z"/><circle cx="30" cy="24" r="6" fill="currentColor"/>', c); },
+    meat: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M8 34C6 17 23 7 38 10C54 13 57 28 48 37C41 44 35 41 29 48C21 56 10 49 8 34Z"/><circle cx="37" cy="25" r="6.5" ' + line + '/><path ' + line + ' d="M18 34C19 27 22 23 26 21"/>', c); },
+    milk: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M15 8H45L41 52H19ZM17 24C24 19 34 30 43 23"/>', c); },
+    gluten: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 55V18M30 18C24 13 26 7 30 4C34 7 36 13 30 18M30 31C20 31 16 25 16 18C25 18 30 23 30 31C30 23 35 18 44 18C44 25 40 31 30 31M30 46C20 46 16 40 16 33C25 33 30 38 30 46C30 38 35 33 44 33C44 40 40 46 30 46"/>', c); },
+    egg: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 6C41 6 49 24 49 35A19 19 0 0 1 11 35C11 24 19 6 30 6Z"/><path ' + line + ' d="M21 36C21 41 25 45 30 45"/>', c); },
+    sesame: function (c) { return svg("0 0 60 60", '<g fill="currentColor"><ellipse cx="18" cy="17" rx="6" ry="9" transform="rotate(-30 18 17)"/><ellipse cx="42" cy="15" rx="6" ry="9" transform="rotate(35 42 15)"/><ellipse cx="30" cy="33" rx="6" ry="9" transform="rotate(8 30 33)"/><ellipse cx="14" cy="45" rx="6" ry="9" transform="rotate(50 14 45)"/><ellipse cx="46" cy="45" rx="6" ry="9" transform="rotate(-25 46 45)"/></g>', c); },
     x: function (c) { return svg("0 0 60 60", '<path ' + line.replace('"5"', '"8"') + ' d="M14 14L46 46M46 14L14 46"/>', c); }
   };
 })();

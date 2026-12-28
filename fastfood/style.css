@@ -19,7 +19,7 @@ body{margin:0;background:var(--cream);color:var(--ink);font:500 16px/1.35 Text,s
 #page{max-width:520px;margin:auto;overflow:clip}
 h1,h2,h3,p,ul{margin:0;padding:0}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.sheet:focus{outline:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.sheet:focus,.mouse :focus-visible{outline:0}
 img{display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dd{display:block;width:100%;height:auto;overflow:visible}
 .hand{font-family:Hand,Text,cursive;font-weight:400}
@@ -33,17 +33,20 @@ h1,h2{font:900 60px/.95 Big,Text,sans-serif}
 :lang(en) .ink,:lang(ru) .ink{text-transform:uppercase}
 
 /* The top of the poster */
-header{position:relative;padding:calc(10px + env(safe-area-inset-top)) 16px 0;color:var(--green);background:var(--cream) url(food/grain.png) 0 0/90px;display:grid;grid-template-columns:1fr 84px;align-items:center;column-gap:12px}
+header{position:relative;z-index:1;padding:calc(10px + env(safe-area-inset-top)) 16px 9px;margin-bottom:-1px;color:var(--green);background:var(--cream) url(food/grain.png) 0 0/90px;display:grid;grid-template-columns:1fr 84px;align-items:center;column-gap:12px}
 header h1 .ink{transform:scaleY(1.22);transform-origin:50% 50%;margin-block:.08em}
 :lang(ar) header h1 .ink{transform:none;margin-block:-.1em}
 .mood{font-size:20px;line-height:1.02;color:var(--ink);rotate:-5deg;text-align:center}
 .mood .dd{color:var(--orange);margin-top:4px}
 header .aster{position:absolute;width:42px;color:var(--orange);inset-inline-end:92px;top:calc(4px + env(safe-area-inset-top));rotate:10deg}
-.strip{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:4px}
-.strip hr{flex:1;border:0;border-top:2px solid var(--green)}
-.pill{background:var(--orange);color:var(--ink);border-radius:99px;padding:4px 14px;font-weight:800;font-size:14px}
-.quiet{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;min-height:44px;color:var(--green)}
-.quiet .dd{width:26px}
+.strip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}:lang(ar) .strip{margin-top:13px}
+.now-open{display:grid;line-height:1.2;font-size:15px;font-weight:700;color:var(--ink)}.now-open b{font:900 17px/1.2 Big,Text;color:var(--green)}.now-open .shut{color:#B8330C}
+/* The button to Wi-Fi, language and the rest: at the top, and again at the end of the page */
+.info{display:inline-flex;align-items:center;gap:6px;min-height:50px;padding:0 13px;border-radius:17px;background:var(--green);color:var(--paper);font-weight:800;font-size:16px;box-shadow:0 4px 0 #0B2A1C;white-space:nowrap;transition:transform .12s,box-shadow .12s}
+.info .dd{flex:none;width:23px;color:#FF8A5C}.info span+.dd{margin-inline-start:7px}.info .more{width:27px;color:var(--paper);box-sizing:content-box;padding-inline-start:9px;border-inline-start:2px solid rgb(255 249 236/.28)}
+.info:active{transform:translateY(4px);box-shadow:0 0 0 #0B2A1C}
+#info{animation:hey .7s 1.5s cubic-bezier(.3,1.4,.5,1)}@keyframes hey{0%,100%{transform:none}25%{transform:rotate(-3deg) scale(1.06)}55%{transform:rotate(2.5deg) scale(1.06)}80%{transform:rotate(-1deg)}}
+footer .info{margin:4px 0 18px}
 
 /* A section is one poster: its word, the food, four dishes to choose from */
 .poster{position:relative;isolation:isolate;padding:22px 16px 22px;background:var(--bg) url(food/grain.png) 0 0/90px;color:var(--fg);overflow:clip}
@@ -75,7 +78,7 @@ header .aster{position:absolute;width:42px;color:var(--orange);inset-inline-end:
 .note .dd{width:42px;margin:5px auto 0}:dir(rtl) .note .dd{scale:-1 1}
 
 /* Burgers and pizza: words and price stand in a column of their own beside the food, so nothing can cover them */
-.burgers .stage{height:clamp(228px,35svh,310px)}
+.burgers .stage{height:clamp(224px,32.5svh,310px)}
 .burgers .mover,.pizza .mover{inset-inline:112px 8px;width:auto}.burgers .food,.pizza .food{place-items:center}
 .burgers .side,.pizza .side{position:absolute;inset-block:6px 2px;inset-inline-start:12px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;pointer-events:none}
 .burgers .note,.pizza .note,.burgers .tag,.pizza .tag{position:static;flex:none}.burgers .note,.pizza .note{width:92px}
@@ -170,9 +173,22 @@ footer .hand{font-size:32px;color:var(--ink);padding:26px 20px 8px;line-height:1
 .sum{display:flex;justify-content:space-between;font-weight:800;font-size:22px;align-items:baseline}.bill .sum{padding-top:12px}.sum .money{font-size:32px}
 .end{margin-top:14px;display:grid;gap:8px}.end small{font-size:15px;text-align:center}.clear{min-height:44px;text-decoration:underline;font-weight:600}
 .counter{background:#FFF;color:#000}.counter ul{list-style:none;margin:14px 0}.counter li{display:flex;gap:16px;border-top:3px solid #000;padding:14px 0}.counter li>b{font:900 44px/1 Big;min-width:44px;color:#C93A0C}.counter strong{font:900 30px/1.1 Big;display:block}.counter li p{font-size:21px;font-weight:700;margin-top:4px}.counter .sum{border-top:3px solid #000;padding:14px 0 20px;font-size:26px}.sum .money{font-size:36px}
-.about h3{font-size:17px;font-weight:800;margin-top:20px}.about p{font-size:16px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{min-height:46px;padding:0 16px;border-radius:14px;border:2.5px solid currentColor;font-weight:700}
-.about .head h2{color:var(--orange);font-size:44px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wifi{margin-top:20px;background:var(--green);color:var(--paper);border-radius:20px;padding:16px}.wifi h3{margin:0}.wifi p{font-size:20px;font-weight:700}.copy{margin-top:10px;min-height:46px;width:100%;border-radius:14px;background:var(--cream);color:var(--ink);font-weight:800}.about>.small{padding:20px 0 0}
+.about .head h2{color:var(--orange);font-size:42px;display:flex;align-items:baseline;gap:12px}.about .head small{font-size:21px;color:var(--ink);rotate:-3deg;line-height:1}
+.about h3{font:900 20px/1.2 Big,Text;display:flex;align-items:center;gap:7px;margin:20px 0 8px}.about h3 .dd{width:24px;color:var(--orange)}.about>p{font-size:17px;font-weight:600}
+.wifi{position:relative;overflow:clip;margin-top:10px;background:var(--green);color:var(--paper);border-radius:24px;padding:16px;box-shadow:0 5px 0 #0B2A1C}
+.wifi .sign{position:absolute;width:128px;inset-inline-end:-6px;top:-8px;color:var(--orange);rotate:9deg}
+.wifi dl{margin:0;position:relative}.wifi dt{font-size:14px;font-weight:700;opacity:.8}.wifi dd{margin:0 0 7px;font:900 25px/1.15 Big,Text}
+.copy{position:relative;margin-top:5px;min-height:50px;width:100%;border-radius:15px;background:var(--orange);color:var(--ink);font-weight:800;font-size:17px}.copy:active{scale:.98}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}.tiles button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:74px;border-radius:17px;background:var(--paper);color:var(--ink);font-weight:700;font-size:14px;line-height:1.1;box-shadow:inset 0 0 0 2px rgb(29 26 20/.16)}
+.tiles b{font:900 24px/1 Big,Text}.tiles .dd{width:32px}.tiles button:active{scale:.95}
+.tiles [aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}.langs [aria-pressed=true] b{color:#FF7A48}
+.cant{margin-top:20px;background:var(--orange);border-radius:24px;padding:14px 12px 13px}.cant h3{margin:0 3px}.cant p{font-size:15px;font-weight:600;margin:2px 3px 10px}
+.cant button{position:relative}.cant [aria-pressed=true] .dd{opacity:.55}.cant [aria-pressed=true]::after{content:"";position:absolute;top:27px;left:50%;width:44px;height:5px;border-radius:3px;background:var(--orange);translate:-50% 0;rotate:-38deg}
+.week{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.week li{padding:7px 0;border-radius:12px;font-size:13px;line-height:1.25;font-weight:600}:lang(ar) .week li{font-size:12px}:lang(ar) .week span{font-size:11px;letter-spacing:-.02em}.week span{display:block;font-weight:800;margin-bottom:3px}.week [aria-current]{background:var(--green);color:var(--paper)}
+.about>.small{font-size:14px;font-weight:500;padding:18px 0 0}
 
 @media(min-width:560px){body{background:repeating-conic-gradient(#17432F 0 25%,#123726 0 50%) 0 0/80px 80px}.sheet{box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}}
-@media(max-height:700px){:lang(ar) .burgers .stage{margin-top:-46px}.burgers .stage{height:188px}.note .dd{width:32px;margin-top:2px}:lang(ar) .burgers .side{top:44px}:lang(ar) .note .dd{width:26px;margin-top:0}.burgers h2{margin-top:-10px}header{padding-top:6px}.now{min-height:66px}.tip{font-size:19px}.zone{min-height:210px}}
+/* A low window on a computer: lower boxes, so the prices stay in sight */
+@media(min-width:560px) and (max-height:860px){.ph{aspect-ratio:1.4}}
+@media(max-height:700px){:lang(ar) .burgers .stage{margin-top:-46px}.burgers .stage{height:188px}.note .dd{width:32px;margin-top:2px}:lang(ar) .burgers .side{top:44px}:lang(ar) .note .dd{width:26px;margin-top:0}.burgers h2{margin-top:-10px}header{padding-top:6px}.info{min-height:46px}header{padding-bottom:6px}.now{min-height:66px}.tip{font-size:19px}.zone{min-height:210px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

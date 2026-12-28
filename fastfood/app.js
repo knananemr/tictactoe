@@ -33,7 +33,7 @@
     document.title = name(F.brand);
     $("#page").innerHTML =
       '<header><h1><span class="ink fit" data-max="150">' + esc(name(F.brand)) + '</span></h1><p class="mood hand">' + F.tagline[lang].map(esc).join("<br>") + D.under() + '</p>' + D.aster("aster") +
-      '<div class="strip"><b class="pill">' + esc(L.kind) + '</b><hr><button id="info" class="quiet" aria-label="' + esc(L.info) + '"><bdi dir="ltr">' + esc(hours().text) + "</bdi>" + D.dots() + "</button></div></header>" +
+      '<div class="strip"><p class="now-open">' + now() + "</p>" + infoButton("info") + "</div></header>" +
       F.menu.map(function (c) {
         return '<section id="' + c.id + '" class="poster ' + c.id + (c.seen || calm ? "" : " wait") + '" aria-label="' + esc(name(c.name)) + '"><h2><span class="ink fit" data-max="92">' + esc(name(c.name)) + "</span></h2>" +
           '<div class="stage"><div class="back">' + back[c.id]() + '</div><div class="mover"><button class="food" aria-label=""></button></div>' +
@@ -45,12 +45,22 @@
           '<div class="acts"><button class="apart">' + "</button><button class=\"add\"></button></div></section>";
 
       }).join("") +
-      '<footer><div class="check"></div><p class="hand">' + esc(F.tagline[lang].join(", ")) + "</p>" + '<p class="small">' + esc(L.sample) + "</p></footer>";
+      '<footer><div class="check"></div><p class="hand">' + esc(F.tagline[lang].join(", ")) + "</p>" + infoButton("info2") + '<p class="small">' + esc(L.sample) + "</p></footer>";
     $("#dock").innerHTML = '<div class="tabs"><i class="on"></i>' + F.menu.map(function (c) { return '<a href="#' + c.id + '" data-to="' + c.id + '" aria-label="' + esc(name(c.name)) + '"><img src="' + pic(c.dishes[c.id === "drinks" ? 1 : 0].id, 1) + '" alt="" draggable="false"></a>'; }).join("") + '</div><button id="tray" aria-label="' + esc(L.tray) + '"><span class="mini"></span><b></b><small></small></button>';
     F.menu.forEach(function (c) { fill(c); }); marks(); count(); fit(); watch();
   }
-  function hours() {
-    var h = F.info.week[new Date().getDay()]; return { text: h ? h.replace("-", "–") : L.closed };
+  function infoButton(id) {
+    return '<button id="' + id + '" class="info" aria-label="' + esc(L.info) + '">' + D.wifi() + "<span>" + esc(L.wifi) + "</span>" + D.globe() + "<span>" + esc(L.lang) + "</span>" + D.dots("more") + "</button>";
+  }
+  // Open or closed right now, by the phone's clock. A night that ends after midnight belongs to the day before
+  function now() {
+    var t = new Date(), day = t.getDay(), m = t.getHours() * 60 + t.getMinutes(), say = ["shut"];
+    var span = function (d) { var h = F.info.week[(d + 7) % 7]; if (!h) return; h = h.split("-"); var n = h.map(function (x) { x = x.split(":"); return x[0] * 60 + +x[1]; }); return { from: n[0], to: n[1] <= n[0] ? n[1] + 1440 : n[1], opens: h[0], shuts: h[1] }; };
+    var last = span(day - 1), today = span(day);
+    if (last && m + 1440 < last.to) say = ["open", last.shuts];
+    else if (today && m < today.from) say = ["opens", today.opens];
+    else if (today && m < today.to) say = ["open", today.shuts];
+    return '<b class="' + say[0] + '">' + esc(L[say[0]][0]) + "</b><span>" + esc(L[say[0]][1]).replace("{x}", '<bdi dir="ltr">' + esc(say[1] || "") + "</bdi>") + "</span>";
   }
   // Large words are made as wide as the page allows
   function fit() {
@@ -180,12 +190,15 @@
 
   $("#page").addEventListener("click", function (e) {
     if (moved) { e.preventDefault(); return; } var b = e.target.closest("button"); if (!b) return;
-    if (b.id === "info") return openInfo();
+    if (b.matches(".info")) return openInfo();
     var s = b.closest(".poster"), c = F.menu.find(function (k) { return k.id === s.id; }), d = c.dishes[at[c.id]];
     if (b.dataset.i) return go(c, +b.dataset.i);
     if (b.matches(".food,.apart")) return openDish(d);
     if (b.matches(".add")) { put({ id: d.id, off: [], plus: [], n: 1 }); fly(d, $(".food", s)); }
   });
+  var hand = document.documentElement.classList;
+  addEventListener("pointerdown", function () { hand.add("mouse"); }, true);
+  addEventListener("keydown", function (e) { if (/^(Tab|Arrow)/.test(e.key)) hand.remove("mouse"); }, true);
   $("#page").addEventListener("keydown", function (e) {
     if (!/^Arrow(Left|Right)$/.test(e.key)) return; var s = e.target.closest(".poster"); if (!s || !e.target.closest(".stage")) return;
     var c = F.menu.find(function (k) { return k.id === s.id; }); go(c, at[c.id] + ((e.key === "ArrowRight") === (L.dir === "ltr") ? 1 : -1));
@@ -399,14 +412,17 @@
 
   /* Language, what a guest doesn't eat, hours, Wi-Fi, address */
   function openInfo() {
-    var w = F.info.wifi;
-    open("about", '<div class="head"><h2>' + esc(name(F.brand)) + "</h2>" + X() + "</div>" +
-      '<h3>' + esc(L.lang) + '</h3><div class="chips">' + F.languages.map(function (l) { return '<button data-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === lang) + '">' + window.WORDS[l].me + "</button>"; }).join("") + "</div>" +
-      "<h3>" + esc(L.cant) + "</h3><p>" + esc(L.cantHint) + '</p><div class="chips">' + Object.keys(L.a).map(function (k) { return '<button data-no="' + k + '" aria-pressed="' + (mem.no.indexOf(k) >= 0) + '">' + esc(L.a[k]) + "</button>"; }).join("") + "</div>" +
-      '<div class="cards"><div><h3>' + esc(L.today) + "</h3><p><bdi dir=\"ltr\">" + esc(hours().text) + "</bdi></p></div><div><h3>" + esc(L.where) + "</h3><p>" + esc(name(F.info.address)) + '</p></div></div><div class="wifi"><h3>' + esc(L.wifi) + "</h3><p><bdi>" + esc(w.name) + "</bdi><br><bdi>" + esc(w.password) + '</bdi></p><button class="copy">' + esc(L.copy) + '</button></div><p class="small">' + esc(L.sample) + "</p>", L.info);
+    var w = F.info.wifi, today = new Date().getDay(), big2 = { he: "\u05e2\u05d1", ar: "\u0639\u0631", en: "EN", ru: "RU" };
+    var day = function (i) { return new Intl.DateTimeFormat(lang, { weekday: "short" }).format(new Date(2026, 0, 4 + i)).replace(/^\u05d9\u05d5\u05dd /, ""); };
+    open("about", '<div class="head"><h2>' + esc(name(F.brand)) + '<small class="hand">' + esc(L.all) + "</small></h2>" + X() + "</div>" +
+      '<section class="wifi">' + D.wifi("sign") + "<dl><dt>" + esc(L.net) + "</dt><dd><bdi>" + esc(w.name) + "</bdi></dd><dt>" + esc(L.pass) + "</dt><dd><bdi>" + esc(w.password) + '</bdi></dd></dl><button class="copy">' + esc(L.copy) + "</button></section>" +
+      "<h3>" + D.globe() + esc(L.lang) + '</h3><div class="tiles langs">' + F.languages.map(function (l) { return '<button data-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === lang) + '"><b aria-hidden="true">' + (big2[l] || l) + "</b><span>" + window.WORDS[l].me + "</span></button>"; }).join("") + "</div>" +
+      '<section class="cant"><h3>' + esc(L.cant) + "</h3><p>" + esc(L.cantHint) + '</p><div class="tiles">' + Object.keys(L.a).map(function (k) { return '<button data-no="' + k + '" aria-pressed="' + (mem.no.indexOf(k) >= 0) + '">' + D[k]() + "<span>" + esc(L.a[k]) + "</span></button>"; }).join("") + "</div></section>" +
+      "<h3>" + D.clock() + esc(L.hours) + '</h3><ol class="week">' + F.info.week.map(function (h, i) { return "<li" + (i === today ? ' aria-current="date"' : "") + "><span>" + esc(day(i)) + '</span><bdi dir="ltr">' + (h ? h.split("-").map(esc).join("<br>") : "–") + "</bdi></li>"; }).join("") + "</ol>" +
+      "<h3>" + D.pin() + esc(L.where) + "</h3><p>" + esc(name(F.info.address)) + '</p><p class="small">' + esc(L.sample) + "</p>", L.info);
     $(".sheet", O).onclick = function (e) {
       var b = e.target.closest("button"); if (!b) return; if (b.matches(".x")) return close();
-      if (b.dataset.lang) { lang = mem.lang = b.dataset.lang; keep(); draw(); return openInfo(); }
+      if (b.dataset.lang) { lang = mem.lang = b.dataset.lang; keep(); var y = $(".sheet", O).scrollTop; draw(); openInfo(); $(".sheet", O).classList.add("again"); $(".sheet", O).scrollTop = y; return; }
       if (b.dataset.no) { var k = b.dataset.no, i = mem.no.indexOf(k); if (i < 0) mem.no.push(k); else mem.no.splice(i, 1); b.setAttribute("aria-pressed", i < 0); keep(); marks(); F.menu.forEach(fill); return; }
       if (b.matches(".copy")) { var ok = function () { b.textContent = L.copied; }; try { navigator.clipboard.writeText(w.password).then(ok, function () {}); } catch (x) {} }
     };
