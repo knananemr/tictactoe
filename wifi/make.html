@@ -1,0 +1,157 @@
+<!doctype html>
+<!-- For us, not for guests: type a shop's Wi-Fi details and get the link for its plate. Nothing typed here is sent or saved. Guide: README.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make a Wi-Fi plate</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1634a3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-48 -48 352 352'%3E%3Crect x='-48' y='-48' width='352' height='352' rx='80' fill='%231634a3'/%3E%3Cpath fill='%23fff' d='M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Zm-32.16,35.73a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81ZM175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: Rubik; src: url(fonts/rubik-latin.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0020-00FF, U+2010-2027; }
+@font-face { font-family: Rubik; src: url(fonts/rubik-hebrew.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0590-05FF; }
+@font-face { font-family: Rubik; src: url(fonts/rubik-arabic.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0600-06FF; }
+
+:root {
+  --deep: #1634a3; --sky: #6ae6fe;
+  --paper: #fff; --ink: #000; --quiet: #4d5b6e; --well: #e8f1ff; --rim: #7087b5; --go: #1634a3; --on-go: #fff; --on-tile: #1634a3; --warn: #a32600;
+  --edge: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) { :root { --paper: #000; --ink: #fff; --quiet: #a9b6cf; --well: #10205c; --rim: #6f86c9; --go: #6ae6fe; --on-go: #000; --on-tile: #6ae6fe; --warn: #ffb59b; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; color: var(--ink); font: 500 1.0625rem/1.45 Rubik, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+svg { display: block; fill: currentColor; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+header { background: var(--deep); color: #fff; padding-top: calc(env(safe-area-inset-top, 0px) + 1.75rem); }
+header > div { max-width: 62rem; margin-inline: auto; padding-inline: var(--edge); }
+h1 { font-size: 2.25rem; font-weight: 800; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+header p { margin-top: .5rem; font-size: 1.1875rem; line-height: 1.35; color: var(--sky); text-wrap: balance; }
+.wave { width: 100%; height: 3rem; margin-bottom: -1px; overflow: visible; }      /* goes a little past the edge, or a hair of blue shows under it */
+.wave path:first-child { fill: var(--sky); } .wave path:last-child { fill: var(--paper); }
+
+main { max-width: 62rem; margin-inline: auto; padding: .5rem var(--edge) calc(env(safe-area-inset-bottom, 0px) + 2.5rem); display: grid; gap: 2.5rem; }
+label { display: block; font-size: 1.1875rem; font-weight: 700; }
+label + small { display: block; font-size: 1rem; color: var(--quiet); }
+input { display: block; width: 100%; min-height: 3.5rem; margin: .375rem 0 1.25rem; padding: .5rem 1rem; background: var(--well); border: 1px solid var(--rim); border-radius: .875rem; font-size: 1.25rem; appearance: none; }
+input::placeholder { color: var(--quiet); opacity: 1; }
+#pass { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Droid Sans Mono", monospace; }
+.go { display: flex; align-items: center; justify-content: center; gap: .625rem; width: 100%; min-height: 3.75rem; padding: .5rem 1rem; background: var(--go); color: var(--on-go); border-radius: 1.25rem; font-size: 1.25rem; font-weight: 700; }
+.go svg { width: 1.5rem; height: 1.5rem; flex: none; }
+.go:active { opacity: .85; }
+#say { margin-top: .625rem; text-align: center; text-wrap: balance; }
+#say.warn { color: var(--warn); }
+#link { display: block; margin-top: .625rem; color: var(--quiet); font-size: .9375rem; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+
+.tips { display: grid; gap: 1rem; align-content: start; }
+.tips li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .875rem; }
+.tips svg { width: 1.75rem; height: 1.75rem; color: var(--on-tile); }
+
+/* The guest's page itself, a little smaller, in a phone */
+.look h2 { font-size: 1.1875rem; font-weight: 700; text-align: center; }
+.phone { --s: .76; position: relative; width: calc(393px * var(--s) + 20px); height: calc(830px * var(--s) + 20px); margin: .75rem auto 0; border: 10px solid #15181f; border-radius: 3rem; background: var(--deep); overflow: hidden; box-shadow: 0 0 0 1px var(--rim); }
+.phone iframe { width: 393px; height: 830px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; }
+.look a { display: table; margin: .5rem auto 0; padding: .625rem; color: inherit; }
+@media (hover: none) { .phone iframe { pointer-events: none; } }      /* a finger scrolls this page, not the one in the phone */
+@media (min-width: 52rem) {
+  main { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 2rem 4rem; padding-top: 1rem; }
+  .look { grid-area: 1 / 2 / 3 / 3; }
+  .phone { --s: .8; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Make a Wi-Fi plate</h1><p>Type the shop’s details and copy the link for its plate.</p></div>
+  <svg class="wave" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32C70 8 150 1 215 8S340 38 400 41V56H0Z"/><path d="M0 46C75 22 150 12 220 18S345 47 400 50V60H0Z"/></svg>
+</header>
+
+<main>
+  <form id="form" autocomplete="off">
+    <label for="shop">Shop name</label>
+    <input id="shop" type="text" dir="auto" maxlength="40" placeholder="Mishmisha Café" autocomplete="off" spellcheck="false" enterkeyhint="next">
+    <label for="net">Network name</label><small id="net-hint">Exactly as the phone shows it</small>
+    <input id="net" type="text" dir="auto" maxlength="32" placeholder="Mishmisha-Guest" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="net-hint">
+    <label for="pass">Password</label><small id="pass-hint">Leave it empty if there is none</small>
+    <input id="pass" type="text" dir="ltr" maxlength="63" placeholder="mishmish2026" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="pass-hint">
+    <button class="go" type="submit"><svg viewBox="0 0 256 256" aria-hidden="true"><path id="icon"/></svg><span id="word">Copy the link</span></button>
+    <p id="say" role="status"></p>
+    <span id="link" dir="ltr" translate="no"></span>
+  </form>
+
+  <section class="look">
+    <h2>What a guest sees</h2>
+    <div class="phone"><iframe id="page" src="index.html" title="The guest’s page" tabindex="-1"></iframe></div>
+    <a id="open" href="index.html" target="_blank">Open it full size</a>
+  </section>
+
+  <ul class="tips">
+    <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Zm-32.16,35.73a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81ZM175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z"/></svg><p>Try it at the shop first: scan the code on the page with a phone. It joins only if the details are right.</p></li>
+    <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M117.18,188.74a12,12,0,0,1,0,17l-5.12,5.12A58.26,58.26,0,0,1,70.6,228h0A58.62,58.62,0,0,1,29.14,127.92L63.89,93.17a58.64,58.64,0,0,1,98.56,28.11,12,12,0,1,1-23.37,5.44,34.65,34.65,0,0,0-58.22-16.58L46.11,144.89A34.62,34.62,0,0,0,70.57,204h0a34.41,34.41,0,0,0,24.49-10.14l5.11-5.12A12,12,0,0,1,117.18,188.74ZM226.83,45.17a58.65,58.65,0,0,0-82.93,0l-5.11,5.11a12,12,0,0,0,17,17l5.12-5.12a34.63,34.63,0,1,1,49,49L175.1,145.86A34.39,34.39,0,0,1,150.61,156h0a34.63,34.63,0,0,1-33.69-26.72,12,12,0,0,0-23.38,5.44A58.64,58.64,0,0,0,150.56,180h.05a58.28,58.28,0,0,0,41.47-17.17l34.75-34.75a58.62,58.62,0,0,0,0-82.91Z"/></svg><p>Write the link on the plate the way you write an Instagram link.</p></li>
+    <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z"/></svg><p>The details are inside the link and nowhere else. If the shop changes its password, make a new link and write its plates again.</p></li>
+  </ul>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var HOME = "https://knananemr.github.io/tictactoe/wifi/";      // the address on every plate: never change or remove it
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  var COPY = "M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z";
+  var CHECK = "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z";
+
+  function $(id) { return document.getElementById(id); }
+
+  /* One byte per letter in an old Hebrew or Arabic alphabet, null when a letter isn't in it */
+  function old(text, alphabet) {
+    var known = new TextDecoder(alphabet).decode(Uint8Array.from({ length: 256 }, function (_, i) { return i; })), out = [];
+    for (var i = 0; i < text.length; i++) { var at = known.indexOf(text.charAt(i)); if (at < 0) return null; out.push(at); }
+    return out;
+  }
+  /* The code after the #, as short as it gets, because the smallest plate chips hold about 140 letters. index.html reads it: see read() there */
+  function write(shop, net, pass) {
+    var text = [shop, net, pass].join("\n"), best = null;
+    [["h", old(text, "windows-1255")], ["a", old(text, "windows-1256")], ["u", Array.from(new TextEncoder().encode(text))]].forEach(function (way) { if (way[1] && (!best || way[1].length < best[1].length)) best = way; });
+    var proof = best[1].reduce(function (sum, b) { return (sum * 33 + b + 1) % 4093; }, 7);
+    return best[0] + LETTERS.charAt(proof >> 6) + LETTERS.charAt(proof & 63) + btoa(String.fromCharCode.apply(null, best[1])).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function typed(id) { return $(id).value.trim(); }
+  function say(text, warn) { $("say").textContent = text; $("say").className = warn ? "warn" : ""; }
+  function button(done) { $("icon").setAttribute("d", done ? CHECK : COPY); $("word").textContent = done ? "Link copied" : "Copy the link"; }
+
+  var link = "";
+  function draw() {
+    var shop = typed("shop"), net = typed("net"), pass = typed("pass"), code = "";
+    if (net) code = write(shop, net, pass); else if (shop || pass) code = write(shop, "Mishmisha-Guest", pass || "mishmish2026");      // a page to look at, until the network is typed
+    link = net ? HOME + "#" + code : "";
+    $("link").textContent = link; $("open").href = "index.html" + (code && "#" + code);
+    try { $("page").contentWindow.location.replace("index.html" + "#" + code); } catch (e) { $("page").src = $("open").href; }
+    button(false);
+    if (pass && pass.length < 8) say("Wi-Fi passwords have at least 8 letters or numbers. Check this one.", true);
+    else if (new TextEncoder().encode(net).length > 32) say("This network name is too long for Wi-Fi. Check it.", true);
+    else if (link.length > 140) say("This is a long link. If your app says the plate is full, shorten the shop’s name.", true);
+    else say("");
+  }
+  $("form").addEventListener("input", draw);
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!link) { say("Type the network name first.", true); $("net").focus(); return; }
+    var mark = function () { var s = getSelection(), r = document.createRange(); r.selectNodeContents($("link")); s.removeAllRanges(); s.addRange(r); };
+    try { navigator.clipboard.writeText(link).then(function () { button(true); }, mark); } catch (e2) { mark(); }
+  });
+  $("page").addEventListener("load", draw, { once: true });
+  draw();
+})();
+</script>
+</body>
+</html>

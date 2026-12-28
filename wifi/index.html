@@ -1,0 +1,239 @@
+<!doctype html>
+<!-- What a guest sees after tapping a shop's Wi-Fi plate: the shop, its network and the password, with one button to copy it.
+     Everything about the shop is inside the link on the plate, after the #. It is never sent anywhere and never stored here. Guide: README.md -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wi-Fi לאורחים</title>
+<meta name="description" content="הרשת והסיסמה של בית העסק, בנגיעה אחת">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1634a3">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta property="og:title" content="Wi-Fi לאורחים">
+<meta property="og:description" content="הרשת והסיסמה של בית העסק, בנגיעה אחת">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-48 -48 352 352'%3E%3Crect x='-48' y='-48' width='352' height='352' rx='80' fill='%231634a3'/%3E%3Cpath fill='%23fff' d='M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Zm-32.16,35.73a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81ZM175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: Rubik; src: url(fonts/rubik-latin.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0020-00FF, U+2010-2027; }
+@font-face { font-family: Rubik; src: url(fonts/rubik-hebrew.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0590-05FF; }
+@font-face { font-family: Rubik; src: url(fonts/rubik-arabic.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0600-06FF; }
+@font-face { font-family: Rubik; src: url(fonts/rubik-cyrillic.woff2) format("woff2"); font-weight: 500 800; font-display: swap; unicode-range: U+0400-04FF, U+2116; }
+
+/* The plate goes on, on the phone: its blue, its wave, its white */
+:root {
+  --deep: #1634a3; --sky: #6ae6fe;
+  --paper: #fff; --ink: #000; --quiet: #4d5b6e; --well: #e8f1ff; --go: #1634a3; --on-go: #fff; --tile: #e8f1ff; --on-tile: #1634a3;
+  --edge: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) { :root { --paper: #000; --ink: #fff; --quiet: #a9b6cf; --well: #10205c; --go: #6ae6fe; --on-go: #000; --tile: #10205c; --on-tile: #6ae6fe; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: var(--ink); font: 500 1.0625rem/1.4 Rubik, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, p, dl, dd, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+svg, img { display: block; }
+svg { fill: currentColor; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* ---------- the shop ---------- */
+
+header { background: var(--deep); color: #fff; text-align: center; padding-top: calc(env(safe-area-inset-top, 0px) + 1.5rem); }
+header > * { margin-inline: auto; }
+.sign { width: 5rem; height: 5rem; }
+.sign path { animation: on .4s both; }
+.sign path:nth-child(2) { animation-delay: .15s; } .sign path:nth-child(3) { animation-delay: .3s; } .sign path:nth-child(4) { animation-delay: .45s; }
+@keyframes on { from { opacity: .2; } }
+h1 { max-width: 24rem; padding-inline: var(--edge); font-size: 2.5rem; font-weight: 800; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+h1.long { font-size: 1.875rem; } h1.longer { font-size: 1.5rem; }
+header p { margin-top: .375rem; color: var(--sky); font-size: 1.1875rem; }
+.wave { width: 100%; height: 3.5rem; margin-bottom: -1px; overflow: visible; }      /* goes a little past the edge, or a hair of blue shows under it */
+.wave path:first-child { fill: var(--sky); } .wave path:last-child { fill: var(--paper); }
+
+/* ---------- the network and the password ---------- */
+
+main { flex: 1; width: 100%; max-width: calc(25rem + 2 * var(--edge)); margin-inline: auto; padding: .25rem var(--edge) 0; text-align: center; }
+dt { color: var(--quiet); }
+dd { overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+#name { font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+.pass { margin-top: 1rem; padding: .875rem 1rem 1rem; background: var(--well); border-radius: 1.25rem 1.25rem 0 0; }
+#pass { font: 700 2.125rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", "Droid Sans Mono", monospace; letter-spacing: -.02em; }
+#pass.long { font-size: 1.625rem; } #pass.longer { font-size: 1.25rem; }
+#pass i { font-style: normal; color: var(--on-tile); }                                    /* numbers in their own colour: 0 or O, 1 or l */
+#copy { display: flex; align-items: center; justify-content: center; gap: .625rem; width: 100%; min-height: 3.75rem; padding: .5rem 1rem; background: var(--go); color: var(--on-go); border-radius: 0 0 1.25rem 1.25rem; font-size: 1.25rem; font-weight: 700; }
+#copy svg { width: 1.5rem; height: 1.5rem; flex: none; }
+#copy:active { opacity: .85; }
+.free { margin-top: .75rem; font-size: 1.25rem; font-weight: 700; text-wrap: balance; }
+
+/* ---------- where it goes: quiet until the password is copied ---------- */
+
+.steps { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1.3fr) auto minmax(max-content, 1fr); gap: .25rem; margin-top: 1.25rem; }      /* the words at both ends stay whole, the network takes the rest */
+.steps.two { grid-template-columns: 1fr auto 1fr; max-width: 17rem; margin-inline: auto; }
+.steps li { min-width: 0; font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.steps li > svg { width: 3rem; height: 3rem; padding: .625rem; margin: 0 auto .375rem; border-radius: .875rem; background: var(--tile); color: var(--on-tile); }
+.steps li.then { align-self: start; padding-top: .9375rem; color: var(--quiet); }
+.steps li.then svg { width: 1.125rem; height: 1.125rem; padding: 0; margin: 0; background: none; color: inherit; }
+[dir="rtl"] .steps li.then svg { transform: scaleX(-1); }
+.copied .steps li > svg { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) both; background: var(--go); color: var(--on-go); }
+.copied .steps li:nth-child(3) > svg { animation-delay: .12s; } .copied .steps li:nth-child(5) > svg { animation-delay: .24s; }
+.copied .steps li.then > svg { animation: none; background: none; color: inherit; }
+@keyframes pop { from { transform: scale(.7); } }
+
+/* ---------- the rest of the table ---------- */
+
+.table { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; text-align: start; }
+.table img { flex: none; width: 7rem; height: 7rem; background: #fff; border-radius: .75rem; image-rendering: pixelated; }
+.table p { text-wrap: balance; }
+
+footer { padding: 1rem var(--edge) calc(env(safe-area-inset-bottom, 0px) + .75rem); text-align: center; color: var(--quiet); font-size: 1rem; }
+.langs { display: flex; justify-content: center; flex-wrap: wrap; font-family: system-ui, sans-serif; }      /* the phone's own letters, so that no file is loaded for the other languages' names */
+.langs button { min-height: 2.75rem; padding: 0 .625rem; }
+.langs [aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+footer a { display: inline-block; padding: .75rem; color: inherit; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 340px) { .steps li { font-size: .9375rem; } }
+/* a phone on its side: the shop on one half, the details on the other */
+@media (orientation: landscape) and (max-height: 520px) {
+  body { display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: 1fr auto; }
+  header { grid-row: 1 / 3; position: sticky; top: 0; height: 100vh; height: 100dvh; display: grid; align-content: center; padding: 0; }
+  .wave { display: none; }
+  main { padding-top: 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <svg class="sign" viewBox="8 36 240 188" aria-hidden="true"><path d="M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204Z"/><path d="M175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z"/><path d="M207.45,119.64a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81Z"/><path d="M239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Z"/></svg>
+  <h1 id="shop" dir="auto" translate="no"></h1>
+  <p id="what" data-word="wifi"></p>
+  <svg class="wave" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32C70 8 150 1 215 8S340 38 400 41V56H0Z"/><path d="M0 46C75 22 150 12 220 18S345 47 400 50V60H0Z"/></svg>
+</header>
+
+<main id="main">
+  <dl>
+    <div><dt data-word="network"></dt><dd id="name" dir="auto" translate="no"></dd></div>
+    <div class="pass" id="well"><dt data-word="password"></dt><dd id="pass" dir="ltr" translate="no"></dd></div>
+  </dl>
+  <button type="button" id="copy"><svg viewBox="0 0 256 256" aria-hidden="true"><path id="copy-icon"/></svg><span id="copy-word"></span></button>
+  <p class="free" id="free" data-word="free"></p>
+  <ol class="steps" id="steps">
+    <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M216,130.16q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></svg><span data-word="settings"></span></li>
+    <li class="then" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></svg></li>
+    <li><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M144,204a16,16,0,1,1-16-16A16,16,0,0,1,144,204ZM239.61,83.91a176,176,0,0,0-223.22,0,12,12,0,1,0,15.23,18.55,152,152,0,0,1,192.76,0,12,12,0,1,0,15.23-18.55Zm-32.16,35.73a128,128,0,0,0-158.9,0,12,12,0,0,0,14.9,18.81,104,104,0,0,1,129.1,0,12,12,0,0,0,14.9-18.81ZM175.07,155.3a80.05,80.05,0,0,0-94.14,0,12,12,0,0,0,14.14,19.4,56,56,0,0,1,65.86,0,12,12,0,1,0,14.14-19.4Z"/></svg><span id="pick" dir="auto" translate="no"></span></li>
+    <li class="then" id="then" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></svg></li>
+    <li id="last"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M200,28H165.47a51.88,51.88,0,0,0-74.94,0H56A20,20,0,0,0,36,48V216a20,20,0,0,0,20,20H200a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28ZM155.71,60H100.29a28,28,0,0,1,55.42,0ZM196,212H60V52H77.41A52.13,52.13,0,0,0,76,64v8A12,12,0,0,0,88,84h80a12,12,0,0,0,12-12V64a52.13,52.13,0,0,0-1.41-12H196Z"/></svg><span data-word="paste"></span></li>
+  </ol>
+  <p class="unseen" id="said" aria-live="polite"></p>
+  <div class="table" id="table" hidden><img id="code" width="112" height="112" alt=""><p data-word="scan"></p></div>
+</main>
+<main id="broken" hidden><p class="free" data-word="broken"></p></main>
+
+<footer>
+  <div class="langs" id="langs"><button type="button" lang="he">עברית</button><button type="button" lang="ar">العربية</button><button type="button" lang="en">English</button><button type="button" lang="ru">Русский</button></div>
+  <a id="by"></a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* {x} is the network's name */
+  var WORDS = {
+    he: {
+      wifi: "Wi-Fi לאורחים", network: "רשת", password: "סיסמה", copy: "העתקת הסיסמה", copied: "הסיסמה הועתקה", settings: "הגדרות", paste: "הדבקה",
+      next: "הסיסמה הועתקה. עכשיו בוחרים את {x} בהגדרות ה־Wi-Fi בטלפון ומדביקים.", free: "הרשת פתוחה, בלי סיסמה",
+      scan: "עוד מישהו בשולחן? שיסרוק את זה עם המצלמה.", code: "קוד QR לרשת {x}", by: "עמוד של nfc.mk", sample: "עמוד לדוגמה של nfc.mk", broken: "הקישור הזה לא שלם. בקשו את הסיסמה מהצוות."
+    },
+    ar: {
+      wifi: "واي فاي للضيوف", network: "الشبكة", password: "كلمة المرور", copy: "نسخ كلمة المرور", copied: "نُسخت كلمة المرور", settings: "الإعدادات", paste: "لصق",
+      next: "نُسخت كلمة المرور. اختاروا الآن {x} في إعدادات الواي فاي في الهاتف والصقوها هناك.", free: "الشبكة مفتوحة بلا كلمة مرور",
+      scan: "شخص آخر على الطاولة؟ يمكنه مسح هذا بالكاميرا.", code: "رمز QR للشبكة {x}", by: "صفحة من nfc.mk", sample: "صفحة نموذجية من nfc.mk", broken: "هذا الرابط غير كامل. اطلبوا كلمة المرور من الموظفين."
+    },
+    en: {
+      wifi: "Guest Wi-Fi", network: "Network", password: "Password", copy: "Copy password", copied: "Password copied", settings: "Settings", paste: "Paste",
+      next: "Password copied. Now choose {x} in your phone’s Wi-Fi settings and paste it there.", free: "No password needed",
+      scan: "Someone else at the table? They can scan this with their camera.", code: "QR code for {x}", by: "Page by nfc.mk", sample: "Sample page by nfc.mk", broken: "This link isn’t complete. Ask the staff for the password."
+    },
+    ru: {
+      wifi: "Wi-Fi для гостей", network: "Сеть", password: "Пароль", copy: "Скопировать пароль", copied: "Пароль скопирован", settings: "Настройки", paste: "Вставить",
+      next: "Пароль скопирован. Теперь выберите {x} в настройках Wi-Fi телефона и вставьте его.", free: "Пароль не нужен",
+      scan: "Кто-то ещё за столом? Пусть наведёт сюда камеру.", code: "QR-код сети {x}", by: "Страница от nfc.mk", sample: "Образец от nfc.mk", broken: "Ссылка неполная. Спросите пароль у персонала."
+    }
+  };
+  /* Shown when the address has nothing after it: the made-up café from demo/, to show to a customer */
+  var SAMPLE = { shop: { he: "מישמישה קפה", ar: "مشمشة كافيه", en: "Mishmisha Café", ru: "Mishmisha Café" }, name: "Mishmisha-Guest", password: "mishmish2026" };
+  var COPY = "M216,28H88A12,12,0,0,0,76,40V76H40A12,12,0,0,0,28,88V216a12,12,0,0,0,12,12H168a12,12,0,0,0,12-12V180h36a12,12,0,0,0,12-12V40A12,12,0,0,0,216,28ZM156,204H52V100H156Zm48-48H180V88a12,12,0,0,0-12-12H100V52H204Z";
+  var CHECK = "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z";
+
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function $(id) { return document.getElementById(id); }
+  function all(q) { return Array.prototype.slice.call(document.querySelectorAll(q)); }
+
+  /* The code after the #: one letter for the alphabet, two that prove nothing is missing or changed, then shop, network and password, one per line.
+     make.html writes it; if one of them changes, plates that are already out must still work. */
+  function read(code) {
+    var alphabet = { h: "windows-1255", a: "windows-1256", u: "utf-8" }[code.charAt(0)];
+    var bytes = Uint8Array.from(atob(code.slice(3).replace(/-/g, "+").replace(/_/g, "/")), function (c) { return c.charCodeAt(0); });
+    var proof = bytes.reduce(function (sum, b) { return (sum * 33 + b + 1) % 4093; }, 7);
+    if (code.slice(1, 3) !== LETTERS.charAt(proof >> 6) + LETTERS.charAt(proof & 63)) throw new Error("a part of the link is missing");      // better no password than a wrong one
+    var line = new TextDecoder(alphabet, { fatal: true }).decode(bytes).split("\n");
+    if (line.length !== 3 || !line[1]) throw new Error("not a shop's link");
+    return { shop: line[0], name: line[1], password: line[2] };
+  }
+
+  var lang = "en", shop = null;
+  (navigator.languages || [navigator.language || ""]).some(function (l) { l = l.slice(0, 2).toLowerCase().replace("iw", "he"); return WORDS[l] && (lang = l); });
+
+  function size(el, text, long, longer) { el.className = text.length > longer ? "longer" : text.length > long ? "long" : ""; }
+  function word(k) { return WORDS[lang][k].replace("{x}", shop ? shop.name : ""); }
+  function button(done) { $("copy-icon").setAttribute("d", done ? CHECK : COPY); $("copy-word").textContent = word(done ? "copied" : "copy"); }
+
+  function draw() {
+    var code = location.hash.slice(1), sample = !code;
+    try { shop = sample ? { shop: SAMPLE.shop[lang], name: SAMPLE.name, password: SAMPLE.password } : read(code); } catch (e) { shop = null; }
+    document.documentElement.lang = lang; document.documentElement.dir = lang === "he" || lang === "ar" ? "rtl" : "ltr";
+    document.body.className = "";
+    all("[data-word]").forEach(function (el) { el.textContent = word(el.dataset.word); });
+    all("#langs button").forEach(function (b) { b.setAttribute("aria-pressed", b.lang === lang); });
+    $("by").textContent = word(sample ? "sample" : "by"); $("by").href = "https://knananemr.github.io/tictactoe/showcase/" + (lang === "he" || lang === "ar" ? "" : "en.html");
+    $("main").hidden = !shop; $("broken").hidden = !!shop; $("said").textContent = "";
+    var title = shop && shop.shop; $("shop").textContent = title || word("wifi"); $("what").hidden = !title; size($("shop"), $("shop").textContent, 15, 26);
+    document.title = (title ? title + " · " : "") + word("wifi");
+    if (!shop) return;
+    $("name").textContent = $("pick").textContent = shop.name;
+    $("pass").textContent = ""; size($("pass"), shop.password, 14, 20);
+    shop.password.split(/(\d+)/).forEach(function (part, i) { var el = document.createElement(i % 2 ? "i" : "span"); el.textContent = part; $("pass").appendChild(el); });
+    $("well").hidden = $("copy").hidden = $("then").hidden = $("last").hidden = !shop.password; $("free").hidden = !!shop.password; $("steps").className = shop.password ? "steps" : "steps two";
+    button(false); picture();
+  }
+
+  /* The same details as a picture for other phones' cameras. Drawn here, on the phone, once the words are on the screen */
+  function picture() {
+    var safe = function (s) { return s.replace(/([\\;,:"])/g, "\\$1"); };
+    var qr = window.MENU_QR && window.MENU_QR("WIFI:T:" + (shop.password ? "WPA" : "nopass") + ";S:" + safe(shop.name) + ";" + (shop.password ? "P:" + safe(shop.password) + ";" : "") + ";");
+    $("table").hidden = !qr; if (!qr) return;
+    var c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = (qr.size + 8) * 8;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.width); g.fillStyle = "#000"; g.setTransform(8, 0, 0, 8, 32, 32); g.fill(new Path2D(qr.path));
+    $("code").src = c.toDataURL("image/png"); $("code").alt = word("code");
+  }
+
+  function copied() { button(true); document.body.className = "copied"; $("said").textContent = word("next"); }
+  function mark() { var s = getSelection(), r = document.createRange(); r.selectNodeContents($("pass")); s.removeAllRanges(); s.addRange(r); }      // not allowed to copy: the password is marked, ready to copy by hand
+  $("copy").onclick = $("well").onclick = function () { try { navigator.clipboard.writeText(shop.password).then(copied, mark); } catch (e) { mark(); } };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && shop) button(false); });      // back from the settings: it can be copied again
+  $("langs").onclick = function (e) { if (e.target.lang) { lang = e.target.lang; draw(); } };
+  addEventListener("hashchange", draw);      // another shop's plate, while this page is still open
+  draw();
+
+  var qr = document.createElement("script"); qr.src = "qr.js"; qr.onload = function () { if (shop) picture(); }; document.head.appendChild(qr);
+})();
+</script>
+<noscript><p style="padding: 1rem; text-align: center">בקשו את הסיסמה מהצוות. Ask the staff for the password.</p></noscript>
+</body>
+</html>
