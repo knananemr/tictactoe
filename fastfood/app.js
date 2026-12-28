@@ -5,6 +5,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  F.scenes = { drop: { side: 1 }, roll: { side: 1 }, pop: { above: .28 }, bounce: { above: .24 }, slide: { above: 0 } };
   var cur = F.currency, dishes = {}, at = {};
   F.menu.forEach(function (c) { at[c.id] = 0; c.dishes.forEach(function (d) { dishes[d.id] = d; d.cat = c; }); });
   var name = function (o, l) { return o[l || lang] || o.en || o.he; };
@@ -21,11 +22,11 @@
 
   /* ---------- the poster ---------- */
   var back = {
-    burgers: function () { return D.cloth("cloth") + D.squig("squig"); },
+    burgers: function () { return D.cloth("cloth"); },
     shawarma: function () { return D.burst("burst") + D.spark("sp1") + D.spark("sp2"); },
-    pizza: function () { return D.rays("rays") + D.dashes("dash1"); },
+    pizza: function () { return D.rays("rays"); },
     sides: function () { return D.splash("splash") + '<i class="look">' + D.eyes() + "</i>"; },
-    drinks: function () { return '<i class="disc"></i>' + D.zig("zig"); }
+    drinks: function () { return '<i class="disc"></i>'; }
   };
   function draw() {
     L = window.WORDS[lang]; document.documentElement.lang = lang; document.documentElement.dir = L.dir;
@@ -35,8 +36,8 @@
       '<div class="strip"><b class="pill">' + esc(L.kind) + '</b><hr><button id="info" class="quiet" aria-label="' + esc(L.info) + '"><bdi dir="ltr">' + esc(hours().text) + "</bdi>" + D.dots() + "</button></div></header>" +
       F.menu.map(function (c) {
         return '<section id="' + c.id + '" class="poster ' + c.id + (c.seen || calm ? "" : " wait") + '" aria-label="' + esc(name(c.name)) + '"><h2><span class="ink fit" data-max="92">' + esc(name(c.name)) + "</span></h2>" +
-          '<div class="stage"><div class="back">' + back[c.id]() + '</div><div class="mover"><button class="food" aria-label=""><img alt="" draggable="false"></button></div>' +
-          '<p class="note hand"><span></span>' + D.arrow() + '</p><div class="tag">' + D.price() + "<b></b></div></div>" +
+          '<div class="stage"><div class="back">' + back[c.id]() + '</div><div class="mover"><button class="food" aria-label=""></button></div>' +
+          '<div class="side"><p class="note hand"><span></span>' + D.arrow() + '</p><div class="tag">' + D.price() + "<b></b></div></div></div>" +
           '<div class="picks" role="group" aria-label="' + esc(L.dishes) + '">' + c.dishes.map(function (d, i) {
             return '<button data-i="' + i + '" data-id="' + d.id + '"><span class="ph"><img src="' + pic(d.id, 1) + '" alt="" loading="lazy" draggable="false"></span><span class="nm">' + esc(name(d.name)) + "</span>" + money(d.price) + "</button>";
           }).join("") + "</div>" +
@@ -45,7 +46,7 @@
 
       }).join("") +
       '<footer><div class="check"></div><p class="hand">' + esc(F.tagline[lang].join(", ")) + "</p>" + '<p class="small">' + esc(L.sample) + "</p></footer>";
-    $("#dock").innerHTML = '<div class="tabs">' + F.menu.map(function (c) { return '<a href="#' + c.id + '" data-to="' + c.id + '" aria-label="' + esc(name(c.name)) + '"><img src="' + pic(c.dishes[c.id === "drinks" ? 1 : 0].id, 1) + '" alt="" draggable="false"></a>'; }).join("") + '</div><button id="tray" aria-label="' + esc(L.tray) + '">' + D.tray() + "<b></b></button>";
+    $("#dock").innerHTML = '<div class="tabs"><i class="on"></i>' + F.menu.map(function (c) { return '<a href="#' + c.id + '" data-to="' + c.id + '" aria-label="' + esc(name(c.name)) + '"><img src="' + pic(c.dishes[c.id === "drinks" ? 1 : 0].id, 1) + '" alt="" draggable="false"></a>'; }).join("") + '</div><button id="tray" aria-label="' + esc(L.tray) + '"><span class="mini"></span><b></b><small></small></button>';
     F.menu.forEach(function (c) { fill(c); }); marks(); count(); fit(); watch();
   }
   function hours() {
@@ -58,9 +59,23 @@
       e.style.fontSize = Math.min(+e.dataset.max, 100 * room / w * .985).toFixed(1) + "px";
     });
   }
+  // Every large picture is loaded and unpacked once, before anyone asks for it
+  var kept = {};
+  function big(id) {
+    var im = kept[id]; if (im) return im;
+    im = kept[id] = new Image(); im.alt = ""; im.draggable = false; im.decoding = "async"; im.src = pic(id);
+    im.done = im.decode().catch(function () {}).then(function () { im.ok = true; }); return im;
+  }
+  // Every dish covers about the same area, and stays inside the room its poster has
+  function size(c) {
+    var s = $("#" + c.id + " .stage"), im = big(c.dishes[at[c.id]].id), a = im.naturalWidth / im.naturalHeight; if (!a) return im.done.then(function () { if (im.naturalWidth) size(c); });
+    var room = $(".mover", s), w = room.clientWidth, h = s.clientHeight, side = F.scenes[c.scene].side;
+    var tall = side ? h - 8 : a > 1.1 ? h * (1 - F.scenes[c.scene].above) : a > .9 ? h * .84 : a > .5 ? h * .9 : h, wide = Math.min(w, side ? w : w * .84, Math.sqrt(a) * h * .92);
+    im.style.width = Math.floor(Math.min(wide, tall * a)) + "px";
+  }
   function fill(c) {
-    var s = $("#" + c.id), d = c.dishes[at[c.id]], img = $(".food img", s);
-    s.dataset.dish = d.id; img.src = pic(d.id); $(".food", s).setAttribute("aria-label", name(d.name) + ". " + (d.stack ? L.apart : L.change));
+    var s = $("#" + c.id), d = c.dishes[at[c.id]], im = big(d.id);
+    s.dataset.dish = d.id; $(".food", s).replaceChildren(im); size(c); $(".food", s).setAttribute("aria-label", name(d.name) + ". " + (d.stack ? L.apart : L.change));
     $(".tag b", s).innerHTML = money(d.price); $(".note span", s).textContent = name(d.note);
     $(".now h3", s).innerHTML = esc(name(d.name)) + (d.hot ? D.flame("hot") : "") + (d.veg && c.id !== "drinks" ? D.leaf("veg") : "");
     $(".now p", s).textContent = d.about ? name(d.about) : list(d).map(low).join(lang === "ar" ? "، " : ", ").replace(/^./, function (x) { return x.toUpperCase(); });
@@ -76,20 +91,24 @@
   function marks() { $$(".picks button").forEach(function (b) { b.classList.toggle("bad", !!clash(dishes[b.dataset.id])); }); }
 
   /* One dish leaves, the next arrives. Every section has its own way of arriving */
-  var busy = {}, queue = {};
+  var turn = {};
   function go(c, i, dir) {
-    var n = c.dishes.length; i = (i + n) % n; if (busy[c.id]) return; if (i === at[c.id]) return settle(c);
-    var s = $("#" + c.id), m = $(".mover", s); dir = dir || (i > at[c.id] ? -1 : 1) * (L.dir === "rtl" ? -1 : 1);
-    busy[c.id] = 1; at[c.id] = i;
-    var from = m.style.transform || "none", out = { pizza: "translateX(" + dir * 125 + "%) rotate(" + dir * 200 + "deg)" }[c.id] || "translateX(" + dir * 120 + "%) rotate(" + dir * 14 + "deg)";
-    var next = new Image(); next.src = pic(c.dishes[i].id);
-    var ready = next.decode ? next.decode().catch(function () {}) : Promise.resolve();
-    var leave = calm ? Promise.resolve() : m.animate([{ transform: from }, { transform: out }], { duration: 190, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }).finished;
-    s.classList.add("swap");
-    Promise.all([leave, Promise.race([ready, new Promise(function (r) { setTimeout(r, 900); })])]).then(function () {
-      m.style.transform = ""; m.getAnimations().forEach(function (a) { a.cancel(); }); fill(c); s.classList.remove("swap"); enter(c, dir); busy[c.id] = 0;
-      var q = queue[c.id]; queue[c.id] = 0; if (q) step(c, q);
-    });
+    var n = c.dishes.length; i = (i + n) % n; if (i === at[c.id]) return settle(c);
+    var s = $("#" + c.id), m = $(".mover", s), old = $(".food img", s), next = big(c.dishes[i].id), me = turn[c.id] = (turn[c.id] || 0) + 1;
+    dir = dir || (i > at[c.id] ? -1 : 1) * (L.dir === "rtl" ? -1 : 1); at[c.id] = i;
+    $$(".picks button", s).forEach(function (b, k) { b.setAttribute("aria-pressed", k === i); });
+    var show = function () {
+      if (me !== turn[c.id]) return;
+      var from = getComputedStyle(m).transform; m.getAnimations().forEach(function (a) { a.cancel(); }); m.style.transform = "";
+      // The old dish leaves while the new one is already on its way
+      if (!calm && old) {
+        $$(".gone", s).forEach(function (g) { g.remove(); });
+        var g = m.cloneNode(false); g.className = "mover gone"; g.append(old); m.before(g); if (from === "none") from = "translateX(0px)";
+        g.animate([{ transform: from }, { transform: "translateX(" + dir * s.clientWidth + "px) rotate(" + dir * (c.id === "pizza" ? 160 : 14) + "deg)" }], { duration: 230, easing: "cubic-bezier(.4,0,.9,.7)", fill: "forwards" }).finished.then(function () { g.remove(); }, function () {});
+      }
+      fill(c); enter(c, dir);
+    };
+    if (next.ok) show(); else next.done.then(show);
   }
   // d: which way the finger went, 1 right, -1 left
   function step(c, d) { go(c, at[c.id] + (L.dir === "rtl" ? d : -d), d); }
@@ -102,9 +121,9 @@
   };
   function enter(c, dir) {
     if (calm) return; var s = $("#" + c.id);
-    $(".mover", s).animate(ways[c.scene](dir || 1), { duration: c.scene === "roll" ? 720 : 560, easing: "cubic-bezier(.3,.7,.3,1)" });
-    $(".tag", s).animate([{ transform: "scale(0) rotate(-60deg)" }, { transform: "scale(1.18) rotate(6deg)", offset: .7 }, { transform: "none" }], { duration: 380, delay: 230, fill: "backwards", easing: "ease-out" });
-    $(".note", s).animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: 330, fill: "backwards" });
+    $(".mover", s).animate(ways[c.scene](dir || 1), { duration: c.scene === "roll" ? 560 : 440, easing: "cubic-bezier(.3,.7,.3,1)" });
+    $(".tag", s).animate([{ transform: "scale(0) rotate(-60deg)" }, { transform: "scale(1.18) rotate(6deg)", offset: .7 }, { transform: "none" }], { duration: 300, delay: 90, fill: "backwards", easing: "ease-out" });
+    $(".note", s).animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 200, delay: 140, fill: "backwards" });
   }
   function settle(c) {
     var m = $("#" + c.id + " .mover"), t = m.style.transform; m.style.transform = "";
@@ -117,24 +136,29 @@
   $("#page").addEventListener("pointerdown", function (e) {
     var st = e.target.closest(".stage"); if (!st || e.button) return; moved = false;
     var c = F.menu.find(function (k) { return k.id === st.parentNode.id; });
-    drag = { late: busy[c.id], c: c, m: $(".mover", st), p: pos(e), t: e.timeStamp, id: e.pointerId, x: 0 };
+    drag = { c: c, m: $(".mover", st), p: pos(e), t: e.timeStamp, id: e.pointerId, x: 0 };
   });
   addEventListener("pointermove", function (e) {
     look(e.clientX, e.clientY);
     if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.p.x;
-    if (!moved && Math.abs(dx) < 9) return; moved = true; drag.x = dx;
-    if (calm || drag.late) return;
+    if (!moved && Math.abs(dx) < 9) return; if (!moved) drag.m.getAnimations().forEach(function (a) { a.cancel(); }); moved = true; drag.x = dx;
+    if (calm) return;
     drag.m.style.transform = "translateX(" + dx.toFixed(1) + "px) rotate(" + (drag.c.id === "pizza" ? dx * .42 : dx * .05).toFixed(2) + "deg)";
   });
   function up(e) {
     if (!drag || e.pointerId !== drag.id) return; var g = drag, v = g.x / Math.max(1, e.timeStamp - g.t); drag = null; if (!moved) return;
     setTimeout(function () { moved = false; }, 30);
-    if (e.type === "pointerup" && (Math.abs(g.x) > 62 || Math.abs(v) > .32 && Math.abs(g.x) > 18)) { var d = g.x > 0 ? 1 : -1; if (busy[g.c.id]) queue[g.c.id] = d; else step(g.c, d); } else if (!g.late) settle(g.c);
+    if (e.type === "pointerup" && (Math.abs(g.x) > 62 || Math.abs(v) > .32 && Math.abs(g.x) > 18)) { var d = g.x > 0 ? 1 : -1; step(g.c, d); } else settle(g.c);
   }
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
 
   // The drawn eyes watch the finger
+  var eyesAt;
   function look(x, y) {
+    if (eyesAt) { eyesAt = [x, y]; return; } eyesAt = [x, y];
+    requestAnimationFrame(function () { var p = eyesAt; eyesAt = null; turnEyes(p[0], p[1]); });
+  }
+  function turnEyes(x, y) {
     var e = $(".look"); if (!e) return; var r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
     var a = Math.atan2(y - r.top - r.height / 2, x - r.left - r.width / 2);
     $(".pupils", e).style.transform = "translate(" + (Math.cos(a) * 9).toFixed(1) + "px," + (Math.sin(a) * 13).toFixed(1) + "px)";
@@ -154,13 +178,16 @@
   });
 
   /* ---------- the bar at the bottom ---------- */
-  var eye, arrive;
+  var eye, arrive, room;
   function watch() {
     if (eye) eye.disconnect();
     eye = new IntersectionObserver(function (es) {
       es.forEach(function (x) {
         if (!x.isIntersecting) return; var id = x.target.id;
-        $$("#dock a").forEach(function (a) { if (a.dataset.to === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+        $$("#dock a").forEach(function (a, i) {
+          if (a.dataset.to !== id) return a.removeAttribute("aria-current");
+          a.setAttribute("aria-current", "true"); $("#dock .on").style.transform = "translateX(" + (L.dir === "rtl" ? -100 : 100) * i + "%)";
+        });
       });
     }, { rootMargin: "-45% 0px -45% 0px" });
     if (arrive) arrive.disconnect();
@@ -168,11 +195,12 @@
     arrive = new IntersectionObserver(function (es) {
       es.forEach(function (x) {
         if (!x.isIntersecting) return; var s = x.target.parentNode, c = F.menu.find(function (k) { return k.id === s.id; }); arrive.unobserve(x.target);
-        if (!c.seen) { c.seen = 1; var im = $(".food img", s), ready = im.decode ? im.decode().catch(function () {}) : Promise.resolve();
-          ready.then(function () { s.classList.remove("wait"); enter(c, L.dir === "rtl" ? -1 : 1); }); c.dishes.forEach(function (d) { new Image().src = pic(d.id); }); if (c.dishes[0].stack) setTimeout(function () { layers.forEach(function (k) { new Image().src = pic(k); }); }, 1200); }
+        if (!c.seen) { c.seen = 1; big(c.dishes[at[c.id]].id).done.then(function () { s.classList.remove("wait"); enter(c, L.dir === "rtl" ? -1 : 1); }); }
       });
-    }, { rootMargin: "0px 0px -30% 0px" });
-    $$(".poster").forEach(function (s) { eye.observe(s); arrive.observe($(".stage", s)); });
+    }, { rootMargin: "0px 0px -12% 0px" });
+    if (room) room.disconnect();
+    room = new ResizeObserver(function (es) { es.forEach(function (x) { size(F.menu.find(function (k) { return k.id === x.target.parentNode.id; })); }); });
+    $$(".poster").forEach(function (s) { eye.observe(s); arrive.observe($(".stage", s)); room.observe($(".stage", s)); });
   }
   var layers = Object.keys(F.inside).filter(function (k) { return F.inside[k].layer; });
   $("#dock").addEventListener("click", function (e) {
@@ -181,9 +209,13 @@
   });
   function count(hop) {
     var n = mem.tray.reduce(function (s, t) { return s + t.n; }, 0), b = $("#tray"); $("b", b).textContent = n || ""; b.classList.toggle("full", n > 0);
-    b.setAttribute("aria-label", L.tray + (n ? ", " + n : ""));
+    // The button is the tray itself, small: what was picked last lies on it, with the price underneath
+    $(".mini", b).innerHTML = mem.tray.slice(-2).map(function (t) { return '<img src="' + pic(t.id, 1) + '" alt="">'; }).join("");
+    $("small", b).innerHTML = n ? money(total()) : esc(L.tray);
+    b.setAttribute("aria-label", L.tray + (n ? ", " + n + ", " + cur + total() : ""));
     if (hop && !calm) b.animate([{ transform: "none" }, { transform: "scale(1.22) rotate(-8deg)" }, { transform: "none" }], { duration: 320 });
   }
+  function total() { return mem.tray.reduce(function (s, t) { return s + cost(t) * t.n; }, 0); }
   function put(t) {
     var same = function (u) { return u.id === t.id && u.size === t.size && !u.meal === !t.meal && u.off.join() === t.off.join() && u.plus.join() === t.plus.join(); };
     var u = mem.tray.find(same); if (u) u.n += t.n; else mem.tray.push(t); keep();
@@ -307,15 +339,17 @@
     if (t.plus.length) a.push("+ " + t.plus.map(function (k) { return name(F.inside[k], l); }).join(", "));
     if (t.meal) a.push("+ " + W.meal); return a;
   }
-  var spots = [[34, 46, 47, -6], [70, 40, 40, 7], [52, 66, 38, 3], [18, 70, 30, -10], [83, 72, 30, 9], [50, 24, 30, -3]];
+  // Where the food lies on the tray, by how many there are: across, down, width, turn
+  var spots = [[[50, 50, 62, -4]], [[29, 50, 50, -6], [72, 51, 46, 5]], [[27, 42, 45, -6], [70, 38, 40, 6], [55, 71, 36, -3]], [[25, 36, 40, -6], [66, 32, 38, 5], [38, 72, 34, 4], [79, 70, 34, -5]],
+    [[22, 34, 36, -6], [54, 29, 34, 4], [84, 37, 31, 6], [36, 73, 33, 4], [70, 73, 33, -5]], [[20, 32, 34, -6], [51, 29, 33, 4], [82, 33, 32, 6], [22, 73, 32, 5], [52, 73, 32, -4], [82, 73, 32, 3]]];
   function openTray() {
     var T = mem.tray, all = []; T.forEach(function (t) { for (var i = 0; i < t.n; i++) { all.push(t.id); if (t.meal) all = all.concat(F.meal.items); } });
     if (!T.length) { open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board"></div><p class="none hand">' + esc(L.empty) + '</p><button class="go x"><span>' + esc(L.emptyBtn) + "</span></button>", L.tray); $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) close(); }; return; }
     var show = all.slice(0, 6).sort(function (a, b) { return (/^p/.test(b) - /^p/.test(a)) || (/^d/.test(a) - /^d/.test(b)); });
-    open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board">' + show.map(function (id, i) { var s = spots[show.length === 1 ? 2 : i]; return '<img src="' + pic(id, 1) + '" alt="" style="left:' + (show.length === 1 ? 50 : s[0]) + "%;top:" + (show.length === 1 ? 48 : s[1]) + "%;width:" + (show.length === 1 ? 50 : /^d/.test(id) ? s[2] * .36 : s[2] * .84) + "%;rotate:" + s[3] + 'deg">'; }).join("") + (all.length > 6 ? '<b class="moreof">+' + (all.length - 6) + "</b>" : "") + "</div>" +
-      '<ul class="lines">' + T.map(function (t, i) {
-        var d = dishes[t.id]; return '<li><img src="' + pic(t.id, 1) + '" alt=""><div><b>' + esc(name(d.name)) + "</b><p>" + say(t, lang, L).map(esc).join("<br>") + "</p>" + money(cost(t) * t.n) + '</div><div class="step"><button data-i="' + i + '" data-by="-1" aria-label="' + esc(L.less + ": " + name(d.name)) + '">−</button><b>' + t.n + '</b><button data-i="' + i + '" data-by="1" aria-label="' + esc(L.more + ": " + name(d.name)) + '">+</button></div></li>';
-      }).join("") + '</ul><div class="end"><p><span>' + esc(L.total) + "</span>" + money(T.reduce(function (s, t) { return s + cost(t) * t.n; }, 0)) + '</p><button class="go show"><span>' + esc(L.show) + '</span></button><small>' + esc(L.sent) + '</small><button class="clear">' + esc(L.clear) + "</button></div>", L.tray);
+    open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board">' + show.map(function (id, i) { var s = spots[show.length - 1][i]; return '<i style="left:' + s[0] + "%;top:" + s[1] + "%;width:" + s[2] + "%;rotate:" + s[3] + 'deg"><img src="' + pic(id, 1) + '" alt=""></i>'; }).join("") + (all.length > 6 ? '<b class="moreof">+' + (all.length - 6) + "</b>" : "") + "</div>" +
+      '<div class="bill"><ul class="lines">' + T.map(function (t, i) {
+        var d = dishes[t.id]; return '<li><img src="' + pic(t.id, 1) + '" alt=""><div><b>' + esc(name(d.name)) + "</b><p>" + say(t, lang, L).map(esc).join("<br>") + '</p></div><div class="by">' + money(cost(t) * t.n) + '<div class="step"><button data-i="' + i + '" data-by="-1" aria-label="' + esc(L.less + ": " + name(d.name)) + '">−</button><b>' + t.n + '</b><button data-i="' + i + '" data-by="1" aria-label="' + esc(L.more + ": " + name(d.name)) + '">+</button></div></div></li>';
+      }).join("") + '</ul><p class="sum"><span>' + esc(L.total) + "</span>" + money(total()) + '</p></div><div class="end"><button class="go show"><span>' + esc(L.show) + '</span></button><small>' + esc(L.sent) + '</small><button class="clear">' + esc(L.clear) + "</button></div>", L.tray);
     $(".sheet", O).onclick = function (e) {
       var b = e.target.closest("button"); if (!b) return;
       if (b.matches(".x")) return close(); if (b.matches(".show")) return openCounter();
@@ -325,7 +359,7 @@
   }
   function openCounter() {
     var sl = F.staffLang, W = window.WORDS[sl];
-    open("counter", '<div class="head"><h2>' + esc(W.counter) + "</h2>" + X() + '</div><ul dir="' + W.dir + '" lang="' + sl + '">' + mem.tray.map(function (t) { return "<li><b>" + t.n + '</b><div><strong>' + esc(name(dishes[t.id].name, sl)) + "</strong>" + say(t, sl, W).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div></li>"; }).join("") + '</ul><p class="sum" dir="' + W.dir + '"><span>' + esc(W.total) + "</span>" + money(mem.tray.reduce(function (s, t) { return s + cost(t) * t.n; }, 0)) + '</p><button class="go backto"><span>' + esc(L.back) + "</span></button>", L.counter);
+    open("counter", '<div class="head"><h2>' + esc(W.counter) + "</h2>" + X() + '</div><ul dir="' + W.dir + '" lang="' + sl + '">' + mem.tray.map(function (t) { return "<li><b>" + t.n + '</b><div><strong>' + esc(name(dishes[t.id].name, sl)) + "</strong>" + say(t, sl, W).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div></li>"; }).join("") + '</ul><p class="sum" dir="' + W.dir + '"><span>' + esc(W.total) + "</span>" + money(total()) + '</p><button class="go backto"><span>' + esc(L.back) + "</span></button>", L.counter);
     shut = openTray; $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) { shut = null; close(); } else if (e.target.closest(".backto")) openTray(); };
   }
 
@@ -345,6 +379,12 @@
   }
 
   draw();
+  // The rest of the pictures come one after the other, so the first poster isn't held up
+  function ahead() {
+    var ids = []; F.menu.forEach(function (c) { c.dishes.forEach(function (d) { ids.push(d.id); }); });
+    (function next() { var id = ids.shift(); if (id) big(id).done.then(next); else layers.forEach(function (k) { new Image().src = pic(k); }); })();
+  }
+  if (document.readyState === "complete") ahead(); else addEventListener("load", ahead);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   var W0 = innerWidth; addEventListener("resize", function () { if (innerWidth !== W0) { W0 = innerWidth; fit(); } });
   var hash = location.hash.slice(1); if (hash && F.menu.some(function (c) { return c.id === hash; })) $("#" + hash).scrollIntoView();
