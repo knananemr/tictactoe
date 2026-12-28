@@ -35,7 +35,7 @@
       '<header><h1><span class="ink fit" data-max="150">' + esc(name(F.brand)) + '</span></h1><p class="mood hand">' + F.tagline[lang].map(esc).join("<br>") + D.under() + '</p>' + D.aster("aster") +
       '<div class="strip"><p class="now-open">' + now() + "</p>" + infoButton("info") + "</div></header>" +
       F.menu.map(function (c) {
-        return '<section id="' + c.id + '" class="poster ' + c.id + (c.seen || calm ? "" : " wait") + '" aria-label="' + esc(name(c.name)) + '"><h2><span class="ink fit" data-max="92">' + esc(name(c.name)) + "</span></h2>" +
+        return '<section id="' + c.id + '" class="poster ' + c.id + (c.seen || calm ? "" : " wait") + '" aria-label="' + esc(name(c.name)) + '"><h2><span class="ink fit" data-max="' + (lang === "ar" && c.id === "burgers" ? 74 : 92) + '">' + esc(name(c.name)) + "</span></h2>" +
           '<div class="stage"><div class="back">' + back[c.id]() + '</div><div class="mover"><button class="food" aria-label=""></button></div>' +
           '<div class="side"><p class="note hand"><span></span>' + D.arrow() + '</p><div class="tag">' + D.price() + "<b></b></div></div></div>" +
           '<div class="picks" role="group" aria-label="' + esc(L.dishes) + '">' + c.dishes.map(function (d, i) {
@@ -66,8 +66,19 @@
   function fit() {
     $$(".fit").forEach(function (e) {
       e.style.fontSize = "100px"; var room = e.parentNode.clientWidth, w = e.offsetWidth; if (!w) return;
-      e.style.fontSize = Math.min(+e.dataset.max, 100 * room / w * .985).toFixed(1) + "px";
+      var px = Math.min(+e.dataset.max, 100 * room / w * .985); e.style.fontSize = px.toFixed(1) + "px"; hug(e, px);
     });
+  }
+  // A line of text keeps the same height whatever its letters are, but Arabic dots and tails hang far below it.
+  // So the title's box is made as high as the letters that are really drawn
+  var pen = document.createElement("canvas").getContext("2d");
+  function hug(e, px) {
+    var box = e.parentNode, tall = box.tagName === "H1" && lang !== "ar" ? 1.22 : 1, up = /en|ru/.test(lang), edge = parseFloat(getComputedStyle(e).webkitTextStrokeWidth) / 2 || 0;
+    pen.font = "900 " + px + "px Big, sans-serif"; var m = pen.measureText(up ? e.textContent.toUpperCase() : e.textContent), high = (m.actualBoundingBoxAscent + edge) * tall, deep = (m.actualBoundingBoxDescent + edge) * tall;
+    var foot = document.createElement("i"); foot.style.display = "inline-block"; e.style.top = "0"; e.style.transform = "none"; box.style.height = (high + deep).toFixed(1) + "px"; box.append(foot);
+    var line = foot.getBoundingClientRect().bottom; foot.remove();
+    e.style.transformOrigin = "50% " + (line - e.getBoundingClientRect().top).toFixed(1) + "px"; if (tall > 1) e.style.transform = "scaleY(" + tall + ")";
+    e.style.top = (box.getBoundingClientRect().top + high - line).toFixed(1) + "px";
   }
   // Every large picture is loaded and unpacked once, before anyone asks for it
   var kept = {};
@@ -435,7 +446,7 @@
     (function next() { var id = ids.shift(); if (id) big(id).done.then(next); else layers.forEach(function (k) { new Image().src = pic(k); }); })();
   }
   if (document.readyState === "complete") ahead(); else addEventListener("load", ahead);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); document.fonts.addEventListener("loadingdone", fit); }
   var W0 = innerWidth; addEventListener("resize", function () { if (innerWidth !== W0) { W0 = innerWidth; fit(); } });
   var hash = location.hash.slice(1); if (hash && F.menu.some(function (c) { return c.id === hash; })) $("#" + hash).scrollIntoView();
 })();
