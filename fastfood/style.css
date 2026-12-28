@@ -59,10 +59,10 @@ header .aster{position:absolute;width:42px;color:var(--orange);inset-inline-end:
 .poster h2{color:var(--big);position:relative;z-index:0}
 .stage{position:relative;height:clamp(236px,37svh,320px);margin:-10px -16px 0;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .back,.back>*{position:absolute}.back{inset:0;z-index:-1;pointer-events:none;color:var(--deco)}
-.mover{position:absolute;inset:0;will-change:transform;transform-origin:50% 60%}.gone{pointer-events:none}
-.food,.gone{height:100%;width:100%;display:grid;place-items:end center;touch-action:pan-y}
+.mover{position:absolute;inset:0;will-change:transform;transform-origin:50% 60%}
+.food{height:100%;width:100%;display:grid;place-items:end center;touch-action:pan-y}
 .mover img{height:auto;pointer-events:none}
-.cloth{width:78%!important;top:5%;inset-inline-end:-10%;rotate:-6deg}
+.cloth{width:auto!important;height:84%!important;aspect-ratio:4/3;top:3%;inset-inline-end:-10%;rotate:-6deg}
 .back .burst,.back .splash{width:auto!important;height:calc(100% + 34px);aspect-ratio:1;bottom:0;left:50%;translate:-50% 0}
 .sp1,.sp2{width:26px!important;color:var(--cream);top:16%;inset-inline-end:8%}.sp2{width:18px!important;top:78%;inset-inline-start:7%;inset-inline-end:auto}
 .pizza .stage{height:clamp(262px,40svh,350px);margin-top:-16px}
@@ -76,7 +76,7 @@ header .aster{position:absolute;width:42px;color:var(--orange);inset-inline-end:
 
 /* Burgers and pizza: words and price stand in a column of their own beside the food, so nothing can cover them */
 .burgers .stage{height:clamp(228px,35svh,310px)}
-.burgers .mover,.pizza .mover{inset-inline:112px 8px;width:auto}.burgers .food,.pizza .food,.burgers .gone,.pizza .gone{place-items:center}
+.burgers .mover,.pizza .mover{inset-inline:112px 8px;width:auto}.burgers .food,.pizza .food{place-items:center}
 .burgers .side,.pizza .side{position:absolute;inset-block:6px 2px;inset-inline-start:12px;width:92px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;pointer-events:none}
 .burgers .note,.pizza .note,.burgers .tag,.pizza .tag{position:static;flex:none}.burgers .note,.pizza .note{width:92px}
 .tag{position:absolute;width:82px;height:82px;inset-inline-end:12px;top:-6px;display:grid;place-items:center;color:var(--tag);pointer-events:none}
@@ -154,9 +154,10 @@ footer .hand{font-size:32px;color:var(--ink);padding:26px 20px 8px;line-height:1
 
 .traybox{background-color:var(--green);color:var(--paper)}
 .board{position:relative;aspect-ratio:1.5;margin:10px 0 0;border-radius:34px;background:var(--orange);box-shadow:inset 0 0 0 7px #FF6A3A,inset 0 0 0 10px #D8400F,0 7px 0 #B93A10}
-.board::before{content:"";position:absolute;inset:20px;background:repeating-conic-gradient(var(--paper) 0 25%,#F4B79F 0 50%) 50% 50%/32px 32px;border-radius:14px}
-.board i{position:absolute;translate:-50% -50%;animation:put .32s backwards cubic-bezier(.3,1.5,.5,1)}.board i::before{content:"";position:absolute;inset:62% 12% 4%;border-radius:50%;background:radial-gradient(closest-side,rgb(60 25 5/.42),transparent)}
-.board img{position:relative;width:100%}@keyframes put{from{transform:scale(1.4);opacity:0}}
+/* A sheet of paper on the tray, with checks only around its edge so the food stands out */
+.board::before{content:"";position:absolute;inset:19px 21px;rotate:-1.2deg;border:14px solid transparent;border-radius:6px;background:linear-gradient(var(--paper) 0 0) padding-box,repeating-conic-gradient(var(--paper) 0 25%,#EE6A40 0 50%) 0 0/14px 14px border-box;box-shadow:0 1px 5px rgb(90 25 0/.4)}
+.board i{position:absolute;translate:-50% -50%;animation:put .32s backwards cubic-bezier(.3,1.5,.5,1)}
+.board img{width:100%;filter:drop-shadow(0 5px 4px rgb(60 25 5/.42))}@keyframes put{from{transform:scale(1.4);opacity:0}}
 .board i:nth-child(2){animation-delay:.05s}.board i:nth-child(3){animation-delay:.1s}.board i:nth-child(4){animation-delay:.15s}.board i:nth-child(5){animation-delay:.2s}
 /* The bill under the tray, torn off at the bottom */
 .bill{--t:12px;--torn:linear-gradient(#000 0 0) 0 0/100% calc(100% - var(--t) + 1px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 50% 100%/24px var(--t) repeat-x;margin:22px 0 0;background:var(--paper);color:var(--ink);border-radius:12px 12px 0 0;padding:6px 14px 24px;-webkit-mask:var(--torn);mask:var(--torn)}
@@ -172,5 +173,5 @@ footer .hand{font-size:32px;color:var(--ink);padding:26px 20px 8px;line-height:1
 .about .head h2{color:var(--orange);font-size:44px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wifi{margin-top:20px;background:var(--green);color:var(--paper);border-radius:20px;padding:16px}.wifi h3{margin:0}.wifi p{font-size:20px;font-weight:700}.copy{margin-top:10px;min-height:46px;width:100%;border-radius:14px;background:var(--cream);color:var(--ink);font-weight:800}.about>.small{padding:20px 0 0}
 
 @media(min-width:560px){body{background:repeating-conic-gradient(#17432F 0 25%,#123726 0 50%) 0 0/80px 80px}.sheet{box-shadow:0 0 0 100vmax rgb(0 0 0/.45)}}
-@media(max-height:700px){:lang(ar) .burgers .stage{margin-top:-46px}.burgers .stage{height:188px}.note .dd{width:32px;margin-top:2px}:lang(ar) .burgers .side{top:44px}:lang(ar) .note .dd{width:26px;margin-top:0}.burgers .cloth{width:66%!important}.burgers h2{margin-top:-10px}header{padding-top:6px}.now{min-height:66px}.tip{font-size:19px}.zone{min-height:210px}}
+@media(max-height:700px){:lang(ar) .burgers .stage{margin-top:-46px}.burgers .stage{height:188px}.note .dd{width:32px;margin-top:2px}:lang(ar) .burgers .side{top:44px}:lang(ar) .note .dd{width:26px;margin-top:0}.burgers h2{margin-top:-10px}header{padding-top:6px}.now{min-height:66px}.tip{font-size:19px}.zone{min-height:210px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

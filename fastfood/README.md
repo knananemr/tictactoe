@@ -8,7 +8,7 @@ Five sections, each a poster of its own. One swipe changes the dish. A burger co
 
 1. Copy this folder.
 2. Edit `config.js`: name, languages, hours, address, Wi-Fi, dishes, prices, what each dish contains (`has` drives "What don't you eat?", so get it from the owner).
-3. Replace the photos in `food/`. A dish needs `<id>.webp` (longest side 760 px, cropped tight) and a small square `<id>-s.webp` (240 px, with the dish in the middle and some room around it), both cut out on a transparent background. The page picks the size of the large one by itself, so that it stays clear of the price and the words. The layers of a burger are separate pictures, named in `inside` in `config.js`; a dish without `stack` simply has a list of ingredients.
+3. Replace the photos in `food/`. A dish needs `<id>.webp` (longest side 760 px, pizzas and drinks 920 px, cropped tight) and a small square `<id>-s.webp` (240 px, with the dish in the middle and some room around it), both cut out on a transparent background. The page picks the size of the large one by itself, so that it stays clear of the price and the words. The layers of a burger are separate pictures, named in `inside` in `config.js`; a dish without `stack` simply has a list of ingredients.
 4. Keep the lettering in `fonts/` (see `fonts/LICENSE.md`).
 
 ## Files
