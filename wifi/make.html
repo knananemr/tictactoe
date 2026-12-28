@@ -89,7 +89,7 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 
   <section class="look">
     <h2>What a guest sees</h2>
-    <div class="phone"><iframe id="page" src="index.html" title="The guest’s page" tabindex="-1"></iframe></div>
+    <div class="phone"><iframe id="page" title="The guest’s page" tabindex="-1"></iframe></div>
     <a id="open" href="index.html" target="_blank">Open it full size</a>
   </section>
 
@@ -129,13 +129,13 @@ input::placeholder { color: var(--quiet); opacity: 1; }
   function say(text, warn) { $("say").textContent = text; $("say").className = warn ? "warn" : ""; }
   function button(done) { $("icon").setAttribute("d", done ? CHECK : COPY); $("word").textContent = done ? "Link copied" : "Copy the link"; }
 
-  var link = "";
+  var link = "", inside = null;      // inside: the guest's page in the phone, once it is there
   function draw() {
     var shop = typed("shop"), net = typed("net"), pass = typed("pass"), code = "";
     if (net) code = write(shop, net, pass); else if (shop || pass) code = write(shop, "Mishmisha-Guest", pass || "mishmish2026");      // a page to look at, until the network is typed
     link = net ? HOME + "#" + code : "";
     $("link").textContent = link; $("open").href = "index.html" + (code && "#" + code);
-    try { $("page").contentWindow.location.replace("index.html" + "#" + code); } catch (e) { $("page").src = $("open").href; }
+    if (inside) { inside.history.replaceState(null, "", "#" + code); inside.dispatchEvent(new HashChangeEvent("hashchange")); }      // not by its address: Safari would scroll this page to the phone at every letter
     button(false);
     if (pass && pass.length < 8) say("Wi-Fi passwords have at least 8 letters or numbers. Check this one.", true);
     else if (new TextEncoder().encode(net).length > 32) say("This network name is too long for Wi-Fi. Check it.", true);
@@ -149,7 +149,8 @@ input::placeholder { color: var(--quiet); opacity: 1; }
     var mark = function () { var s = getSelection(), r = document.createRange(); r.selectNodeContents($("link")); s.removeAllRanges(); s.addRange(r); };
     try { navigator.clipboard.writeText(link).then(function () { button(true); }, mark); } catch (e2) { mark(); }
   });
-  $("page").addEventListener("load", draw, { once: true });
+  $("page").addEventListener("load", function () { inside = this.contentWindow; inside.document.documentElement.style.scrollbarWidth = "none"; draw(); });
+  $("page").src = "index.html";
   draw();
 })();
 </script>
