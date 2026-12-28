@@ -17,15 +17,15 @@ window.DOODLE = (function () {
       p += "M" + at(x, y) + "L" + at(x + .5, y) + "L" + at(x + 1, y) + "L" + at(x + 1, y + 1) + "L" + at(x + .5, y + 1) + "L" + at(x, y + 1) + "Z";
     return p;
   }
-  function svg(box, inner, cls) { return '<svg class="dd ' + (cls || "") + '" viewBox="' + box + '" aria-hidden="true">' + inner + "</svg>"; }
+  function svg(box, inner, cls) { return '<svg class="dd ' + (cls || "") + '" viewBox="' + box + '"' + (cls === "under" ? ' preserveAspectRatio="none"' : "") + ' aria-hidden="true">' + inner + "</svg>"; }
   var line = 'fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
   var rays = "", i;
   for (i = 0; i < 16; i++) { var a = i * Math.PI / 8, b = a + Math.PI / 16; rays += "M100 100L" + [100 + 150 * Math.cos(a), 100 + 150 * Math.sin(a)].map(Math.round).join(" ") + "L" + [100 + 150 * Math.cos(b), 100 + 150 * Math.sin(b)].map(Math.round).join(" ") + "Z"; }
   return {
     aster: function (c) { return svg("0 0 100 100", '<path fill="currentColor" d="' + star(8, .36, .22) + '"/>', c); },
-    burst: function (c) { return svg("0 0 100 100", '<path fill="currentColor" d="' + star(15, .74, .16) + '"/>', c); },
+    burst: function (c) { return svg("1.7 2.2 95.2 93.9", '<path fill="currentColor" d="' + star(15, .74, .16) + '"/>', c); },
     price: function (c) { return svg("0 0 100 100", '<path fill="currentColor" d="' + star(14, .84, 0) + '"/>', c); },
-    splash: function (c) { return svg("0 0 100 100", '<path fill="currentColor" d="' + star(11, .6, .3) + '"/>', c); },
+    splash: function (c) { return svg("4.5 4.1 93.6 84.7", '<path fill="currentColor" d="' + star(11, .6, .3) + '"/>', c); },
     cloth: function (c) { return svg("0 0 400 300", '<path fill="currentColor" d="' + cloth(11, 8, 36) + '"/>', c); },
     rays: function (c) { return svg("0 0 200 200", '<path fill="currentColor" d="' + rays + '"/>', c); },
     arrow: function (c) { return svg("0 0 80 80", '<path ' + line + ' d="M12 10C6 42 24 62 62 60M46 45L64 60L48 74"/>', c); },

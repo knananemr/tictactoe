@@ -5,7 +5,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  F.scenes = { drop: { side: 1 }, roll: { side: 1 }, pop: { above: .28 }, bounce: { above: .24 }, slide: { above: 0 } };
+  F.scenes = { drop: { side: 1 }, roll: { side: 1 }, pop: { star: 1 }, bounce: { star: .8 }, slide: { disc: 1 } };
   var cur = F.currency, dishes = {}, at = {};
   F.menu.forEach(function (c) { at[c.id] = 0; c.dishes.forEach(function (d) { dishes[d.id] = d; d.cat = c; }); });
   var name = function (o, l) { return o[l || lang] || o.en || o.he; };
@@ -22,11 +22,11 @@
 
   /* ---------- the poster ---------- */
   var back = {
-    burgers: function () { return D.cloth("cloth"); },
-    shawarma: function () { return D.burst("burst") + D.spark("sp1") + D.spark("sp2"); },
-    pizza: function () { return D.rays("rays"); },
-    sides: function () { return D.splash("splash") + '<i class="look">' + D.eyes() + "</i>"; },
-    drinks: function () { return '<i class="disc"></i>'; }
+    burgers: function () { return D.cloth("under"); },
+    shawarma: function () { return D.burst("under") + D.spark("sp2"); },
+    pizza: function () { return D.rays("under"); },
+    sides: function () { return D.splash("under") + '<i class="look">' + D.eyes() + "</i>"; },
+    drinks: function () { return '<i class="under disc"></i>'; }
   };
   function draw() {
     L = window.WORDS[lang]; document.documentElement.lang = lang; document.documentElement.dir = L.dir;
@@ -66,12 +66,25 @@
     im = kept[id] = new Image(); im.alt = ""; im.draggable = false; im.decoding = "async"; im.src = pic(id);
     im.done = im.decode().catch(function () {}).then(function () { im.ok = true; }); return im;
   }
-  // Every dish covers about the same area, and stays inside the room its poster has
+  // Every dish covers about the same area and stays inside the room its poster has.
+  // The star, disc, cloth or rays behind it are laid around the middle of that dish
   function size(c) {
     var s = $("#" + c.id + " .stage"), im = big(c.dishes[at[c.id]].id), a = im.naturalWidth / im.naturalHeight; if (!a) return im.done.then(function () { if (im.naturalWidth) size(c); });
-    var room = $(".mover", s), w = room.clientWidth, h = s.clientHeight, side = F.scenes[c.scene].side;
-    var tall = side ? h - 8 : a > 1.1 ? h * (1 - F.scenes[c.scene].above) : a > .9 ? h * .84 : a > .5 ? h * .9 : h, wide = Math.min(w, side ? w : w * .84, Math.sqrt(a) * h * .92);
-    im.style.width = Math.floor(Math.min(wide, tall * a)) + "px";
+    var m = $(".mover", s), w = m.clientWidth, h = s.clientHeight, way = F.scenes[c.scene], rim = 0, tall, wide, y;
+    if (way.side) { tall = h - 8; wide = Math.min(w, Math.sqrt(a) * h * .92); }
+    else if (way.disc) { tall = h; wide = w; }
+    else {
+      // Wide dishes stay below the price and the words; the star shows all around
+      rim = h * .115; tall = a > .9 ? h - rim - Math.max(h * (a > 1.1 ? .21 : .12), 56) : h - rim * 1.7; wide = Math.min(w * .71, Math.sqrt(a) * h * .84);
+    }
+    var fw = Math.floor(Math.min(wide, tall * a)), fh = fw / a; im.style.width = fw + "px"; im.style.marginBottom = rim + "px";
+    y = way.side || way.disc ? h / 2 : h - rim - fh / 2;
+    var u = $(".under", s), x = m.offsetLeft + w / 2, sw, sh;
+    if (c.scene === "drop") { sw = fw * 1.2; sh = Math.min(fh * 1.08, h * .97); }
+    else if (c.scene === "roll") { sw = sh = s.clientWidth * 1.7; }
+    else if (way.disc) { sw = sh = h * .84; }
+    else { sh = 2 * (h + 1 - y); sw = Math.min(Math.max(sh * way.star, fw + rim * 3 * way.star), s.clientWidth - 6); }
+    u.style.transform = "translate(" + x + "px," + y + "px) scale(" + (sw / 300).toFixed(3) + "," + (sh / 300).toFixed(3) + ") translate(-50%,-50%)";
   }
   function fill(c) {
     var s = $("#" + c.id), d = c.dishes[at[c.id]], im = big(d.id);
@@ -208,12 +221,16 @@
     if (e.target.closest("#tray")) openTray();
   });
   function count(hop) {
-    var n = mem.tray.reduce(function (s, t) { return s + t.n; }, 0), b = $("#tray"); $("b", b).textContent = n || ""; b.classList.toggle("full", n > 0);
+    var n = pieces().length, b = $("#tray"); $("b", b).textContent = n || ""; b.classList.toggle("full", n > 0);
     // The button is the tray itself, small: what was picked last lies on it, with the price underneath
-    $(".mini", b).innerHTML = mem.tray.slice(-2).map(function (t) { return '<img src="' + pic(t.id, 1) + '" alt="">'; }).join("");
+    $(".mini", b).innerHTML = pieces().slice(-3).map(function (id) { return '<img src="' + pic(id, 1) + '" alt="">'; }).join("");
     $("small", b).innerHTML = n ? money(total()) : esc(L.tray);
     b.setAttribute("aria-label", L.tray + (n ? ", " + n + ", " + cur + total() : ""));
     if (hop && !calm) b.animate([{ transform: "none" }, { transform: "scale(1.22) rotate(-8deg)" }, { transform: "none" }], { duration: 320 });
+  }
+  // Everything that lies on the tray, one by one; a meal brings its fries and cola
+  function pieces() {
+    var all = []; mem.tray.forEach(function (t) { for (var i = 0; i < t.n; i++) all = all.concat(t.id, t.meal ? F.meal.items : []); }); return all;
   }
   function total() { return mem.tray.reduce(function (s, t) { return s + cost(t) * t.n; }, 0); }
   function put(t) {
@@ -342,11 +359,23 @@
   // Where the food lies on the tray, by how many there are: across, down, width, turn
   var spots = [[[50, 50, 62, -4]], [[29, 50, 50, -6], [72, 51, 46, 5]], [[27, 42, 45, -6], [70, 38, 40, 6], [55, 71, 36, -3]], [[25, 36, 40, -6], [66, 32, 38, 5], [38, 68, 34, 4], [79, 66, 34, -5]],
     [[22, 34, 36, -6], [54, 29, 34, 4], [84, 37, 31, 6], [36, 70, 33, 4], [70, 69, 33, -5]], [[20, 32, 34, -6], [51, 29, 33, 4], [82, 33, 32, 6], [22, 70, 32, 5], [52, 69, 32, -4], [80, 68, 32, 3]]];
+  // From seven on the food lies in rows, and the tray grows so that all of it stays in sight
+  function rows(n) {
+    var cols = n < 9 || n === 11 || n === 12 ? 4 : 5, k = Math.ceil(n / cols), at = 0, high = Math.max(2 / 3, k * (cols === 4 ? .2 : .175) + .17), turn = [-5, 4, -3, 6, -6, 3, 5], out = [];
+    for (var row = 0; row < k; row++) for (var i = 0, here = Math.ceil((n - at) / (k - row)), first = at; i < here; i++, at++)
+      out.push([50 + (i - (here - 1) / 2) * 78 / cols, (.1 + (row + .5) * (high - .2) / k) / high * 100, cols === 4 ? 25 : 20.5, turn[(first + i) % 7]]);
+    return { spots: out, high: high };
+  }
   function openTray() {
-    var T = mem.tray, all = []; T.forEach(function (t) { for (var i = 0; i < t.n; i++) { all.push(t.id); if (t.meal) all = all.concat(F.meal.items); } });
+    var T = mem.tray, all = pieces(), again = !!$(".traybox .bill", O);
     if (!T.length) { open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board"></div><p class="none hand">' + esc(L.empty) + '</p><button class="go x"><span>' + esc(L.emptyBtn) + "</span></button>", L.tray); $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) close(); }; return; }
-    var show = all.slice(0, 6).sort(function (a, b) { return (/^p/.test(b) - /^p/.test(a)) || (/^d/.test(a) - /^d/.test(b)); });
-    open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board">' + show.map(function (id, i) { var s = spots[show.length - 1][i]; return '<i data-w="' + (show.length === 1 && dishes[id].cat.id !== "drinks" ? 67 : s[2]) + '"' + ' style="left:' + s[0] + "%;top:" + s[1] + "%;rotate:" + s[3] + 'deg"><img src="' + pic(id) + '" alt=""></i>'; }).join("") + (all.length > 6 ? '<b class="moreof">+' + (all.length - 6) + "</b>" : "") + "</div>" +
+    // Above twenty, equal dishes share a place and say how many they are
+    var many = {}, show = all; if (all.length > 20) { all.forEach(function (id) { many[id] = (many[id] || 0) + 1; }); show = Object.keys(many); }
+    show = show.slice().sort(function (a, b) { return (/^p/.test(b) - /^p/.test(a)) || (/^d/.test(a) - /^d/.test(b)); });
+    var lie = show.length > 6 ? rows(show.length) : { spots: spots[show.length - 1], high: 2 / 3 };
+    open("traybox" + (again ? " again" : ""), '<div class="head"><h2>' + esc(L.tray) + ' <span class="num">' + all.length + "</span></h2>" + X() + '</div><div class="board" style="aspect-ratio:' + (1 / lie.high).toFixed(3) + '">' + show.map(function (id, i) {
+      var s = lie.spots[i]; return '<i data-w="' + (show.length === 1 && dishes[id].cat.id !== "drinks" ? 67 : s[2]) + '" style="left:' + s[0] + "%;top:" + s[1] + "%;rotate:" + s[3] + "deg;animation-delay:" + i * 25 + 'ms"><img src="' + pic(id) + '" alt="" decoding="sync">' + (many[id] > 1 ? '<b style="rotate:' + -s[3] + 'deg">×' + many[id] + "</b>" : "") + "</i>";
+    }).join("") + "</div>" +
       '<div class="bill"><ul class="lines">' + T.map(function (t, i) {
         var d = dishes[t.id]; return '<li><img src="' + pic(t.id, 1) + '" alt=""><div><b>' + esc(name(d.name)) + "</b><p>" + say(t, lang, L).map(esc).join("<br>") + '</p></div><div class="by">' + money(cost(t) * t.n) + '<div class="step"><button data-i="' + i + '" data-by="-1" aria-label="' + esc(L.less + ": " + name(d.name)) + '">−</button><b>' + t.n + '</b><button data-i="' + i + '" data-by="1" aria-label="' + esc(L.more + ": " + name(d.name)) + '">+</button></div></div></li>';
       }).join("") + '</ul><p class="sum"><span>' + esc(L.total) + "</span>" + money(total()) + '</p></div><div class="end"><button class="go show"><span>' + esc(L.show) + '</span></button><small>' + esc(L.sent) + '</small><button class="clear">' + esc(L.clear) + "</button></div>", L.tray);
