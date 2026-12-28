@@ -4,7 +4,7 @@ What a guest sees after tapping the Menu plate: the café's table, with the dish
 No app, no build step, no tracking. Nothing a guest picks leaves their phone.
 
 This folder is live at https://knananemr.github.io/tictactoe/demo/ and is the one to copy for a real café.
-La Layl Café is made up: its dishes, prices, allergens, hours, address and Wi-Fi are examples.
+Mishmisha Café is made up: its dishes, prices, allergens, hours, address and Wi-Fi are examples.
 
 Look at it: `python3 -m http.server` in this folder, or just open `index.html`.
 

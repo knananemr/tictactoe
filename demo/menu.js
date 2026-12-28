@@ -292,6 +292,7 @@
     return '<li class="item' + (it.soldOut ? " out" : "") + (it.pic ? "" : " bare") + '" id="item-' + esc(it.id) + '" data-id="' + esc(it.id) + '">' +
       (it.pic ? '<div class="pic' + (it.pic.cut ? "" : " flat") + '">' + pic(it, { lazy: true, style: rows ? "--k:" + it.scale : "" }) + "</div>" : "") +
       '<div class="txt"><h3><button class="open" type="button" data-do="open" data-id="' + esc(it.id) + '">' + esc(tx(it.name)) + "</button></h3>" +
+      '<span class="see" aria-hidden="true">' + esc(w("details")) + icon(end()) + "</span>" +
       (rows && it.pic ? "" : it.desc ? '<p class="desc">' + esc(tx(it.desc)) + "</p>" : "") +
       (rows && it.pic ? "" : tagList(it)) + (swap ? '<p class="swap">' + esc(swap) + "</p>" : "") +
       buy(it, "add") + "</div></li>";
