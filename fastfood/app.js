@@ -1,0 +1,351 @@
+/* The poster that moves. Dishes are in config.js, words in words.js, drawings in doodles.js. */
+(function () {
+  "use strict";
+  var F = window.FOOD, D = window.DOODLE, L, lang;
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.from((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur = F.currency, dishes = {}, at = {};
+  F.menu.forEach(function (c) { at[c.id] = 0; c.dishes.forEach(function (d) { dishes[d.id] = d; d.cat = c; }); });
+  var name = function (o, l) { return o[l || lang] || o.en || o.he; };
+  var money = function (n) { return '<bdi class="money" dir="ltr">' + cur + n + "</bdi>"; };
+  var pic = function (id, small) { return "food/" + id + (small ? "-s" : "") + ".webp"; };
+
+  /* What is kept on this phone, for five hours: the tray, the language, what the guest doesn't eat */
+  var KEY = "mazboot-1", mem = { tray: [], no: [] };
+  try { var old = JSON.parse(localStorage.getItem(KEY)); if (old && Date.now() - old.at < 5 * 36e5) mem = old; else if (old) mem.lang = old.lang; } catch (e) {}
+  mem.tray = (mem.tray || []).filter(function (t) { return dishes[t.id]; }); mem.no = mem.no || [];
+  function keep() { mem.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
+  var asked = (location.search.match(/lang=(\w\w)/) || location.hash.match(/^#(he|ar|en|ru)\b/) || [])[1];
+  lang = [asked, mem.lang].concat((navigator.languages || []).map(function (l) { return l.slice(0, 2).replace("iw", "he"); }), "he").find(function (l) { return F.languages.indexOf(l) >= 0; });
+
+  /* ---------- the poster ---------- */
+  var back = {
+    burgers: function () { return D.cloth("cloth") + D.squig("squig"); },
+    shawarma: function () { return D.burst("burst") + D.spark("sp1") + D.spark("sp2"); },
+    pizza: function () { return D.rays("rays") + D.dashes("dash1"); },
+    sides: function () { return D.splash("splash") + '<i class="look">' + D.eyes() + "</i>"; },
+    drinks: function () { return '<i class="disc"></i>' + D.zig("zig"); }
+  };
+  function draw() {
+    L = window.WORDS[lang]; document.documentElement.lang = lang; document.documentElement.dir = L.dir;
+    document.title = name(F.brand);
+    $("#page").innerHTML =
+      '<header><h1><span class="ink fit" data-max="150">' + esc(name(F.brand)) + '</span></h1><p class="mood hand">' + F.tagline[lang].map(esc).join("<br>") + D.under() + '</p>' + D.aster("aster") +
+      '<div class="strip"><b class="pill">' + esc(L.kind) + '</b><hr><button id="info" class="quiet" aria-label="' + esc(L.info) + '"><bdi dir="ltr">' + esc(hours().text) + "</bdi>" + D.dots() + "</button></div></header>" +
+      F.menu.map(function (c) {
+        return '<section id="' + c.id + '" class="poster ' + c.id + (c.seen || calm ? "" : " wait") + '" aria-label="' + esc(name(c.name)) + '"><h2><span class="ink fit" data-max="92">' + esc(name(c.name)) + "</span></h2>" +
+          '<div class="stage"><div class="back">' + back[c.id]() + '</div><div class="mover"><button class="food" aria-label=""><img alt="" draggable="false"></button></div>' +
+          '<p class="note hand"><span></span>' + D.arrow() + '</p><div class="tag">' + D.price() + "<b></b></div></div>" +
+          '<div class="picks" role="group" aria-label="' + esc(L.dishes) + '">' + c.dishes.map(function (d, i) {
+            return '<button data-i="' + i + '" data-id="' + d.id + '"><span class="ph"><img src="' + pic(d.id, 1) + '" alt="" loading="lazy" draggable="false"></span><span class="nm">' + esc(name(d.name)) + "</span>" + money(d.price) + "</button>";
+          }).join("") + "</div>" +
+          '<div class="now" aria-live="polite"><h3></h3><p></p></div>' +
+          '<div class="acts"><button class="apart">' + "</button><button class=\"add\"></button></div></section>";
+
+      }).join("") +
+      '<footer><div class="check"></div><p class="hand">' + esc(F.tagline[lang].join(", ")) + "</p>" + '<p class="small">' + esc(L.sample) + "</p></footer>";
+    $("#dock").innerHTML = '<div class="tabs">' + F.menu.map(function (c) { return '<a href="#' + c.id + '" data-to="' + c.id + '" aria-label="' + esc(name(c.name)) + '"><img src="' + pic(c.dishes[c.id === "drinks" ? 1 : 0].id, 1) + '" alt="" draggable="false"></a>'; }).join("") + '</div><button id="tray" aria-label="' + esc(L.tray) + '">' + D.tray() + "<b></b></button>";
+    F.menu.forEach(function (c) { fill(c); }); marks(); count(); fit(); watch();
+  }
+  function hours() {
+    var h = F.info.week[new Date().getDay()]; return { text: h ? h.replace("-", "–") : L.closed };
+  }
+  // Large words are made as wide as the page allows
+  function fit() {
+    $$(".fit").forEach(function (e) {
+      e.style.fontSize = "100px"; var room = e.parentNode.clientWidth, w = e.offsetWidth; if (!w) return;
+      e.style.fontSize = Math.min(+e.dataset.max, 100 * room / w * .985).toFixed(1) + "px";
+    });
+  }
+  function fill(c) {
+    var s = $("#" + c.id), d = c.dishes[at[c.id]], img = $(".food img", s);
+    s.dataset.dish = d.id; img.src = pic(d.id); $(".food", s).setAttribute("aria-label", name(d.name) + ". " + (d.stack ? L.apart : L.change));
+    $(".tag b", s).innerHTML = money(d.price); $(".note span", s).textContent = name(d.note);
+    $(".now h3", s).innerHTML = esc(name(d.name)) + (d.hot ? D.flame("hot") : "") + (d.veg && c.id !== "drinks" ? D.leaf("veg") : "");
+    $(".now p", s).textContent = d.about ? name(d.about) : list(d).map(low).join(lang === "ar" ? "، " : ", ").replace(/^./, function (x) { return x.toUpperCase(); });
+    $(".apart", s).textContent = d.stack ? L.apart : L.change; $(".add", s).innerHTML = "<i>+</i>" + esc(L.add);
+    $$(".picks button", s).forEach(function (b, i) { b.setAttribute("aria-pressed", i === at[c.id]); });
+    var bad = clash(d); s.classList.toggle("bad", !!bad);
+    var st = $(".stamp", s); if (st) st.remove();
+    if (bad) $(".stage", s).insertAdjacentHTML("beforeend", '<b class="stamp">' + esc(L.has + ": " + bad) + "</b>");
+  }
+  var list = function (d) { return (d.stack || d.inside).filter(function (k) { return !/^(bun|bun2|base)$/.test(k); }); };
+  var low = function (k) { return name(F.inside[k]).toLowerCase().replace("bbq", "BBQ"); };
+  function clash(d) { return mem.no.filter(function (k) { return d.has.indexOf(k) >= 0; }).map(function (k) { return L.a[k]; }).join(", "); }
+  function marks() { $$(".picks button").forEach(function (b) { b.classList.toggle("bad", !!clash(dishes[b.dataset.id])); }); }
+
+  /* One dish leaves, the next arrives. Every section has its own way of arriving */
+  var busy = {}, queue = {};
+  function go(c, i, dir) {
+    var n = c.dishes.length; i = (i + n) % n; if (busy[c.id]) return; if (i === at[c.id]) return settle(c);
+    var s = $("#" + c.id), m = $(".mover", s); dir = dir || (i > at[c.id] ? -1 : 1) * (L.dir === "rtl" ? -1 : 1);
+    busy[c.id] = 1; at[c.id] = i;
+    var from = m.style.transform || "none", out = { pizza: "translateX(" + dir * 125 + "%) rotate(" + dir * 200 + "deg)" }[c.id] || "translateX(" + dir * 120 + "%) rotate(" + dir * 14 + "deg)";
+    var next = new Image(); next.src = pic(c.dishes[i].id);
+    var ready = next.decode ? next.decode().catch(function () {}) : Promise.resolve();
+    var leave = calm ? Promise.resolve() : m.animate([{ transform: from }, { transform: out }], { duration: 190, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }).finished;
+    s.classList.add("swap");
+    Promise.all([leave, Promise.race([ready, new Promise(function (r) { setTimeout(r, 900); })])]).then(function () {
+      m.style.transform = ""; m.getAnimations().forEach(function (a) { a.cancel(); }); fill(c); s.classList.remove("swap"); enter(c, dir); busy[c.id] = 0;
+      var q = queue[c.id]; queue[c.id] = 0; if (q) step(c, q);
+    });
+  }
+  // d: which way the finger went, 1 right, -1 left
+  function step(c, d) { go(c, at[c.id] + (L.dir === "rtl" ? d : -d), d); }
+  var ways = {
+    drop: function () { return [{ transform: "translateY(-115%) rotate(-7deg)" }, { transform: "translateY(0) scale(1.09,.86)", offset: .52, easing: "ease-out" }, { transform: "translateY(-5%) scale(.97,1.04)", offset: .74, easing: "ease-in-out" }, { transform: "none" }]; },
+    pop: function (d) { return [{ transform: "translateY(75%) rotate(" + d * 28 + "deg) scale(.55)", opacity: 0 }, { transform: "translateY(-6%) rotate(" + -d * 5 + "deg) scale(1.07)", opacity: 1, offset: .62 }, { transform: "none", opacity: 1 }]; },
+    roll: function (d) { return [{ transform: "translateX(" + -d * 130 + "%) rotate(" + -d * 330 + "deg)" }, { transform: "translateX(" + d * 3 + "%) rotate(" + d * 9 + "deg)", offset: .8 }, { transform: "none" }]; },
+    bounce: function () { return [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1, offset: .55 }, { transform: "scale(.96)", offset: .78 }, { transform: "none", opacity: 1 }]; },
+    slide: function (d) { return [{ transform: "translateX(" + -d * 125 + "%) rotate(" + d * 9 + "deg)" }, { transform: "translateX(" + d * 4 + "%) rotate(" + -d * 5 + "deg)", offset: .66 }, { transform: "none" }]; }
+  };
+  function enter(c, dir) {
+    if (calm) return; var s = $("#" + c.id);
+    $(".mover", s).animate(ways[c.scene](dir || 1), { duration: c.scene === "roll" ? 720 : 560, easing: "cubic-bezier(.3,.7,.3,1)" });
+    $(".tag", s).animate([{ transform: "scale(0) rotate(-60deg)" }, { transform: "scale(1.18) rotate(6deg)", offset: .7 }, { transform: "none" }], { duration: 380, delay: 230, fill: "backwards", easing: "ease-out" });
+    $(".note", s).animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 240, delay: 330, fill: "backwards" });
+  }
+  function settle(c) {
+    var m = $("#" + c.id + " .mover"), t = m.style.transform; m.style.transform = "";
+    if (t && !calm) m.animate([{ transform: t }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.3,1.5,.5,1)" });
+  }
+
+  /* The food follows the finger; one swipe is one dish */
+  var drag = null, moved = false;
+  function pos(e) { return { x: e.clientX, y: e.clientY }; }
+  $("#page").addEventListener("pointerdown", function (e) {
+    var st = e.target.closest(".stage"); if (!st || e.button) return; moved = false;
+    var c = F.menu.find(function (k) { return k.id === st.parentNode.id; });
+    drag = { late: busy[c.id], c: c, m: $(".mover", st), p: pos(e), t: e.timeStamp, id: e.pointerId, x: 0 };
+  });
+  addEventListener("pointermove", function (e) {
+    look(e.clientX, e.clientY);
+    if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.p.x;
+    if (!moved && Math.abs(dx) < 9) return; moved = true; drag.x = dx;
+    if (calm || drag.late) return;
+    drag.m.style.transform = "translateX(" + dx.toFixed(1) + "px) rotate(" + (drag.c.id === "pizza" ? dx * .42 : dx * .05).toFixed(2) + "deg)";
+  });
+  function up(e) {
+    if (!drag || e.pointerId !== drag.id) return; var g = drag, v = g.x / Math.max(1, e.timeStamp - g.t); drag = null; if (!moved) return;
+    setTimeout(function () { moved = false; }, 30);
+    if (e.type === "pointerup" && (Math.abs(g.x) > 62 || Math.abs(v) > .32 && Math.abs(g.x) > 18)) { var d = g.x > 0 ? 1 : -1; if (busy[g.c.id]) queue[g.c.id] = d; else step(g.c, d); } else if (!g.late) settle(g.c);
+  }
+  addEventListener("pointerup", up); addEventListener("pointercancel", up);
+
+  // The drawn eyes watch the finger
+  function look(x, y) {
+    var e = $(".look"); if (!e) return; var r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    var a = Math.atan2(y - r.top - r.height / 2, x - r.left - r.width / 2);
+    $(".pupils", e).style.transform = "translate(" + (Math.cos(a) * 9).toFixed(1) + "px," + (Math.sin(a) * 13).toFixed(1) + "px)";
+  }
+
+  $("#page").addEventListener("click", function (e) {
+    if (moved) { e.preventDefault(); return; } var b = e.target.closest("button"); if (!b) return;
+    if (b.id === "info") return openInfo();
+    var s = b.closest(".poster"), c = F.menu.find(function (k) { return k.id === s.id; }), d = c.dishes[at[c.id]];
+    if (b.dataset.i) return go(c, +b.dataset.i);
+    if (b.matches(".food,.apart")) return openDish(d);
+    if (b.matches(".add")) { put({ id: d.id, off: [], plus: [], n: 1 }); fly(d, $(".food", s)); }
+  });
+  $("#page").addEventListener("keydown", function (e) {
+    if (!/^Arrow(Left|Right)$/.test(e.key)) return; var s = e.target.closest(".poster"); if (!s || !e.target.closest(".stage")) return;
+    var c = F.menu.find(function (k) { return k.id === s.id; }); go(c, at[c.id] + ((e.key === "ArrowRight") === (L.dir === "ltr") ? 1 : -1));
+  });
+
+  /* ---------- the bar at the bottom ---------- */
+  var eye, arrive;
+  function watch() {
+    if (eye) eye.disconnect();
+    eye = new IntersectionObserver(function (es) {
+      es.forEach(function (x) {
+        if (!x.isIntersecting) return; var id = x.target.id;
+        $$("#dock a").forEach(function (a) { if (a.dataset.to === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      });
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    if (arrive) arrive.disconnect();
+    // The food waits outside the picture until its poster is well in view
+    arrive = new IntersectionObserver(function (es) {
+      es.forEach(function (x) {
+        if (!x.isIntersecting) return; var s = x.target.parentNode, c = F.menu.find(function (k) { return k.id === s.id; }); arrive.unobserve(x.target);
+        if (!c.seen) { c.seen = 1; var im = $(".food img", s), ready = im.decode ? im.decode().catch(function () {}) : Promise.resolve();
+          ready.then(function () { s.classList.remove("wait"); enter(c, L.dir === "rtl" ? -1 : 1); }); c.dishes.forEach(function (d) { new Image().src = pic(d.id); }); if (c.dishes[0].stack) setTimeout(function () { layers.forEach(function (k) { new Image().src = pic(k); }); }, 1200); }
+      });
+    }, { rootMargin: "0px 0px -30% 0px" });
+    $$(".poster").forEach(function (s) { eye.observe(s); arrive.observe($(".stage", s)); });
+  }
+  var layers = Object.keys(F.inside).filter(function (k) { return F.inside[k].layer; });
+  $("#dock").addEventListener("click", function (e) {
+    var a = e.target.closest("a"); if (a) { e.preventDefault(); $("#" + a.dataset.to).scrollIntoView({ behavior: calm ? "auto" : "smooth" }); return; }
+    if (e.target.closest("#tray")) openTray();
+  });
+  function count(hop) {
+    var n = mem.tray.reduce(function (s, t) { return s + t.n; }, 0), b = $("#tray"); $("b", b).textContent = n || ""; b.classList.toggle("full", n > 0);
+    b.setAttribute("aria-label", L.tray + (n ? ", " + n : ""));
+    if (hop && !calm) b.animate([{ transform: "none" }, { transform: "scale(1.22) rotate(-8deg)" }, { transform: "none" }], { duration: 320 });
+  }
+  function put(t) {
+    var same = function (u) { return u.id === t.id && u.size === t.size && !u.meal === !t.meal && u.off.join() === t.off.join() && u.plus.join() === t.plus.join(); };
+    var u = mem.tray.find(same); if (u) u.n += t.n; else mem.tray.push(t); keep();
+  }
+  function fly(d, el) {
+    var a = el.getBoundingClientRect(), b = $("#tray").getBoundingClientRect(); if (calm) return count();
+    var i = new Image(); i.src = pic(d.id, 1); i.className = "fly"; i.alt = ""; var w = Math.min(190, a.width); i.style.cssText = "width:" + w + "px;left:" + (a.left + a.width / 2 - w / 2) + "px;top:" + (a.top + a.height / 2 - w / 2) + "px";
+    document.body.append(i); var x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+    i.animate([{ transform: "none" }, { transform: "translate(" + x * .4 + "px," + (y * .4 - 70) + "px) scale(.75) rotate(-14deg)", offset: .45 }, { transform: "translate(" + x + "px," + y + "px) scale(.12) rotate(20deg)" }], { duration: 520, easing: "ease-in" }).finished.then(function () { i.remove(); count(true); });
+  }
+  function cost(t) {
+    var d = dishes[t.id], c = d.cat, n = d.price + (c.sizes ? c.sizes[t.size || 0].add : 0) + (t.meal ? F.meal.price : 0);
+    t.plus.forEach(function (k) { n += c.extras[k]; }); return n;
+  }
+
+  /* ---------- everything that opens over the poster ---------- */
+  var O = $("#over"), last, shut;
+  function open(cls, html, label) {
+    if (!O.firstChild) { last = document.activeElement; try { history.pushState({ over: 1 }, ""); } catch (e) {} }
+    O.innerHTML = '<div class="sheet ' + cls + '" role="dialog" aria-modal="true" aria-label="' + esc(label) + '" tabindex="-1">' + html + "</div>";
+    document.documentElement.classList.add("held"); shut = null; $(".sheet", O).focus({ preventScroll: true }); $("#page").inert = $("#dock").inert = true;
+  }
+  function gone() { if (!O.firstChild) return; O.innerHTML = ""; document.documentElement.classList.remove("held"); $("#page").inert = $("#dock").inert = false; if (last && last.isConnected) last.focus({ preventScroll: true }); }
+  function close() { gone(); try { if (history.state && history.state.over) history.back(); } catch (e) {} }
+  addEventListener("popstate", function () { if (shut) { var f = shut; shut = null; try { history.pushState({ over: 1 }, ""); } catch (e) {} f(); } else gone(); });
+  addEventListener("keydown", function (e) {
+    if (!O.firstChild) return; if (e.key === "Escape") return shut ? shut() : close();
+    if (e.key !== "Tab") return; var f = $$("button:not([disabled]),a", O); if (!f.length) return;
+    if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === $(".sheet", O))) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); }
+  });
+  var X = function () { return '<button class="x" aria-label="' + esc(L.close) + '">' + D.x() + "</button>"; };
+
+  /* A dish, up close. A burger comes apart into its layers; a tap throws a layer out */
+  function openDish(d) {
+    var c = d.cat, t = { id: d.id, off: [], plus: [], n: 1, size: c.sizes ? 0 : undefined, meal: false };
+    var ex = Object.keys(c.extras || {}).filter(function (k) { return (d.stack || d.inside).indexOf(k) < 0; });
+    open("dish " + c.id + (d.stack ? " stacked" : ""),
+      '<div class="head"><h2>' + esc(name(d.name)) + "</h2>" + X() + '</div><p class="tip hand">' + esc(L.tapOut) + "</p>" +
+      '<div class="zone">' + (d.stack ? '<img class="whole" src="' + pic(d.id) + '" alt=""><div class="pile"></div>' :
+        '<div class="plate">' + D.burst("burst") + '<img src="' + pic(d.id) + '" alt=""></div><div class="notes">' + d.inside.filter(function (k) { return (d.fixed || []).indexOf(k) < 0; }).map(function (k, i) { return '<button class="slip hand" data-k="' + k + '" aria-pressed="true" style="rotate:' + [-3, 2, -1.5, 3, -2, 1.5][i % 6] + 'deg">' + esc(name(F.inside[k])) + D.strike("strike") + "</button>"; }).join("") + "</div>") + "</div>" +
+      '<div class="foot">' + (c.sizes ? '<div class="sizes">' + c.sizes.map(function (z, i) { return '<button data-size="' + i + '" aria-pressed="' + !i + '">' + esc(name(z.name)) + (z.add ? " <small>" + money(z.add).replace(">", ">+") + "</small>" : "") + "</button>"; }).join("") + "</div>" : "") +
+      (ex.length ? '<div class="extras"><b>' + esc(L.extra) + "</b>" + ex.map(function (k) { return '<button data-plus="' + k + '" aria-pressed="false">' + (F.inside[k].layer ? '<img src="' + pic(k) + '" alt="">' : "") + "<span>" + esc(name(F.inside[k])) + "</span><small><bdi dir=\"ltr\">+" + cur + c.extras[k] + "</bdi></small></button>"; }).join("") + "</div>" : "") +
+      (c.meal ? '<button class="meal" aria-pressed="false"><span class="duo">' + F.meal.items.map(function (i) { return '<img src="' + pic(i, 1) + '" alt="">'; }).join("") + "</span><span>" + esc(L.meal) + "</span><small><bdi dir=\"ltr\">+" + cur + F.meal.price + "</bdi></small><i></i></button>" : "") +
+      '<p class="has">' + esc(d.has.length ? L.has + ": " + d.has.map(function (k) { return L.a[k]; }).join(", ") : L.none) + ". " + esc(L.ask) + "</p>" +
+      '<button class="go"><span>' + esc(L.toTray) + "</span><b></b></button></div>", name(d.name));
+    var sheet = $(".sheet", O), pile = $(".pile", O), zone = $(".zone", O), split = false;
+    var sum = function () { $(".go b", sheet).innerHTML = money(cost(t)); }; sum();
+
+    // Where every layer goes. Extras slip in above the meat
+    var order = d.stack ? d.stack.slice() : [];
+    function lay(first) {
+      if (!d.stack) return; var W = zone.clientWidth, H = zone.clientHeight, rtl = L.dir === "rtl", n = order.length;
+      var els = order.map(function (k, i) {
+        var e = $('[data-k="' + k + '"]', pile);
+        if (!e) {
+          var solid = /^(bun|bun2|base)$/.test(k) || (d.fixed || []).indexOf(k) >= 0;
+          pile.insertAdjacentHTML("beforeend", '<div class="lay" data-k="' + k + '"><img src="' + pic(k) + '" alt="" draggable="false"><button class="hand"' + (solid ? " data-solid" : "") + ' aria-pressed="true"><span>' + esc(name(F.inside[k])) + D.strike("strike") + "</span><u></u></button></div>");
+          e = pile.lastChild; e.fresh = true;
+        }
+        e.style.zIndex = n - i; return e;
+      });
+      var ims = els.map(function (e) { return $("img", e); }), ratio = ims.map(function (im) { return (im.naturalHeight || 160) / 502; }), wide = ims.map(function (im) { return (im.naturalWidth || 502) / 502; });
+      var total = ratio.reduce(function (a, b) { return a + b; }, 0), bw = Math.min(W * .5, (H - 6 * n) / total * 1.06, 250), gap = (H - total * bw) / n, y = gap / 2;
+      var cx = rtl ? bw * .62 + 6 : W - bw * .62 - 6;
+      els.forEach(function (e, i) {
+        var h = ratio[i] * bw, mid = y + h / 2; y += h + gap; var im = ims[i], w = wide[i] * bw;
+        e.style.setProperty("--h", (h + gap).toFixed(1) + "px"); e.mid = mid; e.style.top = (mid - (h + gap) / 2).toFixed(1) + "px";
+        im.style.width = w.toFixed(1) + "px"; im.style.left = (cx - w / 2).toFixed(1) + "px";
+        $("button", e).style[rtl ? "left" : "right"] = "0"; $("u", e).style.width = Math.max(10, W - bw * 1.27 - 118) + "px";
+        var tight = "translateY(" + ((H / 2 - mid) * .74).toFixed(1) + "px)";
+        if (first && !calm) { im.animate([{ transform: tight }, { transform: "none" }], { duration: 620, delay: Math.abs(i - n / 2) * 16, easing: "cubic-bezier(.2,1.55,.4,1)", fill: "backwards" }); $("button", e).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 330 + i * 45, fill: "backwards" }); }
+        else if (e.fresh && !first && !calm) im.animate([{ transform: "translateY(-" + (mid + 160) + "px) rotate(-12deg)" }, { transform: "translateY(8px) scaleY(.8)", offset: .7 }, { transform: "none" }], { duration: 460, easing: "ease-in" });
+        e.fresh = false;
+      });
+    }
+    if (d.stack) {
+      var got = Promise.all(d.stack.map(function (k) { var i = new Image(); i.src = pic(k); return i.decode ? i.decode().catch(function () {}) : 0; }));
+      Promise.all([got, new Promise(function (r) { setTimeout(r, calm ? 0 : 430); })]).then(function () {
+        if (!sheet.isConnected) return; lay(true); $$("img", pile).forEach(function (i) { if (!i.complete) i.onload = function () { lay(); }; });
+        $(".whole", sheet).remove(); sheet.classList.add("open"); split = true;
+      });
+      if (!calm) $(".whole", sheet).animate([{ transform: "scale(.8)" }, { transform: "scale(1.02)", offset: .45 }, { transform: "scale(1.1,.82)", offset: .85 }, { transform: "scale(1.02,1)" }], { duration: 430, easing: "ease-in-out" });
+    }
+    var re = function () { if (!sheet.isConnected) return removeEventListener("resize", re); if (split) lay(); }; addEventListener("resize", re);
+
+    function toggle(k, el, b) {
+      var i = t.off.indexOf(k), out = i < 0; if (out) t.off.push(k); else t.off.splice(i, 1);
+      t.off.sort(); el.classList.toggle("out", out); b.setAttribute("aria-pressed", !out); sum();
+    }
+    sheet.addEventListener("click", function (e) {
+      var b = e.target.closest("button"), l = e.target.closest(".lay"); if (l && !b) b = $("button", l);
+      if (!b) return;
+      if (b.matches(".x")) return close();
+      if (l) {
+        if (b.hasAttribute("data-solid")) { if (!calm) $("img", l).animate([{ transform: "none" }, { transform: "translateX(7px)" }, { transform: "translateX(-7px)" }, { transform: "none" }], { duration: 220 }); return; }
+        var k = l.dataset.k;
+        if (t.plus.indexOf(k) >= 0) return $('[data-plus="' + k + '"]', sheet).click();
+        return toggle(k, l, b);
+      }
+      if (b.matches(".slip")) return toggle(b.dataset.k, b, b);
+      if (b.dataset.size) { t.size = +b.dataset.size; $$("[data-size]", sheet).forEach(function (z) { z.setAttribute("aria-pressed", z === b); }); size(); return sum(); }
+      if (b.dataset.plus) {
+        var p = b.dataset.plus, j = t.plus.indexOf(p); if (j < 0) t.plus.push(p); else t.plus.splice(j, 1); t.plus.sort(); b.setAttribute("aria-pressed", j < 0);
+        if (d.stack && split) { if (j < 0) { order.splice(order.length - 2, 0, p); lay(); } else { order.splice(order.indexOf(p), 1); $('.lay[data-k="' + p + '"]', pile).remove(); lay(); } }
+        return sum();
+      }
+      if (b.matches(".meal")) { t.meal = !t.meal; b.setAttribute("aria-pressed", t.meal); return sum(); }
+      if (b.matches(".go")) {
+        put(t); var box = $(".whole,.pile,.plate", sheet), img = { getBoundingClientRect: (function (r) { return function () { return r; }; })(box.getBoundingClientRect()) };
+        if (split && !calm) { $$(".lay", pile).forEach(function (q) { $("img", q).animate([{ transform: "none" }, { transform: "translateY(" + ((zone.clientHeight / 2 - q.mid) * .8) + "px)" }], { duration: 170, easing: "ease-in", fill: "forwards" }); }); setTimeout(function () { close(); fly(d, img); }, 175); b.disabled = true; }
+        else { close(); fly(d, img); }
+      }
+    });
+    function size() { if (c.sizes) $(".plate img", sheet).style.transform = "scale(" + c.sizes[t.size].scale + ")"; } size();
+  }
+
+  /* The tray: a drawing of what is on it, then the list, then the screen for the counter */
+  function say(t, l, W) {
+    var d = dishes[t.id], a = []; if (d.cat.sizes) a.push(name(d.cat.sizes[t.size || 0].name, l));
+    if (t.off.length) a.push(W.without + " " + t.off.map(function (k) { return name(F.inside[k], l).toLowerCase(); }).join(", "));
+    if (t.plus.length) a.push("+ " + t.plus.map(function (k) { return name(F.inside[k], l); }).join(", "));
+    if (t.meal) a.push("+ " + W.meal); return a;
+  }
+  var spots = [[34, 46, 47, -6], [70, 40, 40, 7], [52, 66, 38, 3], [18, 70, 30, -10], [83, 72, 30, 9], [50, 24, 30, -3]];
+  function openTray() {
+    var T = mem.tray, all = []; T.forEach(function (t) { for (var i = 0; i < t.n; i++) { all.push(t.id); if (t.meal) all = all.concat(F.meal.items); } });
+    if (!T.length) { open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board"></div><p class="none hand">' + esc(L.empty) + '</p><button class="go x"><span>' + esc(L.emptyBtn) + "</span></button>", L.tray); $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) close(); }; return; }
+    var show = all.slice(0, 6).sort(function (a, b) { return (/^p/.test(b) - /^p/.test(a)) || (/^d/.test(a) - /^d/.test(b)); });
+    open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board">' + show.map(function (id, i) { var s = spots[show.length === 1 ? 2 : i]; return '<img src="' + pic(id, 1) + '" alt="" style="left:' + (show.length === 1 ? 50 : s[0]) + "%;top:" + (show.length === 1 ? 48 : s[1]) + "%;width:" + (show.length === 1 ? 50 : /^d/.test(id) ? s[2] * .36 : s[2] * .84) + "%;rotate:" + s[3] + 'deg">'; }).join("") + (all.length > 6 ? '<b class="moreof">+' + (all.length - 6) + "</b>" : "") + "</div>" +
+      '<ul class="lines">' + T.map(function (t, i) {
+        var d = dishes[t.id]; return '<li><img src="' + pic(t.id, 1) + '" alt=""><div><b>' + esc(name(d.name)) + "</b><p>" + say(t, lang, L).map(esc).join("<br>") + "</p>" + money(cost(t) * t.n) + '</div><div class="step"><button data-i="' + i + '" data-by="-1" aria-label="' + esc(L.less + ": " + name(d.name)) + '">−</button><b>' + t.n + '</b><button data-i="' + i + '" data-by="1" aria-label="' + esc(L.more + ": " + name(d.name)) + '">+</button></div></li>';
+      }).join("") + '</ul><div class="end"><p><span>' + esc(L.total) + "</span>" + money(T.reduce(function (s, t) { return s + cost(t) * t.n; }, 0)) + '</p><button class="go show"><span>' + esc(L.show) + '</span></button><small>' + esc(L.sent) + '</small><button class="clear">' + esc(L.clear) + "</button></div>", L.tray);
+    $(".sheet", O).onclick = function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.matches(".x")) return close(); if (b.matches(".show")) return openCounter();
+      if (b.matches(".clear")) { mem.tray = []; keep(); count(); return openTray(); }
+      var t = T[+b.dataset.i]; t.n += +b.dataset.by; var y = $(".sheet", O).scrollTop; if (t.n < 1) T.splice(+b.dataset.i, 1); keep(); count(); openTray(); $(".sheet", O).scrollTop = y;
+    };
+  }
+  function openCounter() {
+    var sl = F.staffLang, W = window.WORDS[sl];
+    open("counter", '<div class="head"><h2>' + esc(W.counter) + "</h2>" + X() + '</div><ul dir="' + W.dir + '" lang="' + sl + '">' + mem.tray.map(function (t) { return "<li><b>" + t.n + '</b><div><strong>' + esc(name(dishes[t.id].name, sl)) + "</strong>" + say(t, sl, W).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div></li>"; }).join("") + '</ul><p class="sum" dir="' + W.dir + '"><span>' + esc(W.total) + "</span>" + money(mem.tray.reduce(function (s, t) { return s + cost(t) * t.n; }, 0)) + '</p><button class="go backto"><span>' + esc(L.back) + "</span></button>", L.counter);
+    shut = openTray; $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) { shut = null; close(); } else if (e.target.closest(".backto")) openTray(); };
+  }
+
+  /* Language, what a guest doesn't eat, hours, Wi-Fi, address */
+  function openInfo() {
+    var w = F.info.wifi;
+    open("about", '<div class="head"><h2>' + esc(name(F.brand)) + "</h2>" + X() + "</div>" +
+      '<h3>' + esc(L.lang) + '</h3><div class="chips">' + F.languages.map(function (l) { return '<button data-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === lang) + '">' + window.WORDS[l].me + "</button>"; }).join("") + "</div>" +
+      "<h3>" + esc(L.cant) + "</h3><p>" + esc(L.cantHint) + '</p><div class="chips">' + Object.keys(L.a).map(function (k) { return '<button data-no="' + k + '" aria-pressed="' + (mem.no.indexOf(k) >= 0) + '">' + esc(L.a[k]) + "</button>"; }).join("") + "</div>" +
+      '<div class="cards"><div><h3>' + esc(L.today) + "</h3><p><bdi dir=\"ltr\">" + esc(hours().text) + "</bdi></p></div><div><h3>" + esc(L.where) + "</h3><p>" + esc(name(F.info.address)) + '</p></div></div><div class="wifi"><h3>' + esc(L.wifi) + "</h3><p><bdi>" + esc(w.name) + "</bdi><br><bdi>" + esc(w.password) + '</bdi></p><button class="copy">' + esc(L.copy) + '</button></div><p class="small">' + esc(L.sample) + "</p>", L.info);
+    $(".sheet", O).onclick = function (e) {
+      var b = e.target.closest("button"); if (!b) return; if (b.matches(".x")) return close();
+      if (b.dataset.lang) { lang = mem.lang = b.dataset.lang; keep(); draw(); return openInfo(); }
+      if (b.dataset.no) { var k = b.dataset.no, i = mem.no.indexOf(k); if (i < 0) mem.no.push(k); else mem.no.splice(i, 1); b.setAttribute("aria-pressed", i < 0); keep(); marks(); F.menu.forEach(fill); return; }
+      if (b.matches(".copy")) { var ok = function () { b.textContent = L.copied; }; try { navigator.clipboard.writeText(w.password).then(ok, function () {}); } catch (x) {} }
+    };
+  }
+
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  var W0 = innerWidth; addEventListener("resize", function () { if (innerWidth !== W0) { W0 = innerWidth; fit(); } });
+  var hash = location.hash.slice(1); if (hash && F.menu.some(function (c) { return c.id === hash; })) $("#" + hash).scrollIntoView();
+})();
