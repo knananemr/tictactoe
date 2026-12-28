@@ -178,8 +178,8 @@ html:not(.walks) .say .plate { width: min(100%, 30rem); margin: .5rem auto 0; }
 .scr-wifi { background: #eaf3ff; text-align: center; }
 .scr-wifi .big { width: 5.2em; height: 5.2em; margin: 0 auto; color: #002a97; }
 .scr-wifi .ask { margin-top: .1em; }
-.scr-wifi dl { margin-top: .9em; font-size: 1.12em; background: #fff; border-radius: 1em; padding: .2em 1em; text-align: start; }
-.scr-wifi dl div { display: flex; justify-content: space-between; gap: 1em; padding: .65em 0; }
+.scr-wifi dl { margin-top: .9em; font-size: 1.06em; background: #fff; border-radius: 1em; padding: .2em .9em; text-align: start; }
+.scr-wifi dl div { display: flex; justify-content: space-between; gap: .5em; padding: .7em 0; white-space: nowrap; }
 .scr-wifi dl div + div { border-top: 1px solid #dbe6f5; }
 .scr-wifi dt { color: #4d5b6e; } .scr-wifi dd { font-weight: 600; }
 .scr-wifi .go { background: #002a97; }

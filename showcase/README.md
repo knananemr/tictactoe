@@ -36,11 +36,11 @@ Prices are written in more than one place, so search for the old number:
 - The plates are soft and don't snap, so nothing on the page says that one breaks. The warranty picture shows a worn plate with a corner that peels off.
 - Green means WhatsApp. Every button that opens it is `class="btn wa"`, and nothing else on the page is that green.
 - Facts are said with an icon or a picture, a few bold words and at most one short line under them. Long texts here go unread.
-- The profile on the Instagram plate's phone was drawn for this page, around a café that doesn't exist; no picture, icon or logo of Instagram's app was copied. On this page it only shows what the plate does. Meta asks for permission before its app is shown in paid ads, film or large print, so don't use it there without asking them.
+- The profile on the Instagram plate's phone was drawn for this page, around a café that doesn't exist. Instagram doesn't allow a hyphen in a name, so `mishmisha-cafe` can never be somebody's real account; keep the hyphen. No picture, icon or logo of Instagram's app was copied. On this page it only shows what the plate does. Meta asks for permission before its app is shown in paid ads, film or large print, so don't use it there without asking them.
 - The logo is black and white in itself. On a dark background it stands on a white tile, as in the footer; without it its phone disappears.
 - Each step of "How it works", the warranty and the reviews wear the colour of the plate in their picture.
 - The plates and the pictures `how-*.webp` (how it works, the warranty) were made in 3D from the drawings of the real plates. The drawings and the scripts are not in this repo; nfc.mk keeps them with its project files, in `showcase/`.
 - 055-263-1814 is the only phone number on the page.
 - The plates need room for the words, a plate and the phone on one screen. In a small window, on a phone held sideways or with very large text there isn't, so `page.js` measures it and shows the plates as a plain list. Without the script, and on phones from before 2022, the page is that list too.
 - The film (`img/cafe-he.mp4`, `img/cafe-en.mp4`) and the café pictures show the sample café in `demo/`. When its look changes, they need to be made again. The film starts on the café's main page; `data-menu` and `data-home` in `src/page.html` are the seconds in which it enters the menu and comes back.
-- Everything on the phones about La Layl Café is made up, and the page says so.
+- Everything on the phones about Mishmisha Café is made up, and the page says so. Its name, Wi-Fi and pictures are those of the sample café in `demo/`.
