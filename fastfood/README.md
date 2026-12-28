@@ -2,7 +2,7 @@
 
 A phone menu for a fast food place, opened by a tap on an nfc.mk plate. Shown with a made-up place, Mazboot. Everything about it (name, prices, hours, address, Wi-Fi) is invented. No order is sent and nothing is paid.
 
-Five sections, each a poster of its own. One swipe changes the dish. A burger comes apart into its layers: tap a layer to leave it out, add others. "My tray" collects the dishes and shows them on a large Hebrew screen for the counter.
+Five sections, each a poster of its own. One swipe changes the dish. A burger comes apart into its layers: tap a layer to leave it out, add others. "My tray" collects the dishes, lets the guest change each of them again (one or all of the same), and shows them on a large Hebrew screen for the counter.
 
 ## Make one for a real place
 

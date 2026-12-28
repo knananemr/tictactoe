@@ -257,9 +257,15 @@
     var all = []; mem.tray.forEach(function (t) { for (var i = 0; i < t.n; i++) all = all.concat(t.id, t.meal ? F.meal.items : []); }); return all;
   }
   function total() { return mem.tray.reduce(function (s, t) { return s + cost(t) * t.n; }, 0); }
-  function put(t) {
-    var same = function (u) { return u.id === t.id && u.size === t.size && !u.meal === !t.meal && u.off.join() === t.off.join() && u.plus.join() === t.plus.join(); };
-    var u = mem.tray.find(same); if (u) u.n += t.n; else mem.tray.push(t); keep();
+  // Equal dishes share one line. Gives back the number of the line it ended up on; `at` is where a new line goes
+  function put(t, at) {
+    var same = function (u) { return u.id === t.id && (u.size || 0) === (t.size || 0) && !u.meal === !t.meal && u.off.join() === t.off.join() && u.plus.join() === t.plus.join(); };
+    var u = mem.tray.find(same); if (u) u.n += t.n; else mem.tray.splice(at === undefined ? mem.tray.length : at, 0, t); keep(); return mem.tray.indexOf(u || t);
+  }
+  // A changed dish takes the place of the old one; with "just one" the others stay as they were
+  function swap(was, t) {
+    var i = mem.tray.indexOf(was); was.n -= t.n; if (was.n < 1) mem.tray.splice(i, 1); else i++;
+    i = put(t, i); count(); return i;
   }
   function fly(d, el) {
     var a = el.getBoundingClientRect(), b = $("#tray").getBoundingClientRect(); if (calm) return count();
@@ -289,24 +295,28 @@
   });
   var X = function () { return '<button class="x" aria-label="' + esc(L.close) + '">' + D.x() + "</button>"; };
 
-  /* A dish, up close. A burger comes apart into its layers; a tap throws a layer out */
-  function openDish(d) {
+  /* A dish, up close. A burger comes apart into its layers; a tap throws a layer out.
+     Opened from the tray, `was` is the line being changed: it starts as it was ordered, and saving goes back to the tray */
+  function openDish(d, was) {
     var c = d.cat, t = { id: d.id, off: [], plus: [], n: 1, size: c.sizes ? 0 : undefined, meal: false };
+    if (was) { t.off = was.off.slice(); t.plus = was.plus.slice(); t.size = c.sizes ? was.size || 0 : undefined; t.meal = !!was.meal; }
+    var from = was ? $(".sheet", O).scrollTop : 0, back = function (i) { openTray({ top: from, line: i }); };
     var ex = Object.keys(c.extras || {}).filter(function (k) { return (d.stack || d.inside).indexOf(k) < 0; });
     open("dish " + c.id + (d.stack ? " stacked" : ""),
       '<div class="head"><h2>' + esc(name(d.name)) + "</h2>" + X() + '</div><p class="tip hand">' + esc(L.tapOut) + "</p>" +
       '<div class="zone">' + (d.stack ? '<img class="whole" src="' + pic(d.id) + '" alt=""><div class="pile"></div>' :
-        '<div class="plate">' + D.burst("burst") + '<img src="' + pic(d.id) + '" alt=""></div><div class="notes">' + d.inside.filter(function (k) { return (d.fixed || []).indexOf(k) < 0; }).map(function (k, i) { return '<button class="slip hand" data-k="' + k + '" aria-pressed="true" style="rotate:' + [-3, 2, -1.5, 3, -2, 1.5][i % 6] + 'deg">' + esc(name(F.inside[k])) + D.strike("strike") + "</button>"; }).join("") + "</div>") + "</div>" +
-      '<div class="foot">' + (c.sizes ? '<div class="sizes">' + c.sizes.map(function (z, i) { return '<button data-size="' + i + '" aria-pressed="' + !i + '">' + esc(name(z.name)) + (z.add ? " <small>" + money(z.add).replace(">", ">+") + "</small>" : "") + "</button>"; }).join("") + "</div>" : "") +
-      (ex.length ? '<div class="extras"><b>' + esc(L.extra) + "</b>" + ex.map(function (k) { return '<button data-plus="' + k + '" aria-pressed="false">' + (F.inside[k].layer ? '<img src="' + pic(k) + '" alt="">' : "") + "<span>" + esc(name(F.inside[k])) + "</span><small><bdi dir=\"ltr\">+" + cur + c.extras[k] + "</bdi></small></button>"; }).join("") + "</div>" : "") +
-      (c.meal ? '<button class="meal" aria-pressed="false"><span class="duo">' + F.meal.items.map(function (i) { return '<img src="' + pic(i, 1) + '" alt="">'; }).join("") + "</span><span>" + esc(L.meal) + "</span><small><bdi dir=\"ltr\">+" + cur + F.meal.price + "</bdi></small><i></i></button>" : "") +
+        '<div class="plate">' + D.burst("burst") + '<img src="' + pic(d.id) + '" alt=""></div><div class="notes">' + d.inside.filter(function (k) { return (d.fixed || []).indexOf(k) < 0; }).map(function (k, i) { var out = t.off.indexOf(k) >= 0; return '<button class="slip hand' + (out ? " out" : "") + '" data-k="' + k + '" aria-pressed="' + !out + '" style="rotate:' + [-3, 2, -1.5, 3, -2, 1.5][i % 6] + 'deg">' + esc(name(F.inside[k])) + D.strike("strike") + "</button>"; }).join("") + "</div>") + "</div>" +
+      '<div class="foot">' + (was && was.n > 1 ? '<div class="sizes many"><button data-n="1" aria-pressed="true">' + esc(L.one) + '</button><button data-n="' + was.n + '" aria-pressed="false">' + esc(L.every.replace("{x}", was.n)) + "</button></div>" : "") + (c.sizes ? '<div class="sizes">' + c.sizes.map(function (z, i) { return '<button data-size="' + i + '" aria-pressed="' + (i === t.size) + '">' + esc(name(z.name)) + (z.add ? " <small>" + money(z.add).replace(">", ">+") + "</small>" : "") + "</button>"; }).join("") + "</div>" : "") +
+      (ex.length ? '<div class="extras"><b>' + esc(L.extra) + "</b>" + ex.map(function (k) { return '<button data-plus="' + k + '" aria-pressed="' + (t.plus.indexOf(k) >= 0) + '">' + (F.inside[k].layer ? '<img src="' + pic(k) + '" alt="">' : "") + "<span>" + esc(name(F.inside[k])) + "</span><small><bdi dir=\"ltr\">+" + cur + c.extras[k] + "</bdi></small></button>"; }).join("") + "</div>" : "") +
+      (c.meal ? '<button class="meal" aria-pressed="' + t.meal + '"><span class="duo">' + F.meal.items.map(function (i) { return '<img src="' + pic(i, 1) + '" alt="">'; }).join("") + "</span><span>" + esc(L.meal) + "</span><small><bdi dir=\"ltr\">+" + cur + F.meal.price + "</bdi></small><i></i></button>" : "") +
       '<p class="has">' + esc(d.has.length ? L.has + ": " + d.has.map(function (k) { return L.a[k]; }).join(", ") : L.none) + ". " + esc(L.ask) + "</p>" +
-      '<button class="go"><span>' + esc(L.toTray) + "</span><b></b></button></div>", name(d.name));
+      '<button class="go"><span>' + esc(was ? L.save : L.toTray) + "</span><b></b></button></div>", name(d.name));
+    if (was) shut = back;
     var sheet = $(".sheet", O), pile = $(".pile", O), zone = $(".zone", O), split = false;
-    var sum = function () { $(".go b", sheet).innerHTML = money(cost(t)); }; sum();
+    var sum = function () { $(".go b", sheet).innerHTML = money(cost(t) * t.n); }; sum();
 
     // Where every layer goes. Extras slip in above the meat
-    var order = d.stack ? d.stack.slice() : [];
+    var order = d.stack ? d.stack.slice() : []; if (d.stack) t.plus.forEach(function (k) { order.splice(order.length - 2, 0, k); });
     function lay(first) {
       if (!d.stack) return; var W = zone.clientWidth, H = zone.clientHeight, rtl = L.dir === "rtl", n = order.length;
       var els = order.map(function (k, i) {
@@ -314,7 +324,7 @@
         if (!e) {
           var solid = /^(bun|bun2|base)$/.test(k) || (d.fixed || []).indexOf(k) >= 0;
           pile.insertAdjacentHTML("beforeend", '<div class="lay" data-k="' + k + '"><img src="' + pic(k) + '" alt="" draggable="false"><button class="hand"' + (solid ? " data-solid" : "") + ' aria-pressed="true"><span>' + esc(name(F.inside[k])) + D.strike("strike") + "</span><u></u></button></div>");
-          e = pile.lastChild; e.fresh = true;
+          e = pile.lastChild; e.fresh = true; if (t.off.indexOf(k) >= 0) { e.classList.add("out"); $("button", e).setAttribute("aria-pressed", "false"); }
         }
         e.style.zIndex = n - i; return e;
       });
@@ -349,7 +359,7 @@
     sheet.addEventListener("click", function (e) {
       var b = e.target.closest("button"), l = e.target.closest(".lay"); if (l && !b) b = $("button", l);
       if (!b) return;
-      if (b.matches(".x")) return close();
+      if (b.matches(".x")) return was ? back() : close();
       if (l) {
         if (b.hasAttribute("data-solid")) { if (!calm) $("img", l).animate([{ transform: "none" }, { transform: "translateX(7px)" }, { transform: "translateX(-7px)" }, { transform: "none" }], { duration: 220 }); return; }
         var k = l.dataset.k;
@@ -357,6 +367,7 @@
         return toggle(k, l, b);
       }
       if (b.matches(".slip")) return toggle(b.dataset.k, b, b);
+      if (b.dataset.n) { t.n = +b.dataset.n; $$("[data-n]", sheet).forEach(function (z) { z.setAttribute("aria-pressed", z === b); }); return sum(); }
       if (b.dataset.size) { t.size = +b.dataset.size; $$("[data-size]", sheet).forEach(function (z) { z.setAttribute("aria-pressed", z === b); }); size(); return sum(); }
       if (b.dataset.plus) {
         var p = b.dataset.plus, j = t.plus.indexOf(p); if (j < 0) t.plus.push(p); else t.plus.splice(j, 1); t.plus.sort(); b.setAttribute("aria-pressed", j < 0);
@@ -364,6 +375,7 @@
         return sum();
       }
       if (b.matches(".meal")) { t.meal = !t.meal; b.setAttribute("aria-pressed", t.meal); return sum(); }
+      if (b.matches(".go") && was) return back(swap(was, t));
       if (b.matches(".go")) {
         put(t); var box = $(".whole,.pile,.plate", sheet), img = { getBoundingClientRect: (function (r) { return function () { return r; }; })(box.getBoundingClientRect()) };
         if (split && !calm) { $$(".lay", pile).forEach(function (q) { $("img", q).animate([{ transform: "none" }, { transform: "translateY(" + ((zone.clientHeight / 2 - q.mid) * .8) + "px)" }], { duration: 170, easing: "ease-in", fill: "forwards" }); }); setTimeout(function () { close(); fly(d, img); }, 175); b.disabled = true; }
@@ -390,8 +402,9 @@
       out.push([50 + (i - (here - 1) / 2) * 78 / cols, (.1 + (row + .5) * (high - .2) / k) / high * 100, cols === 4 ? 25 : 20.5, turn[(first + i) % 7]]);
     return { spots: out, high: high };
   }
-  function openTray() {
-    var T = mem.tray, all = pieces(), again = !!$(".traybox .bill", O);
+  // seen: coming back from changing a dish, with how far the page was scrolled and the line that was changed
+  function openTray(seen) {
+    var T = mem.tray, all = pieces(), again = !!seen || !!$(".traybox .bill", O);
     if (!T.length) { open("traybox", '<div class="head"><h2>' + esc(L.tray) + "</h2>" + X() + '</div><div class="board"></div><p class="none hand">' + esc(L.empty) + '</p><button class="go x"><span>' + esc(L.emptyBtn) + "</span></button>", L.tray); $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) close(); }; return; }
     // Above twenty, equal dishes share a place and say how many they are
     var many = {}, show = all; if (all.length > 20) { all.forEach(function (id) { many[id] = (many[id] || 0) + 1; }); show = Object.keys(many); }
@@ -401,15 +414,17 @@
       var s = lie.spots[i]; return '<i data-w="' + (show.length === 1 && dishes[id].cat.id !== "drinks" ? 67 : s[2]) + '" style="left:' + s[0] + "%;top:" + s[1] + "%;rotate:" + s[3] + "deg;animation-delay:" + i * 25 + 'ms"><img src="' + pic(id) + '" alt="" decoding="sync">' + (many[id] > 1 ? '<b style="rotate:' + -s[3] + 'deg">×' + many[id] + "</b>" : "") + "</i>";
     }).join("") + "</div>" +
       '<div class="bill"><ul class="lines">' + T.map(function (t, i) {
-        var d = dishes[t.id]; return '<li><img src="' + pic(t.id, 1) + '" alt=""><div><b>' + esc(name(d.name)) + "</b><p>" + say(t, lang, L).map(esc).join("<br>") + '</p></div><div class="by">' + money(cost(t) * t.n) + '<div class="step"><button data-i="' + i + '" data-by="-1" aria-label="' + esc(L.less + ": " + name(d.name)) + '">−</button><b>' + t.n + '</b><button data-i="' + i + '" data-by="1" aria-label="' + esc(L.more + ": " + name(d.name)) + '">+</button></div></div></li>';
+        var d = dishes[t.id]; return '<li' + (seen && seen.line === i ? ' class="new"' : "") + '><img src="' + pic(t.id, 1) + '" alt=""><div><b>' + esc(name(d.name)) + "</b><p>" + say(t, lang, L).map(esc).join("<br>") + '</p><button class="edit" data-edit="' + i + '" aria-label="' + esc(L.edit + ": " + name(d.name)) + '">' + D.pencil() + "<span>" + esc(L.edit) + '</span></button></div><div class="by">' + money(cost(t) * t.n) + '<div class="step"><button data-i="' + i + '" data-by="-1" aria-label="' + esc(L.less + ": " + name(d.name)) + '">−</button><b>' + t.n + '</b><button data-i="' + i + '" data-by="1" aria-label="' + esc(L.more + ": " + name(d.name)) + '">+</button></div></div></li>';
       }).join("") + '</ul><p class="sum"><span>' + esc(L.total) + "</span>" + money(total()) + '</p></div><div class="end"><button class="go show"><span>' + esc(L.show) + '</span></button><small>' + esc(L.sent) + '</small><button class="clear">' + esc(L.clear) + "</button></div>", L.tray);
     // The sharp pictures are cut tight, so each gets a width by its shape: all dishes look equally big
     $$(".board i", O).forEach(function (q) {
       var im = $("img", q), seat = function () { var a = im.naturalWidth / im.naturalHeight; if (a) q.style.width = q.dataset.w * Math.min(.76 * Math.sqrt(a), .9, .9 * a) + "%"; };
       if (im.complete) seat(); im.onload = seat;
     });
+    if (seen) $(".sheet", O).scrollTop = seen.top;
     $(".sheet", O).onclick = function (e) {
-      var b = e.target.closest("button"); if (!b) return;
+      var b = e.target.closest("button"), li = e.target.closest(".lines li"); if (!b && li) b = $(".edit", li); if (!b) return;
+      if (b.dataset.edit) return openDish(dishes[T[b.dataset.edit].id], T[b.dataset.edit]);
       if (b.matches(".x")) return close(); if (b.matches(".show")) return openCounter();
       if (b.matches(".clear")) { mem.tray = []; keep(); count(); return openTray(); }
       var t = T[+b.dataset.i]; t.n += +b.dataset.by; var y = $(".sheet", O).scrollTop; if (t.n < 1) T.splice(+b.dataset.i, 1); keep(); count(); openTray(); $(".sheet", O).scrollTop = y;
@@ -418,7 +433,7 @@
   function openCounter() {
     var sl = F.staffLang, W = window.WORDS[sl];
     open("counter", '<div class="head"><h2>' + esc(W.counter) + "</h2>" + X() + '</div><ul dir="' + W.dir + '" lang="' + sl + '">' + mem.tray.map(function (t) { return "<li><b>" + t.n + '</b><div><strong>' + esc(name(dishes[t.id].name, sl)) + "</strong>" + say(t, sl, W).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</div></li>"; }).join("") + '</ul><p class="sum" dir="' + W.dir + '"><span>' + esc(W.total) + "</span>" + money(total()) + '</p><button class="go backto"><span>' + esc(L.back) + "</span></button>", L.counter);
-    shut = openTray; $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) { shut = null; close(); } else if (e.target.closest(".backto")) openTray(); };
+    shut = function () { openTray(); }; $(".sheet", O).onclick = function (e) { if (e.target.closest(".x")) { shut = null; close(); } else if (e.target.closest(".backto")) openTray(); };
   }
 
   /* Language, what a guest doesn't eat, hours, Wi-Fi, address */

@@ -39,6 +39,7 @@ window.DOODLE = (function () {
     wifi: function (c) { return svg("0 0 60 60", '<path ' + line.replace('"5"', '"7"') + ' d="M7 25C20 12 40 12 53 25M17 36C25 29 35 29 43 36"/><circle cx="30" cy="47" r="5" fill="currentColor"/>', c); },
     globe: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 7A23 23 0 1 1 29.9 7M30 7C16 20 16 40 30 53C44 40 44 20 30 7M9 22H51M9 38H51"/>', c); },
     clock: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 7A23 23 0 1 1 29.9 7M30 17V31L40 37"/>', c); },
+    pencil: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M10 50L14 36L39 11C42 8 46 9 49 12C52 15 52 18 49 21L24 46L10 50ZM34 17L43 27"/>', c); },
     pin: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M30 54C18 40 12 32 12 24A18 18 0 0 1 48 24C48 32 42 40 30 54Z"/><circle cx="30" cy="24" r="6" fill="currentColor"/>', c); },
     meat: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M8 34C6 17 23 7 38 10C54 13 57 28 48 37C41 44 35 41 29 48C21 56 10 49 8 34Z"/><circle cx="37" cy="25" r="6.5" ' + line + '/><path ' + line + ' d="M18 34C19 27 22 23 26 21"/>', c); },
     milk: function (c) { return svg("0 0 60 60", '<path ' + line + ' d="M15 8H45L41 52H19ZM17 24C24 19 34 30 43 23"/>', c); },
