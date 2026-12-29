@@ -92,11 +92,11 @@ window.FRONT = function (M) {
   /* ---------- there and back ---------- */
   function set(on) { open = on; root.classList.toggle("at-front", !on); M.rest(); }
   function toMenu(fast) {
-    if (open) return; try { history.pushState({ menu: 1 }, ""); } catch (e) {} entered = true;
+    if (open) return; try { history.pushState({ menu: 1 }, ""); entered = true; } catch (e) {}
     scrollTo(0, 0); set(true); glide(1, fast);
   }
   function toFront() {
-    if (!open) return; if (entered) { try { return history.back(); } catch (e) {} } try { history.replaceState(null, ""); } catch (e) {} back();
+    if (!open) return; if (entered) { setTimeout(function () { if (open) back(); }, 350); try { return history.back(); } catch (e) {} } try { history.replaceState(null, ""); } catch (e) {} back();
   }
   function back() { entered = false; box.style.visibility = ""; box.querySelector(".now-open").innerHTML = M.now(); set(false); glide(0); }
 
