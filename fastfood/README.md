@@ -20,6 +20,8 @@ Five sections, each a poster of its own. One swipe changes the dish. A burger co
 - `app.js` how it works, `doodles.js` the drawings, `style.css` the look
 - `front.js` and `front.css` the main page. Take these two lines out of `index.html` for a menu alone. The icons of its links are Phosphor (MIT)
 
-If a css or js file changes after going live, raise the number after `?` in `index.html`, so phones don't mix old and new files.
+- `share.jpg` the picture WhatsApp shows for the link (1200 x 630, has the name in it). Its full address, the title and the description stand at the top of `index.html`
+
+Live at https://knananemr.github.io/tictactoe/fastfood/. If a css or js file changes after going live, raise the number after `?` in `index.html`, so phones don't mix old and new files.
 
 The food pictures are computer-made (Figma AI), not photos of real dishes.
