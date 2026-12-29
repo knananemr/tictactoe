@@ -32,7 +32,7 @@
     L = window.WORDS[lang]; document.documentElement.lang = lang; document.documentElement.dir = L.dir;
     document.title = name(F.brand);
     $("#page").innerHTML =
-      '<header><h1><span class="ink fit" data-max="150">' + esc(name(F.brand)) + '</span></h1><p class="mood hand">' + F.tagline[lang].map(esc).join("<br>") + D.under() + '</p>' + D.aster("aster") +
+      '<header><h1><span class="ink fit" data-max="150">' + esc(name(F.brand)) + '</span></h1>' + (window.FRONT ? '<button class="house">' + D.house() + "<span>" + esc(L.front) + "</span></button>" : '<p class="mood hand">' + F.tagline[lang].map(esc).join("<br>") + D.under() + "</p>" + D.aster("aster")) +
       '<div class="strip"><p class="now-open">' + now() + "</p>" + infoButton("info") + "</div></header>" +
       F.menu.map(function (c) {
         return '<section id="' + c.id + '" class="poster ' + c.id + (c.seen || calm ? "" : " wait") + '" aria-label="' + esc(name(c.name)) + '"><h2><span class="ink fit" data-max="' + (lang === "ar" && c.id === "burgers" ? 74 : 92) + '">' + esc(name(c.name)) + "</span></h2>" +
@@ -47,7 +47,7 @@
       }).join("") +
       '<footer><div class="check"></div><p class="hand">' + esc(F.tagline[lang].join(", ")) + "</p>" + infoButton("info2") + '<p class="small">' + esc(L.sample) + "</p></footer>";
     $("#dock").innerHTML = '<div class="tabs"><i class="on"></i>' + F.menu.map(function (c) { return '<a href="#' + c.id + '" data-to="' + c.id + '" aria-label="' + esc(name(c.name)) + '"><img src="' + pic(c.dishes[c.id === "drinks" ? 1 : 0].id, 1) + '" alt="" draggable="false"></a>'; }).join("") + '</div><button id="tray" aria-label="' + esc(L.tray) + '"><span class="mini"></span><b></b><small></small></button>';
-    F.menu.forEach(function (c) { fill(c); }); marks(); count(); fit(); watch();
+    F.menu.forEach(function (c) { fill(c); }); if (front) front.draw(); marks(); count(); fit(); watch();
   }
   function infoButton(id) {
     return '<button id="' + id + '" class="info" aria-label="' + esc(L.info) + '">' + D.wifi() + "<span>" + esc(L.wifi) + "</span>" + D.globe() + "<span>" + esc(L.lang) + "</span>" + D.dots("more") + "</button>";
@@ -66,8 +66,9 @@
   function fit() {
     $$(".fit").forEach(function (e) {
       e.style.fontSize = "100px"; var room = e.parentNode.clientWidth, w = e.offsetWidth; if (!w) return;
-      var px = Math.min(+e.dataset.max, 100 * room / w * .985); e.style.fontSize = px.toFixed(1) + "px"; hug(e, px);
+      var px = Math.min(+e.dataset.max, e.closest("#front") ? innerHeight * .26 : 999, 100 * room / w * .985); e.style.fontSize = px.toFixed(1) + "px"; hug(e, px);
     });
+    if (front) front.place();
   }
   // A line of text keeps the same height whatever its letters are, but Arabic dots and tails hang far below it.
   // So the title's box is made as high as the letters that are really drawn
@@ -201,7 +202,7 @@
 
   $("#page").addEventListener("click", function (e) {
     if (moved) { e.preventDefault(); return; } var b = e.target.closest("button"); if (!b) return;
-    if (b.matches(".info")) return openInfo();
+    if (b.matches(".info")) return openInfo(); if (b.matches(".house")) return front.toFront();
     var s = b.closest(".poster"), c = F.menu.find(function (k) { return k.id === s.id; }), d = c.dishes[at[c.id]];
     if (b.dataset.i) return go(c, +b.dataset.i);
     if (b.matches(".food,.apart")) return openDish(d);
@@ -227,7 +228,7 @@
         a.setAttribute("aria-current", "true"); $("#dock .on").style.transform = "translateX(" + (L.dir === "rtl" ? -100 : 100) * i + "%)";
       });
     }, { rootMargin: "-50% 0px -50% 0px" });
-    if (arrive) arrive.disconnect();
+    if (arrive) arrive.disconnect(); var hidden = front && front.here();
     // The food waits outside the picture until its poster is well in view
     arrive = new IntersectionObserver(function (es) {
       es.forEach(function (x) {
@@ -237,7 +238,7 @@
     }, { rootMargin: "0px 0px -12% 0px" });
     if (room) room.disconnect();
     room = new ResizeObserver(function (es) { es.forEach(function (x) { size(F.menu.find(function (k) { return k.id === x.target.parentNode.id; })); }); });
-    $$(".poster").forEach(function (s) { eye.observe(s); arrive.observe($(".stage", s)); room.observe($(".stage", s)); });
+    $$(".poster").forEach(function (s) { eye.observe(s); if (!hidden) arrive.observe($(".stage", s)); room.observe($(".stage", s)); });
   }
   var layers = Object.keys(F.inside).filter(function (k) { return F.inside[k].layer; });
   $("#dock").addEventListener("click", function (e) {
@@ -281,13 +282,18 @@
   /* ---------- everything that opens over the poster ---------- */
   var O = $("#over"), last, shut;
   function open(cls, html, label) {
-    if (!O.firstChild) { last = document.activeElement; try { history.pushState({ over: 1 }, ""); } catch (e) {} }
+    if (!O.firstChild) { last = document.activeElement; try { history.pushState({ over: 1, menu: !(front && front.here()) }, ""); } catch (e) {} }
     O.innerHTML = '<div class="sheet ' + cls + '" role="dialog" aria-modal="true" aria-label="' + esc(label) + '" tabindex="-1">' + html + "</div>";
-    document.documentElement.classList.add("held"); shut = null; $(".sheet", O).focus({ preventScroll: true }); $("#page").inert = $("#dock").inert = true;
+    document.documentElement.classList.add("held"); shut = null; $(".sheet", O).focus({ preventScroll: true }); rest();
   }
-  function gone() { if (!O.firstChild) return; O.innerHTML = ""; document.documentElement.classList.remove("held"); $("#page").inert = $("#dock").inert = false; if (last && last.isConnected) last.focus({ preventScroll: true }); }
+  // What lies underneath can't be reached: the page under a sheet, and the menu under the main page
+  function rest() { var over = !!O.firstChild, away = !!front && front.here(); $("#page").inert = $("#dock").inert = over || away; if (front) front.el.inert = over || !away; }
+  function gone() { if (!O.firstChild) return; O.innerHTML = ""; document.documentElement.classList.remove("held"); rest(); if (last && last.isConnected) last.focus({ preventScroll: true }); }
   function close() { gone(); try { if (history.state && history.state.over) history.back(); } catch (e) {} }
-  addEventListener("popstate", function () { if (shut) { var f = shut; shut = null; try { history.pushState({ over: 1 }, ""); } catch (e) {} f(); } else gone(); });
+  addEventListener("popstate", function (e) {
+    if (shut) { var f = shut; shut = null; try { history.pushState({ over: 1, menu: 1 }, ""); } catch (x) {} return f(); }
+    if (O.firstChild) return gone(); if (front) front.sync(e.state);
+  });
   addEventListener("keydown", function (e) {
     if (!O.firstChild) return; if (e.key === "Escape") return shut ? shut() : close();
     if (e.key !== "Tab") return; var f = $$("button:not([disabled]),a", O); if (!f.length) return;
@@ -454,7 +460,9 @@
     };
   }
 
-  draw();
+  // The main page stands in front of the menu (front.js)
+  var front = window.FRONT && window.FRONT({ food: F, calm: calm, esc: esc, name: name, now: now, info: openInfo, rest: rest, begin: function () { watch(); }, words: function () { return L; }, lang: function () { return lang; } });
+  draw(); rest();
   // The rest of the pictures come one after the other, so the first poster isn't held up
   function ahead() {
     var ids = []; F.menu.forEach(function (c) { c.dishes.forEach(function (d) { ids.push(d.id); }); });
@@ -463,5 +471,9 @@
   if (document.readyState === "complete") ahead(); else addEventListener("load", ahead);
   if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); document.fonts.addEventListener("loadingdone", fit); }
   var W0 = innerWidth; addEventListener("resize", function () { if (innerWidth !== W0) { W0 = innerWidth; fit(); } });
-  var hash = location.hash.slice(1); if (hash && F.menu.some(function (c) { return c.id === hash; })) $("#" + hash).scrollIntoView();
+  var hash = location.hash.slice(1); if (hash && F.menu.some(function (c) { return c.id === hash; })) {
+    // Once more when the letters are here, because they change the heights above it, unless the guest has moved on
+    var there = function () { $("#" + hash).scrollIntoView(); at0 = scrollY; }, at0; there();
+    if (document.fonts) document.fonts.ready.then(function () { requestAnimationFrame(function () { if (Math.abs(scrollY - at0) < 80) there(); }); });
+  }
 })();

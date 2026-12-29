@@ -8,6 +8,7 @@ window.WORDS = {
     has: "יש בזה", none: "בלי אלרגנים מהרשימה", ask: "אלרגיה? שאלו אותנו לפני שמזמינים.", hot: "חריף", veg: "בלי בשר", less: "פחות", more: "עוד", dishes: "בחירת מנה", next: "המנה הבאה", prev: "המנה הקודמת",
     sample: "מסעדה לדוגמה של nfc.mk. המנות, המחירים והאלרגנים הם דוגמה.",
     open: ["פתוח", "עד {x}"], opens: ["נפתח", "ב-{x}"], shut: ["סגור", "עכשיו"], net: "רשת", pass: "סיסמה", hours: "שעות פתיחה", all: "הכול במקום אחד",
+    menu: "לתפריט", openMe: "פתחו אותי!", rate: "דרגו אותנו", way: "ניווט", front: "עמוד ראשי", by: "עמוד של nfc.mk", bySample: "עמוד לדוגמה של nfc.mk", sampleRate: "זה עמוד לדוגמה. במסעדה אמיתית הכפתור פותח את הביקורות שלה ב-Google.", sampleWay: "זה עמוד לדוגמה. במסעדה אמיתית הכפתור פותח ניווט.", sampleLink: "זה עמוד לדוגמה. במסעדה אמיתית הכפתור פותח את ה-{x} שלה.",
     a: { meat: "בשר", milk: "חלב", gluten: "גלוטן", egg: "ביצים", sesame: "שומשום" } },
   ar: { dir: "rtl", me: "العربية", apart: "فكّكني", change: "بدّك تغيّر إشي؟", add: "عالصينية", tapme: "المسني!", close: "إغلاق",
     tapOut: "المس اللي ما بدّك إياه", without: "بدون", extra: "زيد", meal: "وجبة: بطاطا وكولا", toTray: "عالصينية", tray: "صينيتي", empty: "الصينية فاضية. يلا نعبّيها!", emptyBtn: "عالقائمة",
@@ -17,6 +18,7 @@ window.WORDS = {
     has: "فيه", none: "بدون مسببات حساسية من القائمة", ask: "عندك حساسية؟ اسألنا قبل ما تطلب.", hot: "حار", veg: "بدون لحم", less: "أقل", more: "أكثر", dishes: "اختيار طبق", next: "الطبق التالي", prev: "الطبق السابق",
     sample: "مطعم تجريبي من nfc.mk. الأطباق والأسعار ومسببات الحساسية أمثلة فقط.",
     open: ["فاتحين", "لحد {x}"], opens: ["منفتح", "الساعة {x}"], shut: ["مسكّر", "هلأ"], net: "الشبكة", pass: "كلمة السر", hours: "ساعات الدوام", all: "كل إشي بمكان واحد",
+    menu: "عالقائمة", openMe: "افتحني!", rate: "قيّمونا", way: "الطريق", front: "الرئيسية", by: "صفحة من nfc.mk", bySample: "صفحة تجريبية من nfc.mk", sampleRate: "هاي صفحة تجريبية. بمطعم حقيقي الزر بيفتح تقييماته على Google.", sampleWay: "هاي صفحة تجريبية. بمطعم حقيقي الزر بيفتح الطريق.", sampleLink: "هاي صفحة تجريبية. بمطعم حقيقي الزر بيفتح {x}.",
     a: { meat: "لحم", milk: "حليب", gluten: "غلوتين", egg: "بيض", sesame: "سمسم" } },
   en: { dir: "ltr", me: "English", apart: "Take me apart", change: "Change something?", add: "Add", tapme: "tap me!", close: "Close",
     tapOut: "tap what you don't want", without: "No", extra: "Add", meal: "Meal: fries and cola", toTray: "Put on my tray", tray: "My tray", empty: "Your tray is empty. Let's fill it!", emptyBtn: "To the menu",
@@ -26,6 +28,7 @@ window.WORDS = {
     has: "Contains", none: "None of the listed allergens", ask: "Allergic? Ask us before you order.", hot: "Hot", veg: "No meat", less: "Less", more: "More", dishes: "Choose a dish", next: "Next dish", prev: "Previous dish",
     sample: "A sample restaurant by nfc.mk. The dishes, prices and allergens are examples.",
     open: ["Open", "until {x}"], opens: ["Opens", "at {x}"], shut: ["Closed", "now"], net: "Network", pass: "Password", hours: "Opening hours", all: "all in one place",
+    menu: "To the menu", openMe: "open me!", rate: "Rate us", way: "Directions", front: "Main page", by: "Page by nfc.mk", bySample: "Sample page by nfc.mk", sampleRate: "This is a sample page. At a real restaurant, this opens its Google reviews.", sampleWay: "This is a sample page. At a real restaurant, this opens directions.", sampleLink: "This is a sample page. At a real restaurant, this opens its {x}.",
     a: { meat: "Meat", milk: "Milk", gluten: "Gluten", egg: "Egg", sesame: "Sesame" } },
   ru: { dir: "ltr", me: "Русский", apart: "Разбери меня", change: "Что-то изменить?", add: "На поднос", tapme: "нажми!", close: "Закрыть",
     tapOut: "нажмите на то, что убрать", without: "Без:", extra: "Ещё", meal: "Комбо: фри и кола", toTray: "На мой поднос", tray: "Мой поднос", empty: "Поднос пуст. Давайте заполним!", emptyBtn: "К меню",
@@ -35,5 +38,6 @@ window.WORDS = {
     has: "Содержит", none: "Без аллергенов из списка", ask: "Аллергия? Спросите нас до заказа.", hot: "Острое", veg: "Без мяса", less: "Меньше", more: "Больше", dishes: "Выбор блюда", next: "Следующее блюдо", prev: "Предыдущее блюдо",
     sample: "Ресторан-пример от nfc.mk. Блюда, цены и аллергены показаны для примера.",
     open: ["Открыто", "до {x}"], opens: ["Откроемся", "в {x}"], shut: ["Закрыто", "сейчас"], net: "Сеть", pass: "Пароль", hours: "Часы работы", all: "всё в одном месте",
+    menu: "Открыть меню", openMe: "открой меня!", rate: "Оцените нас", way: "Маршрут", front: "Главная", by: "Страница от nfc.mk", bySample: "Образец от nfc.mk", sampleRate: "Это образец страницы. В настоящем ресторане кнопка откроет отзывы в Google.", sampleWay: "Это образец страницы. В настоящем ресторане кнопка построит маршрут.", sampleLink: "Это образец страницы. В настоящем ресторане кнопка откроет {x}.",
     a: { meat: "Мясо", milk: "Молоко", gluten: "Глютен", egg: "Яйца", sesame: "Кунжут" } }
 };

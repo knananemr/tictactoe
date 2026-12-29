@@ -12,6 +12,20 @@ window.FOOD = {
   currency: "₪",
   meal: { price: 18, items: ["x1", "d1"] },   // "make it a meal": fries and a cola
 
+  /*
+   * The main page. `links`: the full address of each (https://...). Without one, a real place (sample: false) does not show the button.
+   * `burger`: the photo, and its layers from top to bottom. `top` is where a layer lies when the burger is closed and `width` the burger's
+   * full width, both measured in the layers' own pixels; the first `lid` layers go up when the page opens, the others go down.
+   */
+  front: {
+    sample: true,
+    links: { google: "", waze: "", instagram: "", tiktok: "", whatsapp: "" },
+    burger: {
+      photo: "food/front.webp", shape: 1.096, width: 601, cut: .6, lid: 4,
+      layers: [{ id: "bun", top: 0 }, { id: "pickle", top: 154 }, { id: "tomato", top: 184 }, { id: "lettuce", top: 202 }, { id: "cheddar", top: 250 }, { id: "beef", top: 268 }, { id: "base", top: 357 }]
+    }
+  },
+
   info: {
     address: { he: "רחוב לדוגמה 1", ar: "شارع المثال 1", en: "1 Example Street", ru: "ул. Примерная, 1" },
     wifi: { name: "Mazboot-Guest", password: "mazboot2027" },

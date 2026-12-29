@@ -1,0 +1,35 @@
+/* The main page (front.js): a green lid, an orange tray, and the burger between them */
+.at-front{overflow:hidden}
+.front{--wide:0;position:fixed;z-index:8;inset:0;overflow:clip;touch-action:none;-webkit-user-select:none;user-select:none;color:var(--paper);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-content:center;grid-template-columns:min(100%,520px)}
+.half{position:absolute;left:0;right:0;overflow:clip}.moving .half,.moving .top,.moving .ways,.moving .stack img{will-change:transform}
+.lid{top:0;background:var(--green)}.lid::after,.tray::after{content:"";position:absolute;inset:0;background:url(food/grain.png) 0 0/90px}
+.lid i{position:absolute}.turn{color:#1D5139;animation:turn 90s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}.at-front .moving .turn,html:not(.at-front) .turn{animation-play-state:paused}
+.sun{color:var(--orange)}
+.tray{bottom:0;background:var(--orange)}.tray::before{content:"";position:absolute;inset:0 0 auto;height:22px;background:repeating-conic-gradient(var(--green) 0 25%,var(--cream) 0 50%) 50% 0/22px 22px}
+.top{position:relative;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin-bottom:12px}
+.front .now-open{color:var(--paper)}.front .now-open b{color:#FFA27C}
+.tongue{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 14px;border:2.5px solid rgb(255 249 236/.38);border-radius:16px;font-weight:800;font-size:16px}.tongue .dd{width:23px;color:#FFA27C}.tongue:active{background:rgb(255 249 236/.14)}
+.front h1{color:var(--cream);pointer-events:none}
+.line{font-size:25px;margin-top:9px;text-align:center;color:var(--paper)}
+.room{position:relative;min-height:0}.room .note{top:4px;inset-inline-start:14px;color:var(--paper);width:86px}
+.hero{position:absolute;touch-action:none}.hero img,.stack img{height:auto;pointer-events:none}.hero img{width:100%}.hero:active{transform:scale(1.03,.96)}.hero:focus-visible{outline-color:var(--cream);border-radius:40px}
+.front:not(.moving) .hero{transition:transform .15s}
+.stack{position:absolute;inset:0;pointer-events:none;visibility:hidden}.stack img{position:absolute}
+.ways{position:relative;padding:8px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px;color:var(--ink)}
+.enter{display:flex;align-items:center;justify-content:center;gap:13px;min-height:68px;border-radius:21px;background:var(--green);color:var(--paper);font:900 31px/1 Big,Text;box-shadow:0 5px 0 #0B2A1C;transition:transform .12s,box-shadow .12s}.enter .dd{width:44px;color:#FFA27C}.enter:active{transform:translateY(5px);box-shadow:0 0 0 #0B2A1C}
+.pair{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-top:5px}
+.way{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border-radius:17px;background:var(--paper);color:var(--ink);font-weight:800;font-size:17px;line-height:1.1;text-decoration:none}.way:active,.dot:active{scale:.96}
+.coin{display:grid;place-items:center;flex:none;width:28px;height:28px}.coin svg{width:100%;height:100%;fill:currentColor}.c-wifi{color:#1F6FE5}.c-google{color:#F5A300}.c-waze{color:#E0322B}.c-instagram path{fill:url(#ig)}.c-whatsapp{color:#1FA855}.c-tiktok{color:#111}
+.more{display:flex;align-items:center;gap:8px}.dot{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--paper)}
+.by{margin-inline-start:auto;color:var(--ink);font-size:14px;font-weight:600;line-height:1.2;max-width:120px;text-align:end;padding:8px 0;text-underline-offset:3px}
+.front :focus-visible{outline-color:var(--ink)}.top :focus-visible{outline-color:var(--cream)}.mouse .front :focus-visible{outline:0}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:488px;margin:auto;padding:14px 18px;border-radius:18px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:600;line-height:1.35;text-align:center;opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .2s,transform .2s}.toast.on{opacity:1;transform:none}
+/* The way back, at the top of the menu */
+.house{display:grid;justify-items:center;align-content:center;gap:3px;justify-self:end;width:82px;min-height:66px;border-radius:17px;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2.5px rgb(29 26 20/.16);font-weight:800;font-size:13px;line-height:1.1}.house .dd{width:29px;color:var(--orange)}.house:active{scale:.95}
+
+@media(max-height:700px){.top{padding-top:8px}.bar{margin-bottom:6px}.enter{min-height:60px;font-size:28px}.way{min-height:50px}.ways{gap:8px}.line{font-size:22px;margin-top:6px}}
+@media(max-width:375px){.way{font-size:15px;gap:7px}.dot{width:44px;height:44px}.more{gap:6px}.by{max-width:104px}}
+/* A computer, or a phone on its side: words on one side, the burger on the other */
+@media(min-width:800px) and (orientation:landscape){.front{--wide:1;grid-template-columns:minmax(0,440px) minmax(0,560px);grid-template-rows:minmax(0,1fr) auto;column-gap:3vw;padding:0 3vw}.top{padding:26px 0 0;display:flex;flex-direction:column}.bar{margin-bottom:auto}.line{text-align:start;margin:14px 0 48px}.room{grid-column:2;grid-row:1/3}.room .note{top:9%}.ways{padding:0 0 26px}.more{margin-top:2px}}
+@media(min-width:800px) and (orientation:landscape) and (max-height:520px){.top{padding-top:10px}.line{display:none}.front h1{margin-bottom:34px}.ways{padding-bottom:10px}.room .note{display:none}}
